@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>목조 계산기 VER 1.0</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141d27">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="목조계산기">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="claude:search" content="목조 공사용 계산기. 색상은 바다, 숲, 나무, 밝은 작업대 네 가지 중에 고를 수 있다. 숫자 버튼과 단위(mm, m, 피트, 인치) 버튼으로 길이를 넣고 더하기·빼기를 하며, 지붕 경사·서까래·힙·잭·계단·스터드·면적·부피를 버튼 하나로 구한다. 어두운 몸체에 호박색 숫자 화면을 단 휴대용 건축 계산기 모양이다. 공사 계산기, 피트 인치 계산기, 지붕 계산기라고도 부른다.">
+<style>
+:root{color-scheme:dark;--bg:#1c1a18;--ink:#f3ede4;--lcd:#0f1513;--lb:#000;--amb:#ffc14d;--au:#d9a441;--asub:#b9ab8d;--dim:#9c8f78;--n:#4a4541;--nt:#f3ede4;--op:#56504a;--ot:#f3ede4;--fn:#6e4b2d;--ft:#ffeedd;--unit:#2d4a4e;--ut:#dff3f2;--sec:#e2a73f;--st:#1c1a18;--red:#b8412e;--eq:#d9a441;--et:#1c1a18;--hb:#4a443e;--ind:#2b2a22}
+:root[data-c=forest]{--bg:#14211b;--ink:#eef4ec;--lcd:#dfe9d8;--lb:#0a120e;--amb:#13261c;--au:#3d6b4f;--asub:#3f5a48;--dim:#5d7a66;--n:#e9ece4;--nt:#1b2a21;--op:#33473b;--ot:#eef4ec;--fn:#2f6b45;--ft:#f2fbf3;--unit:#a9773f;--ut:#fff6e8;--sec:#f0b84a;--st:#14211b;--red:#c2462f;--eq:#e8833a;--et:#fff;--hb:#3a5144;--ind:#c8d4c0}
+:root[data-c=bright]{color-scheme:light;--bg:#cfc8bc;--ink:#2a2622;--lcd:#e6e1d6;--lb:#a59b8b;--amb:#26221e;--au:#9b4a32;--asub:#5e574c;--dim:#7d7466;--n:#e4dfd5;--nt:#2a2622;--op:#4a4642;--ot:#f1ece4;--fn:#9b5640;--ft:#fbefe7;--unit:#3e6584;--ut:#eef4fa;--sec:#d29a2e;--st:#2a2622;--red:#b5403a;--eq:#c98d24;--et:#2a2622;--hb:#aea595;--ind:#d6d0c4;--sl:#ffe1a0}
+:root[data-c=sea]{--bg:#141d27;--ink:#e8f1f8;--lcd:#091019;--lb:#000;--amb:#7fe3ff;--au:#4fb6d6;--asub:#8fb3c7;--dim:#6f8aa0;--n:#2c3a49;--nt:#e8f1f8;--op:#435466;--ot:#e8f1f8;--fn:#2f5d8a;--ft:#eaf4ff;--unit:#2f6e66;--ut:#e3fbf7;--sec:#ff7a59;--st:#141d27;--red:#d6455a;--eq:#ff9f43;--et:#141d27;--hb:#33475a;--ind:#1c2a38}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.3 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;touch-action:manipulation}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:6px;height:46px;flex:none}
+header h1{flex:1;margin:0;font-size:17px;font-weight:700;letter-spacing:.2px}
+header h1 small{font-size:12px;color:var(--au);margin-left:6px;font-weight:700}
+.hb{background:none;border:1px solid var(--hb);color:var(--ink);border-radius:10px;height:34px;padding:0 11px;font-size:14px}
+#lcd{flex:none;height:clamp(150px,27dvh,240px);background:var(--lcd);border:2px solid var(--lb);border-radius:14px;box-shadow:inset 0 2px 10px #0006;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+#top{display:flex;gap:8px;font-size:13px;color:var(--dim);min-height:18px}
+#top b{font-weight:700;padding:0 6px;border-radius:4px;background:var(--ind);color:var(--dim)}
+#top b.on{background:var(--sec);color:var(--st)}
+#lab{flex:1;text-align:right;color:var(--amb);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pend{font-size:14px;color:var(--dim);text-align:right;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#main{font-variant-numeric:tabular-nums;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--amb);text-align:right;white-space:nowrap;font-weight:600;line-height:1.05;text-shadow:0 0 12px color-mix(in srgb,var(--amb) 25%,transparent)}
+#main u{text-decoration:none;font-size:.45em;color:var(--au);margin-left:.25em}
+#sub{font-size:14px;color:var(--asub);text-align:right;min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#keys{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:7px;padding-top:9px}
+.k{position:relative;border:0;border-radius:12px;background:var(--n);color:var(--nt);box-shadow:0 3px 0 #0006,inset 0 1px 0 #ffffff1c;font-size:clamp(15px,4.6vw,24px);font-weight:700;display:flex;align-items:center;justify-content:center;padding:10px 2px 2px;line-height:1}
+.k:active,.k.pr{transform:translateY(2px);box-shadow:0 1px 0 #0008;filter:brightness(1.2)}
+.k i{position:absolute;top:3px;right:6px;text-shadow:0 1px 1px #0005;font-style:normal;font-size:clamp(9px,2.7vw,12px);font-weight:700;color:var(--sl,var(--sec))}
+.k.n{background:var(--n);color:var(--nt);font-size:clamp(20px,6.4vw,30px)}
+.k.o{background:var(--op);color:var(--ot);font-size:clamp(20px,6vw,28px)}
+.k.f{background:var(--fn);color:var(--ft)}
+.k.u{background:var(--unit);color:var(--ut)}
+.k.s{background:var(--sec);color:var(--st)}
+.k.c{background:var(--red);color:#fff}
+.k.e{background:var(--eq);color:var(--et);font-size:clamp(22px,7vw,32px)}
+body.sh .k i{color:var(--st);background:var(--sec);border-radius:4px;padding:0 3px}
+body.sh .k:not(.s):not(.has2){opacity:.45}
+</style>
+<div id="app">
+<header>
+  <h1>목조 계산기<small>VER 1.0</small></h1>
+  <button class="hb" id="bCol">색</button>
+  <button class="hb" id="bTape">기록</button>
+  <button class="hb" id="bSet">설정</button>
+  <button class="hb" id="bHelp">?</button>
+</header>
+<div id="lcd">
+  <div id="top"><b id="i2">2nd</b><b id="iM">M</b><span id="lab"></span></div>
+  <div id="pend"></div>
+  <div id="main">0</div>
+  <div id="sub"></div>
+</div>
+<div id="keys"></div>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.pan{background:#26231f;width:100%;max-width:560px;max-height:86dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text}
+.pan h2{margin:0 0 10px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.pan h3{font-size:15px;color:var(--sec);margin:16px 0 4px}
+.pan p,.pan li{font-size:15px;line-height:1.55;color:#e4dccd}
+.pan ul{padding-left:18px;margin:4px 0}
+.pan label{display:block;margin:12px 0 4px;font-size:14px;color:#cfc4b2}
+.pan select,.pan input{width:100%;height:44px;border-radius:10px;border:1px solid #4a443e;background:#1c1a18;color:var(--ink);font-size:16px;padding:0 10px}
+.x{height:40px;min-width:64px;border-radius:10px;border:0;background:#4a4541;font-size:15px}
+.tl{font-family:ui-monospace,Menlo,monospace;font-size:14px;border-bottom:1px solid #3a3530;padding:7px 0;color:#efe5d2;white-space:pre-wrap}
+.tl em{display:block;font-style:normal;color:var(--dim);font-size:12px;font-family:inherit}
+.row{display:flex;gap:8px;margin-top:14px}
+.row .x{flex:1;height:46px}
+.note{font-size:13px;color:var(--dim)}
+</style>
+<div class="sheet" id="shTape"><div class="pan"><h2>계산 기록 <button class="x" data-close>닫기</button></h2><div id="tape"></div><div class="row"><button class="x" id="tClr">기록 지우기</button><button class="x" id="tCopy">복사</button></div></div></div>
+<div class="sheet" id="shSet"><div class="pan"><h2>설정 <button class="x" data-close>닫기</button></h2>
+  <label for="sOc">스터드·서까래 간격 (Stud, Jack)</label>
+  <select id="sOc"><option value="406.4">16인치 (406 mm)</option><option value="457.2">18인치 (457 mm)</option><option value="609.6">24인치 (610 mm)</option><option value="303">303 mm (1자)</option><option value="455">455 mm</option><option value="600">600 mm</option></select>
+  <label for="sRis">계단 목표 챌판 높이 (mm)</label><input id="sRis" type="number" inputmode="decimal">
+  <label for="sTr">계단 디딤판 너비 (mm)</label><input id="sTr" type="number" inputmode="decimal">
+  <label for="sFr">인치 분수 정밀도</label>
+  <select id="sFr"><option value="8">1/8"</option><option value="16">1/16"</option><option value="32">1/32"</option></select>
+  <label for="sCol">색상</label>
+  <select id="sCol"><option value="sea">바다 (남색·하늘색·산호색)</option><option value="forest">숲 (초록·나무색)</option><option value="wood">나무 (처음 색)</option><option value="bright">밝은 작업대 (차분한 밝은색)</option></select>
+  <label for="sDisp">처음 표시 단위</label>
+  <select id="sDisp"><option value="mm">mm</option><option value="m">m</option><option value="ftin">피트-인치</option><option value="in">인치</option></select>
+  <p class="note">설정은 이 기기에만 저장돼요.</p>
+</div></div>
+<div class="sheet" id="shHelp"><div class="pan"><h2>사용법 <button class="x" data-close>닫기</button></h2>
+<h3>길이 넣기</h3>
+<ul><li>숫자 뒤에 단위 버튼: <b>1200 mm</b>, <b>3.6 m</b>, <b>5 Feet 6 Inch 1 / 2</b> (= 5' 6½")</li>
+<li>같은 단위를 두 번 누르면 면적, 세 번이면 부피: <b>12 m m</b> = 12 ㎡</li>
+<li>단위 없이 넣은 숫자는 지금 표시 단위로 계산해요.</li>
+<li>결과가 나온 뒤 단위 버튼을 누르면 그 단위로 바꿔 보여줘요. <b>Conv</b>는 mm → m → 피트-인치 → 인치 순서로 돌려요.</li>
+<li><b>2nd</b> 뒤 <b>m</b> = cm, <b>Length</b> = 평, <b>Width</b> = 재(才)</li></ul>
+<h3>지붕 (Pitch · Rise · Run · Diag)</h3>
+<ul><li>값을 넣고 버튼을 누르면 저장, 값 없이 누르면 계산해요.</li>
+<li>Pitch: 숫자만 넣으면 각도(°), <b>4 Inch Pitch</b> = 4/12 경사, <b>300 mm Pitch</b> = 1 m당 300 mm(30%), <b>4 2nd Pitch</b> = 4치 물매</li>
+<li>예: <b>30 Pitch</b>, <b>3600 mm Run</b>, <b>Diag</b> → 서까래 길이</li>
+<li><b>Hip/V</b>: 같은 지붕의 힙·밸리 길이 → 수평 길이 → 각도 (누를 때마다 다음 값)</li>
+<li><b>Jack</b>: 간격 줄임 → 잭 서까래 1, 2, 3… 길이 (설정의 간격 사용)</li></ul>
+<h3>계단 · 원 · 스터드</h3>
+<ul><li><b>2700 mm Stair</b>: 층 높이로 단수 → 챌판 높이 → 디딤판 수 → 디딤판 너비 → 수평 길이 → 옆판(스트링어) 길이 → 각도</li>
+<li><b>Circ</b>: 지름을 넣고 누르면 원둘레 → 면적. <b>2nd Circ (Arc)</b>: 각도를 넣으면 그 지름의 호 길이 → 현 길이</li>
+<li><b>Stud</b>: 벽 길이를 넣으면 스터드 개수 (양 끝 포함)</li></ul>
+<h3>면적 · 부피 (Length · Width · Height)</h3>
+<ul><li>각각 값을 넣고 누르면 저장. 값 없이 <b>Width</b> = 바닥 면적 → 둘레, <b>Height</b> = 부피 → 벽 면적 2(L+W)×H</li></ul>
+<h3>기타</h3>
+<ul><li><b>AC</b>: 입력 중이면 입력만, 아니면 전체 지움. <b>2nd AC</b>: 저장값과 메모리까지 지움</li>
+<li><b>⌫</b> 한 글자 지우기, <b>2nd ⌫</b> = x². <b>2nd %</b> = √x, <b>2nd ÷</b> = 1/x, <b>2nd −</b> = ±, <b>2nd +</b> = π</li>
+<li><b>M+</b>, <b>2nd M+</b> = M−, <b>Rcl</b> = 메모리 보기, <b>2nd Rcl</b> = 메모리 지우기</li></ul>
+<p class="note">계산 결과는 참고용이에요. 실제 시공 전에는 도면과 현장 치수로 다시 확인하세요.</p>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const U={mm:{f:1,d:1,s:'mm'},cm:{f:10,d:1,s:'cm'},m:{f:1000,d:1,s:'m'},ft:{f:304.8,d:1,s:"'"},in:{f:25.4,d:1,s:'"'},py:{f:400/121*1e6,d:2,s:'평'},jae:{f:(1000/33)**2*(12000/3.3),d:3,s:'재'}};
+const SKEY='mokjo-calc-v1';
+let cfg={oc:406.4,ris:180,tr:260,fr:16,disp:'mm',col:'sea'};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(cfg))}catch(e){}};
+let tape=[];try{tape=JSON.parse(localStorage.getItem(SKEY+'-tape')||'[]')}catch(e){}
+const saveTape=()=>{try{localStorage.setItem(SKEY+'-tape',JSON.stringify(tape.slice(-200)))}catch(e){}};
+
+const S={acc:null,op:null,x:{v:0,d:0},mode:'clear',tk:[],sh:false,mem:null,
+  vars:{},ord:[],cyc:{k:null,i:0},lab:'',disp:cfg.disp,py:false,jae:false,err:''};
+
+/* ---------- formatting ---------- */
+const nf=(n,dec)=>{if(!isFinite(n))return '오류';const s=Math.abs(n)<1e-9?0:n;return s.toLocaleString('en-US',{maximumFractionDigits:dec})};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function fracIn(inch){const res=cfg.fr;let r=Math.round(Math.abs(inch)*res);const w=Math.floor(r/res),f=r%res;let t=String(w);if(f){const g=gcd(f,res);t+=(w?' ':'')+(f/g)+'/'+(res/g);if(!w)t=(f/g)+'/'+(res/g)}return t}
+function ftin(mm){const neg=mm<0;let ti=Math.abs(mm)/25.4,res=cfg.fr;let r=Math.round(ti*res);let ft=Math.floor(r/(12*res));r-=ft*12*res;const inch=fracIn(r/res);return (neg?'-':'')+(ft?ft+"' ":'')+inch+'"'}
+function fmt(x,unit){
+  if(x.ang)return [nf(x.v,2),'°'];
+  const u=unit||S.disp;
+  if(x.d===1){
+    if(u==='ftin')return [ftin(x.v),''];
+    if(u==='in'){return [(x.v<0?'-':'')+fracIn(x.v/25.4),'"']}
+    if(u==='m')return [nf(x.v/1000,4),'m'];
+    if(u==='cm')return [nf(x.v/10,2),'cm'];
+    return [nf(x.v,1),'mm'];
+  }
+  if(x.d===2){
+    if(S.py&&!unit)return [nf(x.v/U.py.f,2),'평'];
+    if(u==='ftin'||u==='in')return [nf(x.v/304.8**2,2),'ft²'];
+    return [nf(x.v/1e6,3),'㎡'];
+  }
+  if(x.d===3){
+    if(S.jae&&!unit)return [nf(x.v/U.jae.f,1),'재'];
+    if(u==='ftin'||u==='in')return [nf(x.v/304.8**3,2),'ft³'];
+    return [nf(x.v/1e9,3),'㎥'];
+  }
+  if(x.d===0)return [nf(x.v,8),''];
+  return ['단위 오류',''];
+}
+const fs=(x,u)=>{const a=fmt(x,u);return a[0]+(a[1]&&a[1]!=='"'&&a[1]!=="'"?' '+a[1]:a[1])};
+function subOf(x){
+  if(x.ang){const t=Math.tan(x.v*Math.PI/180);return Math.abs(x.v)<89.99?`${nf(t*100,1)}% · ${nf(t*10,2)}치 물매 · ${nf(t*12,2)}/12`:''}
+  if(x.d===1)return S.disp==='ftin'||S.disp==='in'?fs(x,'mm')+' · '+fs(x,'m'):fs(x,'ftin')+' · '+fs(x,'in');
+  if(x.d===2)return `${nf(x.v/U.py.f,2)} 평 · ${nf(x.v/1e6,3)} ㎡ · ${nf(x.v/304.8**2,2)} ft²`;
+  if(x.d===3)return `${nf(x.v/U.jae.f,1)} 재 · ${nf(x.v/1e9,3)} ㎥ · ${nf(x.v/304.8**3,2)} ft³`;
+  return '';
+}
+
+/* ---------- entry parsing ---------- */
+function parse(t){
+  let sum=0,d=0,num='',fn=null,fd='',inF=false,last=null,has=false,single=null,pow=0,neg=false,txt='',units=[];
+  const nv=()=>inF?(fd?fn/parseFloat(fd):null):(num!==''?parseFloat(num):null);
+  const reset=()=>{num='';fn=null;fd='';inF=false};
+  for(const k of t){
+    if(k==='neg'){neg=!neg;continue}
+    if(/^[0-9.]$/.test(k)){if(inF){if(k!=='.')fd+=k}else if(!(k==='.'&&num.includes('.')))num+=k;txt+=k;continue}
+    if(k==='/'){if(!inF){fn=num!==''?parseFloat(num):0;num='';inF=true;txt+='/'}continue}
+    const n=nv();
+    if(n===null){if(last===k&&single&&U[k].d===1){pow++;txt+=U[k].s==="'"||U[k].s==='"'?U[k].s:'·'+U[k].s}continue}
+    units.push(k);
+    if(U[k].d>1){sum=n*U[k].f;d=U[k].d;single=null;pow=0;has=true;last=k;reset();txt+=' '+U[k].s+' ';continue}
+    if(d>1){sum=0}
+    single=(!has)?{n,u:k}:null;sum+=n*U[k].f;d=1;has=true;pow=1;last=k;reset();
+    txt+=(U[k].s==="'"||U[k].s==='"')?U[k].s+' ':' '+U[k].s+' ';
+  }
+  let v=sum;
+  const n=nv();
+  if(pow>1&&single){v=single.n*U[single.u].f**pow;d=pow;const us={ft:'ft',in:'in'}[single.u]||U[single.u].s;txt=single.n+' '+us+(pow===2?'²':'³')}
+  if(n!==null){
+    if(!has){v=n;d=0}
+    else if(last==='ft'||last==='in')v+=n*25.4;
+    else if(last==='m'||last==='cm'||last==='mm')v+=n;
+    else v+=n*U[last].f;
+  }
+  if(inF&&!fd&&!has)v=fn;
+  if(neg)v=-v;
+  return {v,d,txt:(neg?'-':'')+txt.trim(),units,last};
+}
+/* unitless → current display unit */
+function dimify(x,d){if(x.d!==0||x.ang||!d)return x;const f=(S.disp==='ftin'||S.disp==='in')?25.4:S.disp==='m'?1000:S.disp==='cm'?10:1;return {v:x.v*f**d,d}}
+
+/* ---------- core ---------- */
+function commit(){if(S.mode==='entry'){const p=parse(S.tk);S.x={v:p.v,d:p.d};S.last=p;if(p.units.length){const u=p.last;if(U[u].d===1)S.disp=(u==='ft'?'ftin':u),S.py=false,S.jae=false;else if(u==='py')S.py=true;else S.jae=true}}S.tk=[];return S.x}
+function arith(a,op,b){
+  if(op==='+'||op==='-'){
+    if(a.d!==b.d){if(a.d===0&&!a.ang)a=dimify(a,b.d);else if(b.d===0)b=dimify(b,a.d);else throw '단위가 달라요'}
+    return {v:op==='+'?a.v+b.v:a.v-b.v,d:a.d}}
+  if(op==='*')return {v:a.v*b.v,d:a.d+b.d};
+  if(b.v===0)throw '0으로 나눌 수 없어요';
+  return {v:a.v/b.v,d:a.d-b.d};
+}
+const chk=x=>{if(x.d<0||x.d>3||!isFinite(x.v))throw '단위 오류';return x};
+const OPS={'+':'+','-':'−','*':'×','/':'÷'};
+function log(a,b){tape.push({a,b,t:Date.now()});saveTape()}
+function setFn(x,lab){S.x=x;S.mode='fn';S.lab=lab}
+function stored(name){return S.vars[name]!=null}
+function store(name,x,lab){S.vars[name]=x;if(['pitch','rise','run','diag'].includes(name)){S.ord=S.ord.filter(n=>n!==name);S.ord.push(name)}S.x=x;S.mode='fn';S.lab=lab+' 저장';S.cyc={k:null,i:0};log(lab+' 저장',fs(x))}
+const RAD=Math.PI/180;
+function solve(t){
+  const k=S.ord.filter(n=>n!==t&&stored(n)).slice(-2);
+  if(k.length<2){if(stored(t))return S.vars[t].v;throw '값이 두 개 더 필요해요'}
+  const g=n=>k.includes(n)?S.vars[n].v:null;
+  const p=g('pitch')!=null?g('pitch')*RAD:null,r=g('rise'),n=g('run'),d=g('diag');
+  if(t==='pitch'){if(r!=null&&n!=null)return Math.atan2(r,n)/RAD;if(r!=null)return Math.asin(r/d)/RAD;return Math.acos(n/d)/RAD}
+  if(t==='rise'){if(p!=null&&n!=null)return n*Math.tan(p);if(p!=null)return d*Math.sin(p);return Math.sqrt(d*d-n*n)}
+  if(t==='run'){if(p!=null&&r!=null)return r/Math.tan(p);if(p!=null)return d*Math.cos(p);return Math.sqrt(d*d-r*r)}
+  if(p!=null&&n!=null)return n/Math.cos(p);if(p!=null)return r/Math.sin(p);return Math.hypot(r,n);
+}
+const gv=n=>{const v=solve(n);if(!isFinite(v))throw '계산할 수 없는 값이에요';return v};
+function lenOf(x){if(x.ang)throw '길이를 넣어 주세요';const y=dimify(x,1);if(y.d!==1)throw '길이를 넣어 주세요';return y}
+const NAME={pitch:'PITCH 경사',rise:'RISE 높이',run:'RUN 수평',diag:'DIAG 빗변'};
+
+function tri(name,sh){
+  const had=S.mode==='entry'||S.mode==='result';
+  if(had){
+    const ent=S.mode==='entry';const p=ent?parse(S.tk):null;let x=commit();
+    if(name==='pitch'){
+      let deg;
+      if(sh)deg=Math.atan(x.v/10)/RAD;                       // 치 물매
+      else if(x.ang||x.d===0)deg=x.v;
+      else if(x.d===1){const imp=p?p.units.some(u=>u==='ft'||u==='in'):(S.disp==='ftin'||S.disp==='in');deg=Math.atan(x.v/(imp?304.8:1000))/RAD}
+      else throw '경사 값을 넣어 주세요';
+      store('pitch',{v:deg,d:0,ang:true},NAME.pitch);return;
+    }
+    store(name,lenOf(x),NAME[name]);return;
+  }
+  const v=gv(name);
+  const x=name==='pitch'?{v,d:0,ang:true}:{v,d:1};
+  setFn(x,NAME[name]);log(NAME[name],fs(x));
+  if(name==='pitch'&&sh)S.lab='경사 (물매·%)';
+}
+function cycle(key,list){
+  if(S.cyc.k===key&&S.mode==='fn')S.cyc.i=(S.cyc.i+1)%list.length;else S.cyc={k:key,i:0};
+  const it=list[S.cyc.i];setFn(it.x,`${it.l} ${S.cyc.i+1}/${list.length}`);S.cyc.k=key;log(it.l,fs(it.x));
+}
+function inputVal(){return (S.mode==='entry'||S.mode==='result')?commit():null}
+
+const F={
+  hip(){const e=inputVal();if(e)S.vars.run=lenOf(e),S.ord=S.ord.filter(n=>n!=='run').concat('run');
+    const rn=gv('run'),rs=gv('rise'),hr=rn*Math.SQRT2;
+    cycle('hip',[{l:'힙·밸리 길이',x:{v:Math.hypot(hr,rs),d:1}},{l:'힙·밸리 수평',x:{v:hr,d:1}},{l:'힙·밸리 각도',x:{v:Math.atan2(rs,hr)/RAD,d:0,ang:true}}])},
+  jack(){const e=inputVal();const oc=e?lenOf(e).v:cfg.oc;const p=gv('pitch')*RAD,rn=gv('run');
+    if(S.cyc.k!=='jack'||S.mode!=='fn'||e){const L=[{l:'잭 줄임 @'+nf(oc,0)+'mm',x:{v:oc/Math.cos(p),d:1}}];for(let k=1;rn-k*oc>0&&k<60;k++)L.push({l:'잭 '+k,x:{v:(rn-k*oc)/Math.cos(p),d:1}});S.jl=L}
+    cycle('jack',S.jl)},
+  stair(){const e=inputVal();let H;if(e){H=lenOf(e).v;S.vars.stair={v:H,d:1}}else if(S.vars.stair)H=S.vars.stair.v;else if(stored('rise'))H=S.vars.rise.v;else throw '층 높이를 넣고 Stair';
+    if(S.cyc.k!=='stair'||S.mode!=='fn'||e){const n=Math.max(1,Math.round(H/cfg.ris)),rh=H/n,tn=n-1,T=cfg.tr,run=tn*T;
+      S.sl=[{l:'계단 단수(챌판)',x:{v:n,d:0}},{l:'챌판 높이',x:{v:rh,d:1}},{l:'디딤판 수',x:{v:tn,d:0}},{l:'디딤판 너비',x:{v:T,d:1}},{l:'계단 수평 길이',x:{v:run,d:1}},{l:'옆판(스트링어) 길이',x:{v:Math.hypot(run,H-rh),d:1}},{l:'계단 각도',x:{v:Math.atan2(rh,T)/RAD,d:0,ang:true}}]}
+    cycle('stair',S.sl)},
+  circ(){const e=inputVal();if(e)S.vars.dia=lenOf(e);if(!S.vars.dia)throw '지름을 넣고 Circ';const D=S.vars.dia.v;
+    if(e)S.cyc={k:null,i:0};cycle('circ',[{l:'원둘레 (지름 '+fs(S.vars.dia)+')',x:{v:Math.PI*D,d:1}},{l:'원 면적',x:{v:Math.PI*D*D/4,d:2}}])},
+  arc(){const e=inputVal();if(!S.vars.dia)throw '먼저 지름을 넣고 Circ';if(e)S.vars.arc=e.v;if(S.vars.arc==null)throw '각도를 넣고 Arc';const D=S.vars.dia.v,a=S.vars.arc;
+    if(e)S.cyc={k:null,i:0};cycle('arc',[{l:'호 길이 '+nf(a,2)+'°',x:{v:Math.PI*D*a/360,d:1}},{l:'현 길이 '+nf(a,2)+'°',x:{v:D*Math.sin(a*RAD/2),d:1}}])},
+  stud(){const e=inputVal();let L;if(e)L=lenOf(e).v;else if(S.vars.L)L=S.vars.L.v;else throw '벽 길이를 넣고 Stud';
+    const n=Math.ceil(L/cfg.oc-1e-9)+1;setFn({v:n,d:0},'스터드 개수 @'+nf(cfg.oc,0)+'mm');log('스터드 '+fs({v:L,d:1}),n+' 개')},
+  L(){const e=inputVal();if(e)return store('L',lenOf(e),'LENGTH 길이');if(!S.vars.L)throw '길이를 넣고 Length';setFn(S.vars.L,'LENGTH 길이')},
+  W(){const e=inputVal();if(e)return store('W',lenOf(e),'WIDTH 너비');const L=S.vars.L,W=S.vars.W;if(!L||!W)throw 'Length와 Width를 넣어 주세요';
+    cycle('W',[{l:'바닥 면적 L×W',x:{v:L.v*W.v,d:2}},{l:'둘레 2(L+W)',x:{v:2*(L.v+W.v),d:1}}])},
+  H(){const e=inputVal();if(e)return store('H',lenOf(e),'HEIGHT 높이');const L=S.vars.L,W=S.vars.W,H=S.vars.H;if(!L||!W||!H)throw 'Length, Width, Height를 넣어 주세요';
+    cycle('H',[{l:'부피 L×W×H',x:{v:L.v*W.v*H.v,d:3}},{l:'벽 면적 2(L+W)×H',x:{v:2*(L.v+W.v)*H.v,d:2}}])},
+};
+
+function unitKey(u){
+  if(S.mode==='entry'){const lt=S.tk[S.tk.length-1];if(U[u].d>1&&lt&&U[lt]){commit();S.mode='result'}else{S.tk.push(u);return}}
+  // convert display
+  const x=S.x;
+  if(U[u].d===1){S.disp=u==='ft'?'ftin':u;S.py=false;S.jae=false}
+  else if(u==='py'){if(x.d!==2)throw '면적일 때 평으로 바꿀 수 있어요';S.py=true}
+  else{if(x.d!==3)throw '부피일 때 재로 바꿀 수 있어요';S.jae=true}
+}
+
+function press(id){
+  const sh=S.sh;S.sh=false;S.err='';
+  try{
+  if(id==='2nd'){S.sh=!sh;return}
+  if(/^[0-9]$/.test(id)||id==='.'){
+    if(S.mode!=='entry'){if(S.mode!=='op'&&S.op===null)S.acc=null;S.tk=[];S.mode='entry';S.lab='';S.cyc={k:null,i:0}}
+    S.tk.push(id);return}
+  if(id==='frac'){if(S.mode==='entry')S.tk.push('/');return}
+  if(id==='bk'){if(sh){commit();S.x=chk({v:S.x.v*S.x.v,d:S.x.d*2});S.mode='result';S.lab='x²';return}
+    if(S.mode==='entry'){S.tk.pop();if(!S.tk.length){S.mode='clear'}}return}
+  if(id==='ac'){
+    if(sh){S.vars={};S.ord=[];S.mem=null;S.acc=null;S.op=null;S.x={v:0,d:0};S.mode='clear';S.lab='저장값 모두 지움';S.tk=[];return}
+    if(S.mode==='entry'){S.tk=[];S.mode=S.op?'op':'clear';S.lab='';return}
+    S.acc=null;S.op=null;S.x={v:0,d:0};S.mode='clear';S.lab='';S.tk=[];S.cyc={k:null,i:0};return}
+  if(['+','-','*','/'].includes(id)){
+    if(sh&&id==='/'){const x=commit();if(x.d!==0)throw '단위 없는 숫자만 1/x';S.x={v:1/x.v,d:0};if(!isFinite(S.x.v))throw '0으로 나눌 수 없어요';S.mode='result';S.lab='1/x';return}
+    if(sh&&id==='-'){if(S.mode==='entry'){S.tk.push('neg')}else{S.x={...S.x,v:-S.x.v};S.mode='result'}return}
+    if(sh&&id==='+'){S.tk=['3','.','1','4','1','5','9','2','6','5','3','5','8','9','7','9'];S.mode='entry';return}
+    const fresh=S.mode!=='op';const b=commit();
+    if(S.op&&fresh){const r=chk(arith(S.acc,S.op,b));S.acc=r;S.x=r}else if(fresh||S.acc===null){S.acc={...b,ang:undefined}}
+    S.op=id;S.mode='op';S.lab='';S.cyc={k:null,i:0};return}
+  if(id==='='){if(S.op===null){commit();S.mode='result';return}
+    const b=S.mode==='op'?S.acc:commit();const a=S.acc;const r=chk(arith(a,S.op,b));
+    log(`${fs(a)} ${OPS[S.op]} ${fs(b)} =`,fs(r));S.x=r;S.acc=null;S.op=null;S.mode='result';S.lab='';return}
+  if(id==='%'){
+    if(sh){const x=commit();if(x.d%2)throw '√는 면적이나 숫자에만';S.x={v:Math.sqrt(x.v),d:x.d/2};if(isNaN(S.x.v))throw '음수의 √는 없어요';S.mode='result';S.lab='√x';return}
+    const x=commit();let r;if(S.op==='+'||S.op==='-')r={v:S.acc.v*x.v/100,d:S.acc.d};else r={v:x.v/100,d:x.d};
+    S.x=r;S.tk=[];S.mode='result';S.lab='%';if(S.op){const a=S.acc;const z=chk(arith(a,S.op,r));log(`${fs(a)} ${OPS[S.op]} ${nf(x.v,6)}%`,fs(z));S.x=z;S.acc=null;S.op=null}return}
+  if(id==='mp'){const x=commit();const v=sh?{...x,v:-x.v}:x;S.mem=S.mem?chk(arith(S.mem,'+',v)):{v:v.v,d:v.d};S.mode='result';S.lab=sh?'M− 메모리 빼기':'M+ 메모리 더하기';return}
+  if(id==='rcl'){if(sh){S.mem=null;S.lab='메모리 지움';return}if(!S.mem)throw '메모리가 비어 있어요';if(S.mode==='entry')S.tk=[];S.x={...S.mem};S.mode='result';S.lab='메모리';return}
+  if(id==='conv'){commit();if(S.mode==='entry'||S.mode==='clear')S.mode='result';const o=['mm','m','ftin','in'];S.py=false;S.jae=false;S.disp=o[(o.indexOf(S.disp)+1)%o.length];S.lab='표시: '+{mm:'mm',m:'m',ftin:'피트-인치',in:'인치'}[S.disp];return}
+  if(id==='m'){unitKey(sh?'cm':'m');return}
+  if(['mm','ft','in'].includes(id)){unitKey(id);return}
+  if(id==='L'&&sh){unitKey('py');return}
+  if(id==='W'&&sh){unitKey('jae');return}
+  if(['pitch','rise','run','diag'].includes(id)){tri(id,sh);return}
+  if(id==='circ'&&sh){F.arc();return}
+  F[id==='hipv'?'hip':id]();
+  }catch(err){S.err=typeof err==='string'?err:'계산 오류';if(S.mode==='entry'&&!S.tk.length)S.mode='result';S.cyc={k:null,i:0}}
+  finally{render()}
+}
+
+/* ---------- keypad ---------- */
+const K=[
+ ['pitch','Pitch','물매','f'],['rise','Rise','','f'],['run','Run','','f'],['diag','Diag','','f'],['hipv','Hip/V','','f'],
+ ['2nd','2nd','','s'],['stair','Stair','','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
+ ['L','Length','평','f'],['W','Width','재','f'],['H','Height','','f'],['%','%','√x','o'],['bk','⌫','x²','o'],
+ ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','','u'],
+ ['conv','Conv','','u'],['7','7','','n'],['8','8','','n'],['9','9','','n'],['/','÷','1/x','o'],
+ ['rcl','Rcl','MC','o'],['4','4','','n'],['5','5','','n'],['6','6','','n'],['*','×','','o'],
+ ['mp','M+','M−','o'],['1','1','','n'],['2','2','','n'],['3','3','','n'],['-','−','±','o'],
+ ['ac','AC','전체','c'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
+$('keys').innerHTML=K.map(([id,t,s,c])=>`<button class="k ${c}${s?' has2':''}" data-k="${id}">${s?`<i>${s}</i>`:''}${t}</button>`).join('');
+$('keys').addEventListener('click',ev=>{const b=ev.target.closest('.k');if(!b)return;
+  try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+  press(b.dataset.k)});
+
+/* ---------- render ---------- */
+function fit(){const m=$('main'),w=m.parentElement.clientWidth-28;let s=Math.min(64,$('lcd').clientHeight*.38);m.style.fontSize=s+'px';while(m.scrollWidth>w&&s>18){s-=2;m.style.fontSize=s+'px'}}
+function render(){
+  document.body.classList.toggle('sh',S.sh);
+  $('i2').classList.toggle('on',S.sh);$('iM').classList.toggle('on',!!S.mem);
+  $('lab').textContent=S.err?'⚠ '+S.err:S.lab;
+  $('lab').style.color=S.err?'var(--red)':'';
+  let main,sub='';
+  if(S.mode==='entry'){const p=parse(S.tk);main=esc(p.txt||'0');const x={v:p.v,d:p.d};sub=p.units.length?fs(x,p.units.some(u=>u==='ft'||u==='in')?'mm':'ftin'):''}
+  else{const a=fmt(S.x);main=esc(a[0])+(a[1]&&a[1]!=='"'?`<u>${esc(a[1])}</u>`:a[1]==='"'?'"':'');sub=subOf(S.x)}
+  $('main').innerHTML=main;$('sub').textContent=sub;
+  $('pend').textContent=S.op&&S.acc?fs(S.acc)+' '+OPS[S.op]:'';
+  fit();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+new ResizeObserver(fit).observe($('lcd'));
+
+/* ---------- sheets ---------- */
+const open=id=>$(id).classList.add('on');
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.hasAttribute('data-close'))s.classList.remove('on')}));
+function drawTape(){$('tape').innerHTML=tape.length?tape.slice().reverse().map(r=>`<div class="tl"><em>${esc(new Date(r.t).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</em>${esc(r.a)}  ${esc(r.b)}</div>`).join(''):'<p class="note">아직 기록이 없어요.</p>'}
+$('bTape').onclick=()=>{drawTape();open('shTape')};
+$('tClr').onclick=()=>{tape=[];saveTape();drawTape()};
+$('tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(tape.map(r=>r.a+' '+r.b).join('\n'));$('tCopy').textContent='복사됨'}catch(e){$('tCopy').textContent='복사 안 됨'}setTimeout(()=>$('tCopy').textContent='복사',1500)};
+$('bHelp').onclick=()=>open('shHelp');
+$('bSet').onclick=()=>{$('sOc').value=String(cfg.oc);$('sRis').value=cfg.ris;$('sTr').value=cfg.tr;$('sFr').value=String(cfg.fr);$('sDisp').value=cfg.disp;$('sCol').value=cfg.col;open('shSet')};
+const bind=(id,k,num)=>$(id).addEventListener('change',e=>{const v=num?parseFloat(e.target.value):e.target.value;if(num&&!(v>0))return;cfg[k]=v;saveCfg();if(k==='disp'){S.disp=v;S.py=S.jae=false}render()});
+bind('sOc','oc',1);bind('sRis','ris',1);bind('sTr','tr',1);bind('sFr','fr',1);bind('sDisp','disp',0);
+const COLS=['sea','forest','wood','bright'],CN={bright:'밝은 작업대',forest:'숲',sea:'바다',wood:'나무'};
+function applyCol(){document.documentElement.dataset.c=cfg.col;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}
+$('sCol').addEventListener('change',e=>{cfg.col=e.target.value;saveCfg();applyCol()});
+$('bCol').onclick=()=>{cfg.col=COLS[(COLS.indexOf(cfg.col)+1)%COLS.length];saveCfg();applyCol();S.lab='색상: '+CN[cfg.col];render()};
+applyCol();
+
+/* keyboard */
+document.addEventListener('keydown',e=>{const m={Enter:'=','=':'=','+':'+','-':'-','*':'*',Backspace:'bk',Escape:'ac','.':'.','%':'%'};
+  if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='/'){e.preventDefault();press('/')}else if(m[e.key]){e.preventDefault();press(m[e.key])}});
+
+window.__calc={press,S};
+render();
+}
+</script>
+<script>try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}</script>
+</body>
+</html>
