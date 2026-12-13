@@ -431,7 +431,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
       <label class="field"><span>오버행(mm)</span><input type="number" inputmode="decimal" data-rf="overhangMm"></label>
       <label class="field"><span>용마루 한 장(ft)</span><input type="number" inputmode="decimal" data-rf="ridgeLenFt"></label>
       <label class="field"><span>처마판 한 장(ft)</span><input type="number" inputmode="decimal" data-rf="fasciaLenFt"></label>
-      <label class="field"><span>지붕 입력 방식</span><select data-rfsel="mode"><option value="gable">박공지붕</option><option value="hip">모임지붕</option><option value="shed">외쪽지붕</option><option value="rows">여러 모양(면마다)</option><option value="plan">복잡(평면 면적)</option></select></label>
+      <label class="field"><span>지붕 입력 방식</span><select data-rfsel="mode"><option value="gable">박공지붕</option><option value="hip">모임지붕</option><option value="shed">외쪽지붕(쉐드)</option><option value="rows">여러 모양(면마다)</option><option value="plan">복잡(평면 면적)</option></select></label>
     </div>
     <div class="mrow"><b>서까래 규격</b><div data-rcg="rafterSpec" data-o='["2x8x","2x10x","2x12x"]'></div></div>
     <div class="mrow"><b>서까래 간격</b><div data-rcg="spacingIn" data-o='[16,24]'></div></div>
@@ -575,7 +575,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
     <label class="field" style="flex-direction:row;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="roofOn" style="width:auto"> <span>지붕 자재 포함</span></label>
     <p class="sub" style="margin:8px 0">지붕각·오버행·서까래·용마루·처마판 규격은 1번 시작 탭의 자료 입력에서 넣어요.</p>
     <label class="field" style="flex-direction:row;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="roofFloorAdd" style="width:auto"> <span>방수시트에 2층 바닥 면적도 더하기 (엑셀 옵션)</span></label>
-    <label class="field" style="margin-top:12px"><span>지붕 입력 방식</span><select data-rfsel="mode"><option value="gable">박공지붕 (양쪽 경사)</option><option value="hip">모임지붕 (네 면)</option><option value="shed">외쪽지붕 (한쪽 경사)</option><option value="rows">여러 모양이 섞인 지붕 (면마다 넣기)</option><option value="plan">복잡한 지붕 (평면 면적으로 넣기)</option></select></label>
+    <label class="field" style="margin-top:12px"><span>지붕 입력 방식</span><select data-rfsel="mode"><option value="gable">박공지붕 (양쪽 경사)</option><option value="hip">모임지붕 (네 면)</option><option value="shed">외쪽지붕(쉐드, 한쪽 경사)</option><option value="rows">여러 모양이 섞인 지붕 (면마다 넣기)</option><option value="plan">복잡한 지붕 (평면 면적으로 넣기)</option></select></label>
     <div id="roofHip" hidden>
       <div class="grid three">
         <label class="field"><span id="hipLLab">건물 가로(mm, 외벽 끝에서 외벽 끝)</span><input type="number" inputmode="decimal" data-rf="hipL"></label>
@@ -656,7 +656,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
   <section id="cutSec">
     <h2>서까래 계산 도구 (서까래·힙)</h2>
     <div class="actions noprint"><button type="button" data-print="1">결과 인쇄</button><button type="button" data-pdf="1">PDF로 저장</button></div>
-    <p class="sub">큰 지붕, 쪽지붕, 덧지붕처럼 지붕이 여러 개면 '지붕 구역 추가'로 하나씩 넣어요. 지붕각 칸에는 골조 탭의 지붕각이 미리 들어 있고, 여기서 바꾸면 그 지붕에만 적용돼요.</p>
+    <p class="sub">큰 지붕, 쪽지붕(쉐드), 덧지붕(도머)처럼 지붕이 여러 개면 '지붕 구역 추가'로 하나씩 넣어요. 지붕각 칸에는 골조 탭의 지붕각이 미리 들어 있고, 여기서 바꾸면 그 지붕에만 적용돼요.</p>
     <div id="cutIn"></div>
     <div id="cutOut"></div>
   </section>
@@ -1703,7 +1703,7 @@ const Engine = (() => {
   }
 
   // ---------- 서까래 계산 도구: 지붕 구역 여러 개 (박공·모임·쪽지붕·덧지붕), 계산식 시트와 같은 식 ----------
-  var CUT_SHAPES = [['gable', '박공(맞배)'], ['hip', '모임(힙)'], ['shed', '쪽지붕'], ['dormer', '덧지붕']];
+  var CUT_SHAPES = [['gable', '박공(맞배)'], ['hip', '모임(힙)'], ['shed', '쪽지붕(쉐드)'], ['dormer', '덧지붕(도머)']];
   function cutZone(name, shape) { return { name: name || '큰 지붕', shape: shape || 'gable', qty: 1, angleDeg: 0, spanMm: 0, overhangMm: 0, fasciaMm: 38, ridgeMm: 38, depthIn: 12, lenMm: 0, spacingIn: 24, hipQty: 4, gableH: 0, walls: shape === 'dormer' ? 1 : 2 }; }
   function cutDefaults() { return { zones: [cutZone('큰 지붕', 'gable')] }; }
   function panelDefaults() { return { angleDeg: 0, thkMm: 200, wMm: 1220, lMm: 2440, dir: 1 }; }
