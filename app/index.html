@@ -320,6 +320,8 @@ details > summary::after { color: var(--ink); font-size: 14px; font-weight: 700;
 #appbar .ab-theme button { min-height: 40px; padding: 0 10px; border: 0; border-radius: 0; font-size: 14px; font-weight: 500; background: var(--field); color: var(--ink); white-space: nowrap; }
 #appbar .ab-theme button + button { border-left: 1.5px solid var(--edge); }
 #appbar .ab-theme button.on { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+#appbar .ab-theme #wakeBtn.on { background: var(--mark); color: #1a1200; }
+#appbar .ab-theme #wakeBtn.na { opacity: .55; }
 @media (max-width: 760px) { #appbar .ab-top { flex-wrap: wrap; } #appbar .ab-theme { order: 5; width: 100%; } #appbar .ab-theme button { flex: 1; } }
 .exprhint { color: var(--accent); font-weight: 700; }
 /* 문·창 입력 줄: 칸 수에 맞는 격자 */
@@ -3003,7 +3005,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 1.7</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-theme" role="group" aria-label="화면 테마"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 1.7</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -3126,6 +3128,36 @@ const Engine = (() => {
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#tabs')) later(); }, true);
   window.addEventListener('resize', later);
   setTimeout(build, 600); setTimeout(build, 1800);
+})();
+</script>
+<script>
+/* 화면 켜둠: 앱을 쓰는 동안 화면이 꺼지지 않게 해요. 10분 동안 손대지 않으면 다시 꺼질 수 있게 풀어요. */
+(function () {
+  if (!('wakeLock' in navigator)) return;
+  var KEYW = 'wallcalc:wake', IDLE = 10 * 60 * 1000, on = true, lock = null, idleT = 0, failed = false, btn = null;
+  try { on = localStorage.getItem(KEYW) !== '0'; } catch (e) {}
+  function paint() {
+    btn = btn || document.getElementById('wakeBtn'); if (!btn) return; btn.hidden = false;
+    btn.classList.toggle('on', on && !!lock); btn.classList.toggle('na', on && failed && !lock);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = !on ? '화면 켜둠 끔' : (lock ? '🔆 화면 켜둠' : (failed ? '화면 켜둠 (안 됨)' : '🔆 화면 켜둠'));
+    btn.title = !on ? '누르면 앱을 쓰는 동안 화면이 꺼지지 않아요' : (failed && !lock ? '이 화면에서는 기기가 허락하지 않아요. 설치한 앱에서는 돼요.' : '앱을 쓰는 동안 화면이 꺼지지 않아요. 10분 동안 손대지 않으면 다시 꺼질 수 있어요.');
+  }
+  function req() {
+    if (!on || lock || document.hidden) return;
+    navigator.wakeLock.request('screen').then(function (l) { lock = l; failed = false; l.addEventListener('release', function () { lock = null; paint(); }); paint(); }, function () { failed = true; paint(); });
+  }
+  function rel() { if (lock) { try { lock.release(); } catch (e) {} lock = null; } paint(); }
+  function touch() { if (!on) return; clearTimeout(idleT); idleT = setTimeout(rel, IDLE); req(); }
+  ['pointerdown', 'keydown', 'input'].forEach(function (t) { document.addEventListener(t, touch, true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) touch(); });
+  document.addEventListener('click', function (e) {
+    if (!(e.target && e.target.closest && e.target.closest('#wakeBtn'))) return;
+    on = !on; try { localStorage.setItem(KEYW, on ? '1' : '0'); } catch (er) {}
+    if (on) { failed = false; touch(); } else { clearTimeout(idleT); rel(); }
+    paint();
+  });
+  setTimeout(function () { paint(); touch(); }, 300);
 })();
 </script>
 <script>try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}</script>
