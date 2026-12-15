@@ -3133,8 +3133,8 @@ const Engine = (() => {
 <script>
 /* 화면 켜둠: 앱을 쓰는 동안 화면이 꺼지지 않게 해요. 10분 동안 손대지 않으면 다시 꺼질 수 있게 풀어요. */
 (function () {
-  if (!('wakeLock' in navigator)) return;
   var KEYW = 'wallcalc:wake', IDLE = 10 * 60 * 1000, on = true, lock = null, idleT = 0, failed = false, btn = null;
+  if (!('wakeLock' in navigator)) { setTimeout(function () { var b = document.getElementById('wakeBtn'); if (b) { b.hidden = false; b.disabled = true; b.classList.add('na'); b.textContent = '화면 켜둠 (지원 안 됨)'; b.title = '이 브라우저는 화면 켜두기를 지원하지 않아요. 크롬으로 설치하면 돼요.'; } }, 300); return; }
   try { on = localStorage.getItem(KEYW) !== '0'; } catch (e) {}
   function paint() {
     btn = btn || document.getElementById('wakeBtn'); if (!btn) return; btn.hidden = false;
@@ -3160,6 +3160,6 @@ const Engine = (() => {
   setTimeout(function () { paint(); touch(); }, 300);
 })();
 </script>
-<script>try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}</script>
+<script>try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { document.addEventListener('visibilitychange', function () { if (!document.hidden) r.update().catch(function () {}); }); }).catch(function () {}); } catch (e) {}</script>
 </body>
 </html>
