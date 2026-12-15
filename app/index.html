@@ -1502,6 +1502,7 @@ const Engine = (() => {
     });
     document.addEventListener('focusout', function (e) {
       var i = e.target; if (!(i && i.tagName === 'INPUT' && i.dataset.exprDone)) return;
+      if (document.hidden || (document.hasFocus && !document.hasFocus()) || document.activeElement === i) return; // 화면 꺼짐: 식을 그대로 두고 이어서 입력
       var raw = i.value.trim(), h = i.parentNode && i.parentNode.querySelector ? i.parentNode.querySelector(':scope > .exprhint') : null;
       if (!isPlainNum(raw)) { var ev = safeEval(raw); if (isFinite(ev)) { i.value = String(Math.round(ev * 1e6) / 1e6); if (h) h.remove(); } }
       else if (h) h.remove();
@@ -1950,15 +1951,22 @@ const Engine = (() => {
   document.addEventListener('focusin', function (e) {
     var i = e.target; if (!i || i.tagName !== 'INPUT' || i.readOnly || i.disabled) return;
     if (i.type !== 'number' && !i.dataset.exprDone) return;
+    if (i.dataset.resume === '1') { delete i.dataset.resume; try { var L = i.value.length; i.setSelectionRange(L, L); } catch (er) {} return; } // 화면이 꺼졌다 켜져서 다시 들어온 것: 지우지 않고 이어서 입력
     var inMaster = i.closest && i.closest('#masterSec');
     if (/^0(\.0+)?$/.test(i.value) || i.dataset.inh === '1' || (i.value !== '' && !i.dataset.keep)) { i.dataset.zeroPrev = i.value; i.value = ''; i.placeholder = !/^0(\.0+)?$/.test(i.dataset.zeroPrev) ? i.dataset.zeroPrev : '0'; }
   }, true);
   document.addEventListener('input', function (e) { var i = e.target; if (i && i.dataset && i.dataset.inh) delete i.dataset.inh; }, true);
+  function pageAway(i) { return document.hidden || (document.hasFocus && !document.hasFocus()) || document.activeElement === i; }
   document.addEventListener('focusout', function (e) {
-    var i = e.target; if (!i || i.tagName !== 'INPUT' || i.dataset.zeroPrev == null) return;
+    var i = e.target; if (!i || i.tagName !== 'INPUT') return;
+    if ((i.type === 'number' || i.dataset.exprDone) && pageAway(i)) { i.dataset.resume = '1'; return; } // 화면 꺼짐·다른 앱: 입력하던 상태 그대로 둠
+    if (i.dataset.zeroPrev == null) return;
     if (i.value === '') i.value = i.dataset.zeroPrev;
     delete i.dataset.zeroPrev;
   }, true);
+  // 화면이 다시 켜졌는데 그 칸으로 커서가 돌아오지 않으면, 비워 둔 칸만 원래 값으로 되돌려요 (입력한 값은 그대로)
+  function resumeTidy() { setTimeout(function () { document.querySelectorAll('input[data-resume="1"]').forEach(function (i) { if (document.activeElement === i) return; delete i.dataset.resume; if (i.dataset.zeroPrev != null) { if (i.value === '') i.value = i.dataset.zeroPrev; delete i.dataset.zeroPrev; } }); }, 1500); }
+  window.addEventListener('focus', resumeTidy); document.addEventListener('visibilitychange', function () { if (!document.hidden) resumeTidy(); });
   // 인쇄할 때 맨 위에 프로젝트 이름 · 탭 이름 · 날짜를 넣어요
   window.addEventListener('beforeprint', function () {
     try {
