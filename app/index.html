@@ -322,7 +322,15 @@ details > summary::after { color: var(--ink); font-size: 14px; font-weight: 700;
 #appbar .ab-theme button.on { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
 #appbar .ab-theme #wakeBtn.on { background: var(--mark); color: #1a1200; }
 #appbar .ab-theme #wakeBtn.na { opacity: .55; }
-@media (max-width: 760px) { #appbar .ab-top { flex-wrap: wrap; } #appbar .ab-theme { order: 5; width: 100%; } #appbar .ab-theme button { flex: 1; } }
+#appbar #installBtn { min-height: 40px; padding: 0 12px; font-size: 14px; font-weight: 700; white-space: nowrap; background: var(--accent); color: var(--accent-ink); border: 1.5px solid var(--accent); border-radius: 8px; flex: none; }
+#installHelp { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 99998; display: flex; align-items: center; justify-content: center; padding: 16px; }
+#installHelp > div { background: var(--surface); color: var(--ink); border-radius: 14px; padding: 18px; max-width: 440px; width: 100%; line-height: 1.6; font-size: 16px; }
+#installHelp b.t { display: block; font-size: 18px; margin-bottom: 6px; }
+#installHelp button { margin-top: 12px; min-height: 44px; width: 100%; }
+@media print { #installBtn, #installHelp { display: none !important; } }
+#appbar .ab-tools { display: flex; gap: 6px; flex: none; align-items: stretch; }
+@media (max-width: 1060px) { #appbar .ab-top { flex-wrap: wrap; } #appbar .ab-tools { order: 5; width: 100%; } #appbar .ab-tools .ab-theme { flex: 1; } #appbar .ab-theme button { flex: 1; } }
+@media (max-width: 560px) { #appbar .ab-tools { flex-wrap: wrap; } #appbar #installBtn { width: 100%; } #appbar .ab-theme button { padding: 0 6px; font-size: 13px; } }
 .exprhint { color: var(--accent); font-weight: 700; }
 /* 문·창 입력 줄: 칸 수에 맞는 격자 */
 #doors .row-top, #wins .row-top { display: grid; gap: 8px; align-items: end; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr) auto; }
@@ -3005,7 +3013,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 1.7</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 1.7</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -3158,6 +3166,36 @@ const Engine = (() => {
     paint();
   });
   setTimeout(function () { paint(); touch(); }, 300);
+})();
+</script>
+<script>
+/* 앱 설치 버튼: 설치할 수 있는 브라우저에서만 보여요. 이미 설치한 앱 안에서는 안 보여요. */
+(function () {
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (standalone) return;
+  var deferred = null, btn = null, ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isMacSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua) && !isIOS;
+  var onSite = location.protocol === 'https:' && !/claude\.ai|claudeusercontent/.test(location.hostname);
+  function el() { return btn || (btn = document.getElementById('installBtn')); }
+  function show(t) { var b = el(); if (!b) return; b.textContent = t || '📲 앱 설치'; b.hidden = false; }
+  function hide() { var b = el(); if (b) b.hidden = true; }
+  function help(html) {
+    var w = document.createElement('div'); w.id = 'installHelp'; w.className = 'noprint';
+    w.innerHTML = '<div role="dialog" aria-modal="true"><b class="t">앱으로 설치하기</b>' + html + '<button type="button" class="primary">확인</button></div>';
+    w.addEventListener('click', function (e) { if (e.target === w || e.target.tagName === 'BUTTON') w.remove(); });
+    document.body.appendChild(w);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; show('📲 앱 설치'); });
+  window.addEventListener('appinstalled', function () { deferred = null; hide(); });
+  document.addEventListener('click', function (e) {
+    if (!(e.target && e.target.closest && e.target.closest('#installBtn'))) return;
+    if (deferred) { var d = deferred; deferred = null; d.prompt(); (d.userChoice || Promise.resolve({})).then(function (r) { if (r && r.outcome === 'accepted') hide(); else { deferred = null; hide(); } }); return; }
+    if (isIOS) help('사파리 아래쪽(아이패드는 위쪽)의 <b>공유 버튼(□↑)</b>을 누르고 <b>"홈 화면에 추가"</b>를 고르세요.');
+    else if (isMacSafari) help('맨 위 메뉴에서 <b>"파일 → Dock에 추가"</b>를 고르세요.');
+  });
+  // 설치 창을 직접 띄울 수 없는 사파리에서는 설치 방법 안내 버튼을 보여요
+  if (onSite && (isIOS || isMacSafari)) setTimeout(function () { show('📲 설치 방법'); }, 400);
 })();
 </script>
 <script>try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { document.addEventListener('visibilitychange', function () { if (!document.hidden) r.update().catch(function () {}); }); }).catch(function () {}); } catch (e) {}</script>
