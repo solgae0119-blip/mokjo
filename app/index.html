@@ -3240,6 +3240,8 @@ const Engine = (() => {
   var view = { s: 1, ox: 0, oy: 0 }, cv, ctx, base = null, baseView = null, redrawT = 0;
   var SKIP_RE = /TEXT|TXT|DIM|치수|글자|문자|FUR|가구|HATCH|해치|SYM|기호|TABL|LEADER|인출|DEFPOINTS|TITLE|도곽|FORM|PLNT|TREE|조경|CAR|주차/i;
   var CL_RE = /CEN|CNTL|CENTER|CTR|중심|GRID|그리드/i;
+  var WALL_RE = /WALL|^WAL|[-_]WAL|벽/i; // 벽 레이어가 따로 있는 도면이면, 벽 선이 있는 곳만 벽으로
+  var OPEN_RE = /WIN|WID|DOOR|SASH|창|^문|[-_]문|^DR|[-_]DR/i; // 창·문 선도 벽으로 쳐요 (큰 창이 있는 벽)
 
   function msg(t) { var e = $('#dxfStatus'); if (e) e.textContent = t; }
   function unitMM() { var u = +($('#dxfUnit') || {}).value; return u > 0 ? u : 1; }
@@ -3490,7 +3492,7 @@ const Engine = (() => {
   function detectWith(r, cl) {
     var u = unitMM(), DMIN = 30 / u, DMAX = 230 / u, GAP = 1300 / u, MINL = 400 / u, DUP = 150 / u, STEP = 0.25, NK = Math.round(180 / STEP);
     var skip = D.layers.map(function (n, i) { return i === cl || SKIP_RE.test(n); });
-    var A = D.seg, pad = DMAX * 2, CLs = {}, cand = [];
+    var A = D.seg, pad = DMAX * 2, CLs = {}, cand = [], isW = D.layers.map(function (n) { return WALL_RE.test(n) ? 2 : OPEN_RE.test(n) ? 1 : 0; }), nW = 0;
     function ang(dx, dy) { var t = Math.atan2(dy, dx) * 180 / Math.PI; if (t < 0) t += 180; if (t >= 180) t -= 180; return ((Math.round(t / STEP) % NK) + NK) % NK; }
     // 1) 영역 근처 선을 방향별로 모으기 (가로·세로뿐 아니라 비스듬한 벽도)
     for (var i = 0; i < D.n; i++) {
@@ -3509,17 +3511,17 @@ const Engine = (() => {
           bx = ax + dx * t1; by = ay + dy * t1; ax = ax + dx * t0; ay = ay + dy * t0;
         }
         (CLs[k] = CLs[k] || []).push([ax, ay, bx, by]);
-      } else cand.push(k, ax, ay, bx, by);
+      } else { cand.push(k, ax, ay, bx, by, isW[li] ? 1 : 0); if (isW[li] === 2) nW++; }
     }
     var found = [];
     Object.keys(CLs).forEach(function (ks) {
       var k = +ks, th = k * STEP * Math.PI / 180, dx = Math.cos(th), dy = Math.sin(th), nx = -dy, ny = dx;
       function proj(ax, ay, bx, by) { var p = ax * dx + ay * dy, q = bx * dx + by * dy; return [(ax * nx + ay * ny + bx * nx + by * ny) / 2, Math.min(p, q), Math.max(p, q)]; }
       // 같은(또는 거의 같은) 방향의 벽 선
-      var S = [];
-      for (var j = 0; j < cand.length; j += 5) { var dk = Math.abs(cand[j] - k); if (dk > 1 && dk < NK - 1) continue; S.push(proj(cand[j + 1], cand[j + 2], cand[j + 3], cand[j + 4])); }
-      S.sort(function (a, b) { return a[0] - b[0]; });
-      function range(a, b) { var lo = 0, hi = S.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (S[mid][0] < a) lo = mid + 1; else hi = mid; } var out = []; for (var q = lo; q < S.length && S[q][0] <= b; q++) out.push([S[q][1], S[q][2]]); return out; }
+      var S = [], SW = [], useW = nW >= 30;
+      for (var j = 0; j < cand.length; j += 6) { var dk = Math.abs(cand[j] - k); if (dk > 1 && dk < NK - 1) continue; var pj = proj(cand[j + 1], cand[j + 2], cand[j + 3], cand[j + 4]); S.push(pj); if (cand[j + 5]) SW.push(pj); }
+      S.sort(function (a, b) { return a[0] - b[0]; }); SW.sort(function (a, b) { return a[0] - b[0]; });
+      function range(a, b, L) { L = L || S; var lo = 0, hi = L.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (L[mid][0] < a) lo = mid + 1; else hi = mid; } var out = []; for (var q = lo; q < L.length && L[q][0] <= b; q++) out.push([L[q][1], L[q][2]]); return out; }
       // 같은 줄의 중심선끼리 묶기
       var lines = {};
       CLs[ks].forEach(function (g) { var pr = proj(g[0], g[1], g[2], g[3]), key = Math.round(pr[0] / (5 / u)), ex = lines[key]; lines[key] = ex ? [ex[0], Math.min(ex[1], pr[1]), Math.max(ex[2], pr[2])] : pr; });
@@ -3527,7 +3529,11 @@ const Engine = (() => {
         var q = lines[key], c = q[0];
         var both = inter(union(range(c - DMAX, c - DMIN)), union(range(c + DMIN, c + DMAX))), m = [];
         both.forEach(function (iv) { var lo = Math.max(iv[0], q[1] - DMAX), hi = Math.min(iv[1], q[2] + DMAX); if (hi <= lo) return; if (m.length && lo - m[m.length - 1][1] <= GAP) m[m.length - 1][1] = Math.max(m[m.length - 1][1], hi); else m.push([lo, hi]); });
-        m.forEach(function (iv) { if (iv[1] - iv[0] >= MINL) found.push({ k: k, c: c, lo: iv[0], hi: iv[1], ax: iv[0] * dx + c * nx, ay: iv[0] * dy + c * ny, bx: iv[1] * dx + c * nx, by: iv[1] * dy + c * ny, nx: nx, ny: ny }); });
+        var wl = useW ? union(range(c - DMAX, c - DMIN, SW).concat(range(c + DMIN, c + DMAX, SW))) : null;
+        m.forEach(function (iv) {
+          if (iv[1] - iv[0] < MINL) return;
+          if (wl && inter([iv], wl).reduce(function (a, x) { return a + x[1] - x[0]; }, 0) < 0.3 * (iv[1] - iv[0])) return; // 벽 레이어 선이 거의 없으면 벽이 아님
+          found.push({ k: k, c: c, lo: iv[0], hi: iv[1], ax: iv[0] * dx + c * nx, ay: iv[0] * dy + c * ny, bx: iv[1] * dx + c * nx, by: iv[1] * dy + c * ny, nx: nx, ny: ny }); });
       });
     });
     found.sort(function (a, b) { return (b.hi - b.lo) - (a.hi - a.lo); });
