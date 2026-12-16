@@ -3533,7 +3533,7 @@ const Engine = (() => {
         m.forEach(function (iv) {
           if (iv[1] - iv[0] < MINL) return;
           if (wl && inter([iv], wl).reduce(function (a, x) { return a + x[1] - x[0]; }, 0) < 0.3 * (iv[1] - iv[0])) return; // 벽 레이어 선이 거의 없으면 벽이 아님
-          found.push({ k: k, c: c, lo: iv[0], hi: iv[1], ax: iv[0] * dx + c * nx, ay: iv[0] * dy + c * ny, bx: iv[1] * dx + c * nx, by: iv[1] * dy + c * ny, nx: nx, ny: ny }); });
+          found.push({ k: k, c: c, lo: iv[0], hi: iv[1], ax: iv[0] * dx + c * nx, ay: iv[0] * dy + c * ny, bx: iv[1] * dx + c * nx, by: iv[1] * dy + c * ny, nx: nx, ny: ny, dx: dx, dy: dy }); });
       });
     });
     found.sort(function (a, b) { return (b.hi - b.lo) - (a.hi - a.lo); });
@@ -3549,12 +3549,26 @@ const Engine = (() => {
       }
       return false;
     }
+    function isExt(w, p) { var px = p * w.dx + w.c * w.nx, py = p * w.dy + w.c * w.ny; return !hits(px, py, w.nx, w.ny, w) || !hits(px, py, -w.nx, -w.ny, w); }
+    // 벽을 50cm마다 짚어 보고, 외벽·내벽이 바뀌는 곳에서 나눠요 (예: 계단 옆 칸막이와 바깥벽이 한 줄로 이어진 경우)
+    var out = [], MINRUN = 1200 / u;
     keep.forEach(function (w) {
-      var outCnt = 0;
-      [0.25, 0.5, 0.75].forEach(function (t) { var px = w.ax + (w.bx - w.ax) * t, py = w.ay + (w.by - w.ay) * t; if (!hits(px, py, w.nx, w.ny, w) || !hits(px, py, -w.nx, -w.ny, w)) outCnt++; });
-      w.st = outCnt >= 2 ? 'ext' : 'int'; w.mm = (w.hi - w.lo) * u;
+      var L = w.hi - w.lo, n = Math.max(3, Math.round(L / (500 / u))), step = L / n, sm = [], i;
+      for (i = 0; i < n; i++) sm.push(isExt(w, w.lo + step * (i + 0.5)));
+      function runs() { var r = []; sm.forEach(function (v, j) { var z = r[r.length - 1]; if (z && z.v === v) z.n++; else r.push({ v: v, s: j, n: 1 }); }); return r; }
+      var R = runs();
+      while (R.length > 1) { // 너무 짧은 토막은 옆 토막에 붙이기
+        var k = -1; R.forEach(function (z, j) { if (z.n * step < MINRUN && (k < 0 || z.n < R[k].n)) k = j; });
+        if (k < 0) break;
+        for (i = R[k].s; i < R[k].s + R[k].n; i++) sm[i] = !R[k].v;
+        R = runs();
+      }
+      R.forEach(function (z) {
+        var lo = w.lo + step * z.s, hi = w.lo + step * (z.s + z.n);
+        out.push({ k: w.k, c: w.c, lo: lo, hi: hi, ax: lo * w.dx + w.c * w.nx, ay: lo * w.dy + w.c * w.ny, bx: hi * w.dx + w.c * w.nx, by: hi * w.dy + w.c * w.ny, nx: w.nx, ny: w.ny, dx: w.dx, dy: w.dy, st: z.v ? 'ext' : 'int', mm: (hi - lo) * u });
+      });
     });
-    return keep;
+    return out;
   }
 
   /* ---------- 6. 결과 보여 주기, 앱에 넣기 ---------- */
