@@ -268,6 +268,7 @@ th.l, td.l { text-align: left; }
   body[data-tab="quote"] main > section:not([data-tab="quote"]) { display: none; }
   body[data-tab="tools"] main > section:not([data-tab="tools"]) { display: none; }
   body[data-tab="cut"] main > section:not([data-tab="cut"]) { display: none; }
+  body[data-tab="dxf"] main > section:not([data-tab="dxf"]) { display: none; }
   .tlsplit { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; margin-top: 10px; }
   @media (min-width: 760px) { .tlsplit { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
   [data-fixtab] .badge { font-size: 13px; }
@@ -3355,7 +3356,10 @@ const Engine = (() => {
     var wrap = $('#dxfWrap'); if (!wrap || !cv) return;
     var dpr = window.devicePixelRatio || 1, w = wrap.clientWidth, h = Math.max(280, Math.min(window.innerHeight * 0.62, 760));
     var cx = view.ox + cv.width / 2 / view.s, cy = view.oy + cv.height / 2 / view.s;
-    cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.width = w + 'px';
+    var z = w ? (cv.getBoundingClientRect().width / w) || 1 : 1; // 글씨 크기(가+)로 화면이 확대돼 있으면 그만큼
+    if (z > 1.01) h = Math.max(260, h / z);
+    cv.style.height = h + 'px'; cv.width = Math.round(w * z * dpr); cv.height = Math.round(h * z * dpr);
     view.ox = cx - cv.width / 2 / view.s; view.oy = cy - cv.height / 2 / view.s;
   }
   var COL = { ext: '#e0261b', int: '#1565d8', off: '#8a8a8a' };
@@ -3415,11 +3419,11 @@ const Engine = (() => {
 
   /* ---------- 4. 손가락·마우스로 움직이기, 네모 선택, 벽 누르기 ---------- */
   var ptrs = {}, drag = null, pinch = null;
-  function pos(e) { var r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; }
+  function pos(e) { var r = cv.getBoundingClientRect(), kx = r.width ? cv.width / r.width : 1, ky = r.height ? cv.height / r.height : 1; return [(e.clientX - r.left) * kx, (e.clientY - r.top) * ky]; }
   function zoomAt(X, Y, k) { var w = S2W(X, Y); view.s *= k; view.ox = w[0] - X / view.s; view.oy = w[1] - (cv.height - Y) / view.s; draw(false); }
   function bindCanvas() {
     cv.addEventListener('pointerdown', function (e) {
-      cv.setPointerCapture(e.pointerId); var p = pos(e); ptrs[e.pointerId] = p;
+      e.preventDefault(); cv.setPointerCapture(e.pointerId); var p = pos(e); ptrs[e.pointerId] = p;
       var ids = Object.keys(ptrs);
       if (ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: view.s }; drag = null; return; }
       drag = mode === 'rect' ? { kind: 'rect', x0: p[0], y0: p[1], x1: p[0], y1: p[1] } : { kind: 'pan', sx: p[0], sy: p[1], lx: p[0], ly: p[1], moved: 0 };
@@ -3461,7 +3465,7 @@ const Engine = (() => {
   function setMode(m, f) {
     mode = m; rectFloor = f || 0;
     document.querySelectorAll('[data-dxfrect]').forEach(function (b) { b.classList.toggle('on', m === 'rect' && +b.dataset.dxfrect === rectFloor); });
-    var h = $('#dxfHint'); if (h) h.innerHTML = m === 'rect' ? '<b>' + rectFloor + '층 평면도</b>를 둘러싸게 손가락(마우스)으로 끌어서 네모를 그리세요. 중심선이 다 들어가게 넉넉히 잡아 주세요.' : '두 손가락(마우스 휠)으로 확대, 끌어서 이동해요. 찾은 벽을 누르면 <b style="color:' + COL.ext + '">외벽</b> → <b style="color:' + COL.int + '">내벽</b> → <span style="color:#777">빼기</span> 순서로 바뀌어요.';
+    var h = $('#dxfHint'); if (h) h.innerHTML = m === 'rect' ? '<b>' + rectFloor + '층 평면도</b>를 둘러싸게 손가락(마우스)으로 끌어서 네모를 그리세요. 중심선이 다 들어가게 넉넉히 잡아 주세요.' : (Object.keys(regions).length ? '' : '먼저 <b>▭ 1층 영역 잡기</b>를 누르고 1층 평면도를 네모로 둘러싸세요. ') + '두 손가락(마우스 휠)으로 확대, 끌어서 이동해요. 찾은 벽을 누르면 <b style="color:' + COL.ext + '">외벽</b> → <b style="color:' + COL.int + '">내벽</b> → <span style="color:#777">빼기</span> 순서로 바뀌어요.';
     if (cv) cv.style.cursor = m === 'rect' ? 'crosshair' : 'grab';
   }
 
@@ -3591,7 +3595,7 @@ const Engine = (() => {
       var f = +String(fm[1]).replace(/[１-３]/, function (d) { return '１２３'.indexOf(d) + 1; });
       var src = [t.s], h = t.h || 100;
       if (!/[0-9]\.[0-9]/.test(t.s)) T.forEach(function (z) { if (z !== t && Math.abs(z.y - t.y) < h * 0.8 && z.x > t.x && z.x - t.x < h * 45) src.push(z.s); });
-      var hasArea = /면적|바닥|연면적/.test(t.s) || src.some(function (s) { return /㎡|m2|M2|평/.test(s); });
+      var hasArea = /면적|바닥|연면적/.test(t.s) || src.some(function (s) { return /㎡|m2|M2|평/.test(s); }) || (/^(지\s*상\s*)?[1-3１-３]\s*층$/.test(t.s.trim()) && !/=|×|\d\s*[xX*]\s*\d/.test(src.join(' '))); // 면적표의 '지상 1층' 칸 (계산식 줄은 빼고)
       if (!hasArea) return;
       var got = null, nums = [], m, all = src.join(' ');
       NUM.lastIndex = 0; while ((m = NUM.exec(all))) { var v = parseFloat(m[1].replace(/,/g, '')); if (v >= 5) nums.push([v, m[2] || '']); }
@@ -3677,7 +3681,7 @@ const Engine = (() => {
   function init() {
     cv = $('#dxfCv'); if (!cv) return; ctx = cv.getContext('2d'); bindCanvas();
     // 시험용 (화면에는 쓰지 않음)
-    window.__dxf = { load: load, setRegion: function (f, r) { regions[f] = r; detect(f); draw(true); showResult(); }, walls: function () { return walls; }, totals: totals, areas: function () { return areaCands; }, D: function () { return D; }, applyFloor: applyFloor, applyArea: applyArea, undo: undo, tapWorld: function (x, y) { var p = W2S(x, y); tap(p[0], p[1]); }, fit: fit };
+    window.__dxf = { load: load, region: function (f) { return regions[f]; }, setRegion: function (f, r) { regions[f] = r; detect(f); draw(true); showResult(); }, walls: function () { return walls; }, totals: totals, areas: function () { return areaCands; }, D: function () { return D; }, applyFloor: applyFloor, applyArea: applyArea, undo: undo, tapWorld: function (x, y) { var p = W2S(x, y); tap(p[0], p[1]); }, fit: fit, client: function (x, y) { var p = W2S(x, y), r = cv.getBoundingClientRect(); return [r.left + p[0] * r.width / cv.width, r.top + p[1] * r.height / cv.height]; } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   // 탭을 열었을 때 크기 맞추기
