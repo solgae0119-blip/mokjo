@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 1.8</title>
+<title>목조주택·자재 산출 VER 1.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -419,7 +419,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 1.8</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 1.9</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -3044,7 +3044,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 1.8</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 1.9</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -3426,7 +3426,8 @@ const Engine = (() => {
   function zoomAt(X, Y, k) { var w = S2W(X, Y); view.s *= k; view.ox = w[0] - X / view.s; view.oy = w[1] - (cv.height - Y) / view.s; draw(false); }
   function bindCanvas() {
     cv.addEventListener('pointerdown', function (e) {
-      e.preventDefault(); cv.setPointerCapture(e.pointerId); var p = pos(e); ptrs[e.pointerId] = p;
+      e.preventDefault(); if (e.isPrimary) { ptrs = {}; pinch = null; } // 남아 있던 손가락 기록 지우기
+      try { cv.setPointerCapture(e.pointerId); } catch (er) {} var p = pos(e); ptrs[e.pointerId] = p;
       var ids = Object.keys(ptrs);
       if (ids.length === 2) { var a = ptrs[ids[0]], b = ptrs[ids[1]]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: view.s }; drag = null; return; }
       drag = mode === 'rect' ? { kind: 'rect', x0: p[0], y0: p[1], x1: p[0], y1: p[1] } : { kind: 'pan', sx: p[0], sy: p[1], lx: p[0], ly: p[1], moved: 0 };
@@ -3455,6 +3456,7 @@ const Engine = (() => {
       if (!dr.panning) tap(dr.sx, dr.sy); else draw(true);
     }
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    cv.addEventListener('lostpointercapture', function (e) { if (ptrs[e.pointerId] && !drag) delete ptrs[e.pointerId]; });
     cv.addEventListener('wheel', function (e) { e.preventDefault(); var p = pos(e); zoomAt(p[0], p[1], e.deltaY < 0 ? 1.2 : 1 / 1.2); }, { passive: false });
   }
   function tap(X, Y) {
@@ -3465,23 +3467,93 @@ const Engine = (() => {
       var d = Math.hypot(a[0] + vx * t - X, a[1] + vy * t - Y); if (d < bd) { bd = d; best = wl; }
     }); });
     if (best) { best.st = best.st === 'ext' ? 'int' : best.st === 'int' ? 'off' : 'ext'; showResult(); }
+    else addWallAt(X, Y);
     draw(true);
+  }
+  /* 못 찾은 벽: 벽(두 줄 사이)을 누르면 그 자리 벽을 새로 찾아 더해요 */
+  function note(t) { var m = $('#dxfMsg'); if (m) m.textContent = t; }
+  function rayHit(list, self, px, py, vx, vy, minS) {
+    for (var q = 0; q < list.length; q++) {
+      var z = list[q]; if (z === self || z.st === 'off') continue;
+      var ex = z.bx - z.ax, ey = z.by - z.ay, den = vx * ey - vy * ex; if (Math.abs(den) < 1e-12) continue;
+      var wx = z.ax - px, wy = z.ay - py, s = (wx * ey - wy * ex) / den, t = (wx * vy - wy * vx) / den;
+      if (s > minS && t >= -0.001 && t <= 1.001) return true;
+    }
+    return false;
+  }
+  function addWallAt(X, Y) {
+    if (!D) return;
+    var P = S2W(X, Y), f = 0, area = Infinity;
+    [1, 2, 3].forEach(function (g) { var r = regions[g]; if (r && P[0] >= r.x0 && P[0] <= r.x1 && P[1] >= r.y0 && P[1] <= r.y1) { var a = (r.x1 - r.x0) * (r.y1 - r.y0); if (a < area) { area = a; f = g; } } });
+    if (!f) { note('누른 곳이 잡은 영역 밖이에요. 먼저 그 층 영역을 잡아 주세요.'); return; }
+    var r = regions[f], u = unitMM(), TMIN = 60 / u, TMAX = 460 / u, cl = clUsed[f] != null ? clUsed[f] : +$('#dxfCL').value, A = D.seg, near = [];
+    var skip = D.layers.map(function (n, i) { return i === cl || SKIP_RE.test(n); });
+    // 1) 누른 점 가까이 지나가는 곧은 선들
+    for (var i = 0; i < D.n; i++) {
+      if (D.kind[i] || skip[D.lay[i]]) continue;
+      var o = i * 4, ax = A[o], ay = A[o + 1], bx = A[o + 2], by = A[o + 3];
+      if (Math.max(ax, bx) < P[0] - TMAX || Math.min(ax, bx) > P[0] + TMAX || Math.max(ay, by) < P[1] - TMAX || Math.min(ay, by) > P[1] + TMAX) continue;
+      var L = Math.hypot(bx - ax, by - ay); if (L < 100 / u) continue;
+      var dx = (bx - ax) / L, dy = (by - ay) / L, t = (P[0] - ax) * dx + (P[1] - ay) * dy;
+      if (t < -50 / u || t > L + 50 / u) continue;
+      var th = Math.atan2(dy, dx); if (th < 0) th += Math.PI; if (th >= Math.PI) th -= Math.PI;
+      near.push({ ax: ax, ay: ay, th: th });
+    }
+    // 2) 누른 점을 사이에 두고 나란한 두 줄 (벽 두께 6~46cm) 중 가장 바깥 짝
+    var pick = null;
+    near.forEach(function (s1) {
+      var nx = -Math.sin(s1.th), ny = Math.cos(s1.th), o1 = (P[0] - s1.ax) * nx + (P[1] - s1.ay) * ny;
+      near.forEach(function (s2) {
+        var dth = Math.abs(s1.th - s2.th); if (Math.min(dth, Math.PI - dth) > 0.009) return;
+        var o2 = (P[0] - s2.ax) * nx + (P[1] - s2.ay) * ny; if (o1 * o2 >= 0) return;
+        var sep = Math.abs(o1 - o2); if (sep < TMIN || sep > TMAX) return;
+        if (!pick || sep > pick.sep) pick = { th: s1.th, sep: sep, mid: (o1 + o2) / 2 };
+      });
+    });
+    if (!pick) { note('누른 곳에서 벽 선(나란한 두 줄)을 못 찾았어요. 벽 두 줄 사이를 눌러 보세요.'); return; }
+    // 3) 그 중심선을 따라 벽이 이어지는 만큼 찾기
+    var dx = Math.cos(pick.th), dy = Math.sin(pick.th), nx = -dy, ny = dx, h = pick.sep / 2;
+    var c = P[0] * nx + P[1] * ny - pick.mid, pt = P[0] * dx + P[1] * dy, DMIN = 30 / u, DMAX = Math.max(230 / u, h + 40 / u), GAP = 1300 / u;
+    var left = [], right = [], pad = DMAX * 2;
+    for (i = 0; i < D.n; i++) {
+      if (D.kind[i] || skip[D.lay[i]]) continue;
+      o = i * 4; ax = A[o]; ay = A[o + 1]; bx = A[o + 2]; by = A[o + 3];
+      if (Math.max(ax, bx) < r.x0 - pad || Math.min(ax, bx) > r.x1 + pad || Math.max(ay, by) < r.y0 - pad || Math.min(ay, by) > r.y1 + pad) continue;
+      var c1 = ax * nx + ay * ny, c2 = bx * nx + by * ny; if (Math.abs(c1 - c2) > 3 / u) continue; // 나란한 선만
+      var cc = (c1 + c2) / 2 - c, p1 = ax * dx + ay * dy, p2 = bx * dx + by * dy, iv = [Math.min(p1, p2), Math.max(p1, p2)];
+      if (cc <= -DMIN && cc >= -DMAX) left.push(iv); else if (cc >= DMIN && cc <= DMAX) right.push(iv);
+    }
+    var both = inter(union(left), union(right)), m = [];
+    both.forEach(function (iv) { if (m.length && iv[0] - m[m.length - 1][1] <= GAP) m[m.length - 1][1] = Math.max(m[m.length - 1][1], iv[1]); else m.push([iv[0], iv[1]]); });
+    var seg = null; m.forEach(function (iv) { if (pt >= iv[0] - 300 / u && pt <= iv[1] + 300 / u) seg = iv; });
+    if (!seg) { note('누른 곳에서 벽 선(나란한 두 줄)을 못 찾았어요. 벽 두 줄 사이를 눌러 보세요.'); return; }
+    // 영역 안으로 자르기
+    var lo = seg[0], hi = seg[1];
+    [[dx, nx * c, r.x0, r.x1], [dy, ny * c, r.y0, r.y1]].forEach(function (q) { if (Math.abs(q[0]) < 1e-9) return; var a = (q[2] - q[1]) / q[0], b = (q[3] - q[1]) / q[0]; lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b)); });
+    if (hi - lo < 100 / u) { note('누른 곳의 벽이 너무 짧아요.'); return; }
+    var k = ((Math.round(pick.th * 180 / Math.PI / 0.25) % 720) + 720) % 720;
+    var w = { k: k, c: c, lo: lo, hi: hi, ax: lo * dx + c * nx, ay: lo * dy + c * ny, bx: hi * dx + c * nx, by: hi * dy + c * ny, nx: nx, ny: ny, dx: dx, dy: dy, add: true, mm: (hi - lo) * u };
+    var list = walls[f] || (walls[f] = []), out = 0, DUP = 150 / u;
+    [0.25, 0.5, 0.75].forEach(function (tt) { var p = lo + (hi - lo) * tt, px = p * dx + c * nx, py = p * dy + c * ny; if (!rayHit(list, w, px, py, nx, ny, DUP) || !rayHit(list, w, px, py, -nx, -ny, DUP)) out++; });
+    w.st = out >= 2 ? 'ext' : 'int';
+    list.push(w); showResult();
+    note(f + '층에 벽을 하나 더했어요: ' + (w.mm / 1000).toFixed(2) + 'm ' + (w.st === 'ext' ? '외벽' : '내벽') + '. 다시 누르면 외벽 → 내벽 → 빼기로 바뀌어요.');
   }
   function setMode(m, f) {
     mode = m; rectFloor = f || 0;
     document.querySelectorAll('[data-dxfrect]').forEach(function (b) { b.classList.toggle('on', m === 'rect' && +b.dataset.dxfrect === rectFloor); });
-    var h = $('#dxfHint'); if (h) h.innerHTML = m === 'rect' ? '<b>' + rectFloor + '층 평면도</b>를 둘러싸게 손가락(마우스)으로 끌어서 네모를 그리세요. 중심선이 다 들어가게 넉넉히 잡아 주세요.' : (Object.keys(regions).length ? '' : '먼저 <b>▭ 1층 영역 잡기</b>를 누르고 1층 평면도를 네모로 둘러싸세요. ') + '두 손가락(마우스 휠)으로 확대, 끌어서 이동해요. 찾은 벽을 누르면 <b style="color:' + COL.ext + '">외벽</b> → <b style="color:' + COL.int + '">내벽</b> → <span style="color:#777">빼기</span> 순서로 바뀌어요.';
+    var h = $('#dxfHint'); if (h) h.innerHTML = m === 'rect' ? '<b>' + rectFloor + '층 평면도</b>를 둘러싸게 손가락(마우스)으로 끌어서 네모를 그리세요. 중심선이 다 들어가게 넉넉히 잡아 주세요.' : (Object.keys(regions).length ? '' : '먼저 <b>▭ 1층 영역 잡기</b>를 누르고 1층 평면도를 네모로 둘러싸세요. ') + '두 손가락(마우스 휠)으로 확대, 끌어서 이동해요. 찾은 벽을 누르면 <b style="color:' + COL.ext + '">외벽</b> → <b style="color:' + COL.int + '">내벽</b> → <span style="color:#777">빼기</span> 순서로 바뀌어요. 색이 안 칠해진 벽은 그 벽 두 줄 사이를 누르면 더해져요.';
     if (cv) cv.style.cursor = m === 'rect' ? 'crosshair' : 'grab';
   }
 
   /* ---------- 5. 중심선으로 벽 찾기 ---------- */
   function union(iv) { iv.sort(function (a, b) { return a[0] - b[0]; }); var m = []; for (var i = 0; i < iv.length; i++) { var q = iv[i]; if (m.length && q[0] <= m[m.length - 1][1] + 1e-9) m[m.length - 1][1] = Math.max(m[m.length - 1][1], q[1]); else m.push([q[0], q[1]]); } return m; }
   function inter(A, B) { var o = [], i = 0, j = 0; while (i < A.length && j < B.length) { var lo = Math.max(A[i][0], B[j][0]), hi = Math.min(A[i][1], B[j][1]); if (hi > lo) o.push([lo, hi]); if (A[i][1] < B[j][1]) i++; else j++; } return o; }
-  var clAuto = true;
+  var clAuto = true, clUsed = {};
   function detect(f) {
     var r = regions[f]; walls[f] = [];
     if (!r || !D) return;
-    if (!clAuto) { walls[f] = detectWith(r, +$('#dxfCL').value); return; }
+    if (!clAuto) { clUsed[f] = +$('#dxfCL').value; walls[f] = detectWith(r, clUsed[f]); return; }
     // 중심선 레이어 후보를 모두 해 보고 벽을 가장 많이 찾은 것으로
     var best = null, bestLen = -1, bestCl = -1;
     D.layers.forEach(function (n, i) {
@@ -3489,8 +3561,8 @@ const Engine = (() => {
       var w = detectWith(r, i), len = w.reduce(function (a, x) { return a + x.mm; }, 0);
       if (len > bestLen) { bestLen = len; best = w; bestCl = i; }
     });
-    if (best) { walls[f] = best; $('#dxfCL').value = String(bestCl); }
-    else walls[f] = detectWith(r, +$('#dxfCL').value);
+    if (best) { walls[f] = best; clUsed[f] = bestCl; $('#dxfCL').value = String(bestCl); }
+    else { clUsed[f] = +$('#dxfCL').value; walls[f] = detectWith(r, clUsed[f]); }
   }
   function detectWith(r, cl) {
     var u = unitMM(), DMIN = 30 / u, DMAX = 230 / u, GAP = 1300 / u, MINL = 400 / u, DUP = 150 / u, STEP = 0.25, NK = Math.round(180 / STEP);
@@ -3502,12 +3574,12 @@ const Engine = (() => {
       if (D.kind[i]) continue;
       var li = D.lay[i]; if (li !== cl && skip[li]) continue;
       var o4 = i * 4, ax = A[o4], ay = A[o4 + 1], bx = A[o4 + 2], by = A[o4 + 3];
-      var inA = ax >= r.x0 - pad && ax <= r.x1 + pad && ay >= r.y0 - pad && ay <= r.y1 + pad, inB = bx >= r.x0 - pad && bx <= r.x1 + pad && by >= r.y0 - pad && by <= r.y1 + pad;
-      if (!inA && !inB) continue;
+      // 영역을 지나가는 선은 다 봐요 (양 끝이 영역 밖으로 길게 나간 중심선·벽 선도)
+      if (Math.max(ax, bx) < r.x0 - pad || Math.min(ax, bx) > r.x1 + pad || Math.max(ay, by) < r.y0 - pad || Math.min(ay, by) > r.y1 + pad) continue;
       var dx = bx - ax, dy = by - ay; if (dx * dx + dy * dy < 1e-6) continue;
       var k = ang(dx, dy);
       if (li === cl) {
-        if (!(inA && inB)) { // 중심선은 영역 안쪽 부분만
+        { // 중심선은 영역 안쪽 부분만
           var t0 = 0, t1 = 1;
           [[dx, ax, r.x0, r.x1], [dy, ay, r.y0, r.y1]].forEach(function (q) { if (Math.abs(q[0]) < 1e-12) { if (q[1] < q[2] || q[1] > q[3]) t1 = -1; return; } var ta = (q[2] - q[1]) / q[0], tb = (q[3] - q[1]) / q[0]; t0 = Math.max(t0, Math.min(ta, tb)); t1 = Math.min(t1, Math.max(ta, tb)); });
           if (t1 <= t0) continue;
