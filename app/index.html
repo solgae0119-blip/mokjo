@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 2.1</title>
+<title>목조주택·자재 산출 VER 2.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -420,7 +420,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 2.1</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 2.2</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -3046,7 +3046,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 2.1</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 2.2</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -3439,6 +3439,7 @@ const Engine = (() => {
     if (roof && regions.R) {
       roof.bnd.forEach(function (q) { seg2(q[0], q[1], q[2], q[3], '#2e7d32', 4); });
       roof.ridges.forEach(function (g) { seg2(g.ax, g.ay, g.bx, g.by, g.on ? (g.diag ? '#c2185b' : '#8d3b00') : '#9e9e9e', g.on ? 4 : 2, !g.on); lab2((g.ax + g.bx) / 2, (g.ay + g.by) / 2, (g.len * unitMM() / 1000).toFixed(1), g.on ? '#8d3b00' : '#777'); });
+      (roof.gables || []).forEach(function (q) { var p = W2S(q.x, q.y), R0 = 10 * dpr; ctx.save(); ctx.beginPath(); ctx.arc(p[0], p[1], R0, 0, Math.PI * 2); ctx.fillStyle = q.on ? '#6a1b9a' : '#c4c4c4'; ctx.fill(); ctx.lineWidth = 1.5 * dpr; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (12 * dpr) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ㅅ', p[0], p[1] + dpr); ctx.restore(); });
     }
     if (slope && regions.S && slope.list[slope.pick]) slope.list[slope.pick].segs.forEach(function (q) { seg2(q[0], q[1], q[2], q[3], '#c2185b', 4); });
     if (drag && drag.kind === 'rect') {
@@ -3492,6 +3493,7 @@ const Engine = (() => {
     var mk = null, md = 11 * cssK(); // 동그라미 바로 위를 눌렀을 때만 (그 밖은 벽)
     [1, 2, 3].forEach(function (f) { (marks[f] || []).forEach(function (o) { var q = W2S(o.x, o.y), d = Math.hypot(q[0] - X, q[1] - Y); if (d < md) { md = d; mk = o; } }); });
     if (mk) { mk.on = !mk.on; offKeys[mk.key] = !mk.on; showResult(); draw(true); return; }
+    if (roof && regions.R && roof.gables) { var gk = null, gd = 14 * cssK(); roof.gables.forEach(function (q) { var p = W2S(q.x, q.y), d = Math.hypot(p[0] - X, p[1] - Y); if (d < gd) { gd = d; gk = q; } }); if (gk) { gk.on = !gk.on; roof.gOff[gk.key] = !gk.on; showRoof(); draw(true); return; } }
     if (roof && regions.R) { // 지붕 용마루·추녀 선 누르기
       var rb = null, rd = 18 * cssK();
       roof.ridges.forEach(function (g) { var p0 = W2S(g.ax, g.ay), p1 = W2S(g.bx, g.by), vx = p1[0] - p0[0], vy = p1[1] - p0[1], L2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((X - p0[0]) * vx + (Y - p0[1]) * vy) / L2)), d = Math.hypot(p0[0] + vx * t - X, p0[1] + vy * t - Y); if (d < rd) { rd = d; rb = g; } });
@@ -3862,34 +3864,57 @@ const Engine = (() => {
       var a = Math.atan2(z.dy, z.dx) * 180 / Math.PI, m = ((a % 90) + 90) % 90, diag = m > 10 && m < 80;
       return { ax: r.x0 + z.lo * z.dx - z.c * z.dy, ay: r.y0 + z.lo * z.dy + z.c * z.dx, bx: r.x0 + z.hi * z.dx - z.c * z.dy, by: r.y0 + z.hi * z.dy + z.c * z.dx, len: z.hi - z.lo, diag: diag, on: true, nx: -z.dy, ny: z.dx, dx: z.dx, dy: z.dy, lo: z.lo, hi: z.hi };
     });
-    var area = bestN * cs * cs - perim * (RD + 0.5) * cs;
-    roof = { area: area, perim: perim, bnd: bnd, ridges: ridges, isOut: isOut, cs: cs, RD: RD, ox: r.x0, oy: r.y0 };
+    var area = bestN * cs * cs - perim * (RD + 0.5) * cs, cls = [], isCL = D.layers.map(function (n, i) { return CL_RE.test(n) || i === +($('#dxfCL') || {}).value; });
+    for (k = 0; k < D.n; k++) { if (!isCL[D.lay[k]] || D.kind[k]) continue; var o3 = k * 4; if (Math.max(A[o3], A[o3 + 2]) < r.x0 || Math.min(A[o3], A[o3 + 2]) > r.x1 || Math.max(A[o3 + 1], A[o3 + 3]) < r.y0 || Math.min(A[o3 + 1], A[o3 + 3]) > r.y1) continue; cls.push([A[o3], A[o3 + 1], A[o3 + 2], A[o3 + 3]]); }
+    roof = { area: area, perim: perim, bnd: bnd, ridges: ridges, isOut: isOut, cs: cs, RD: RD, ox: r.x0, oy: r.y0, cls: cls, gOff: {} };
+    // 양쪽 어디로도 처마까지 제대로 이어지지 않는 선(두 지붕이 만나는 경계 등)은 처음부터 뺌
+    ridges.forEach(function (g) { if (!g.diag && !sideRun(g, 1).ok && !sideRun(g, -1).ok) g.on = false; });
     roofSum();
   }
+  function hitLine(px, py, vx, vy, q, minS) { var ex = q[2] - q[0], ey = q[3] - q[1], den = vx * ey - vy * ex; if (Math.abs(den) < 1e-12) return -1; var wx = q[0] - px, wy = q[1] - py, s1 = (wx * ey - wy * ex) / den, t1 = (wx * vy - wy * vx) / den; return (s1 > minS && t1 >= -0.01 && t1 <= 1.01) ? s1 : -1; }
+  // 용마루 g에서 한쪽(sg)으로 처마까지: 거리, 처마에 닿았는지, 그 사이에 이 방향 용마루가 있는지(다른 지붕면)
+  function sideRun(g, sg, px, py) {
+    var u = unitMM(), cs = roof.cs, M = 300 / u, mx = px != null ? px : (g.ax + g.bx) / 2, my = py != null ? py : (g.ay + g.by) / 2, vx = g.nx * sg, vy = g.ny * sg, stop = Infinity, m0 = mx * vx + my * vy;
+    roof.ridges.forEach(function (z) { if (z === g) return; var s1 = hitLine(mx, my, vx, vy, [z.ax, z.ay, z.bx, z.by], cs); if (s1 > 0) stop = Math.min(stop, s1); });
+    var d = cs; while (d < 30000 / u && d < stop && !roof.isOut(mx + vx * d, my + vy * d)) d += cs;
+    var eave = d < stop && d < 30000 / u, run = eave ? d - (roof.RD + 0.5) * cs : Math.min(stop, d);
+    var bad = roof.ridges.some(function (z) {
+      if (z === g || Math.abs(z.dx * vx + z.dy * vy) < 0.99) return false;
+      var al = ((z.ax + z.bx) / 2 - roof.ox) * g.dx + ((z.ay + z.by) / 2 - roof.oy) * g.dy; if (al < g.lo + M || al > g.hi - M) return false;
+      var p1 = z.ax * vx + z.ay * vy - m0, p2 = z.bx * vx + z.by * vy - m0; return Math.max(p1, p2) > M && Math.min(p1, p2) < run - M;
+    });
+    // 처마에서 가장 가까운 중심선까지 = 처마 내민 길이(+벽 반)
+    var ovh = null; if (eave) roof.cls.forEach(function (q) { var s1 = hitLine(mx, my, vx, vy, q, 0); if (s1 > 0 && s1 < run && run - s1 < 1500 / u && (ovh === null || run - s1 < ovh)) ovh = run - s1; });
+    return { run: run, eave: eave, bad: bad, ok: eave && !bad, ovh: ovh };
+  }
   function roofSum() {
-    if (!roof || roof.err) return; var u = unitMM(), cs = roof.cs, runMax = 0, rid = 0, hips = 0;
+    if (!roof || roof.err) return; var u = unitMM(), cs = roof.cs, runMax = 0, rid = 0, hips = 0, gables = [];
+    var defO = ((window.__mokjo && window.__mokjo.S().roof.overhangMm) || 0) / u;
     roof.ridges.forEach(function (g) {
       if (!g.on) return; rid += g.len; if (g.diag) { hips++; return; }
-      var mx = (g.ax + g.bx) / 2, my = (g.ay + g.by) / 2;
-      [1, -1].forEach(function (sg) {
-        var vx = g.nx * sg, vy = g.ny * sg, stop = Infinity, m0 = mx * vx + my * vy, M = 300 / u;
-        roof.ridges.forEach(function (z) { // 다른 지붕 선(켜짐·꺼짐 모두)에서 멈추면 처마까지 거리를 모르는 것
-          if (z === g) return; var ex = z.bx - z.ax, ey = z.by - z.ay, den = vx * ey - vy * ex; if (Math.abs(den) < 1e-12) return;
-          var wx = z.ax - mx, wy = z.ay - my, s1 = (wx * ey - wy * ex) / den, t1 = (wx * vy - wy * vx) / den; if (s1 > cs && t1 >= -0.01 && t1 <= 1.01) stop = Math.min(stop, s1);
-        });
-        var d = cs; while (d < 30000 / u && d < stop && !roof.isOut(mx + vx * d, my + vy * d)) d += cs;
-        if (d >= stop || d >= 30000 / u) return;
-        var run = d - (roof.RD + 0.5) * cs;
-        // 그 사이에 이 방향으로 나란한 용마루가 있으면 다른 지붕면 → 서까래 길이로 안 씀
-        var bad = roof.ridges.some(function (z) {
-          if (z === g || Math.abs(z.dx * vx + z.dy * vy) < 0.99) return false;
-          var al = ((z.ax + z.bx) / 2 - roof.ox) * g.dx + ((z.ay + z.by) / 2 - roof.oy) * g.dy; if (al < g.lo + M || al > g.hi - M) return false;
-          var p1 = z.ax * vx + z.ay * vy - m0, p2 = z.bx * vx + z.by * vy - m0; return Math.max(p1, p2) > M && Math.min(p1, p2) < run - M;
-        });
-        if (!bad) runMax = Math.max(runMax, run);
+      [1, -1].forEach(function (sg) { var q = sideRun(g, sg); if (q.ok) runMax = Math.max(runMax, q.run); });
+      // 박공: 용마루 끝이 처마선에 닿고, 그 끝에 추녀나 다른 용마루가 없는 곳
+      [[g.ax, g.ay, -1], [g.bx, g.by, 1]].forEach(function (E) {
+        var ux = g.dx * E[2], uy = g.dy * E[2], out = false;
+        for (var d = cs; d <= (roof.RD + 5) * cs; d += cs) if (roof.isOut(E[0] + ux * d, E[1] + uy * d)) { out = true; break; }
+        if (!out) return;
+        var near = roof.ridges.some(function (z) { if (z === g || !z.on) return false; var vx = z.bx - z.ax, vy = z.by - z.ay, L2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((E[0] - z.ax) * vx + (E[1] - z.ay) * vy) / L2)); return Math.hypot(z.ax + vx * t - E[0], z.ay + vy * t - E[1]) < 600 / u; });
+        if (near) return;
+        var px = E[0] - ux * (roof.RD + 3) * cs, py = E[1] - uy * (roof.RD + 3) * cs, s1 = sideRun(g, 1, px, py), s2 = sideRun(g, -1, px, py);
+        if (s1.bad || s2.bad) return;
+        var w1 = s1.run - (s1.eave ? (s1.ovh != null ? s1.ovh : defO) : 0), w2 = s2.run - (s2.eave ? (s2.ovh != null ? s2.ovh : defO) : 0), base = Math.max(0, w1) + Math.max(0, w2);
+        if (base < 1000 / u) return;
+        var key = Math.round(E[0] * u / 100) + ',' + Math.round(E[1] * u / 100);
+        gables.push({ x: E[0], y: E[1], base: base, key: key, on: !roof.gOff[key] });
       });
     });
-    roof.ridgeLen = rid; roof.hips = hips; roof.runMax = runMax;
+    roof.ridgeLen = rid; roof.hips = hips; roof.runMax = runMax; roof.gables = gables;
+  }
+  function roofAngle() { return slope && slope.list[slope.pick] ? slope.list[slope.pick].deg : ((window.__mokjo && window.__mokjo.S().roof.angleDeg) || 0); }
+  function gableSum() { // 박공 벽 면적(m²), 가장 높은 곳(m), 개수
+    var u = unitMM(), tn = Math.tan(roofAngle() * Math.PI / 180), a = 0, hmax = 0, n = 0;
+    (roof && roof.gables || []).forEach(function (q) { if (!q.on) return; var b = q.base * u / 1000; a += b * b * tn / 4; hmax = Math.max(hmax, b / 2 * tn); n++; });
+    return { m2: a, h: hmax, n: n };
   }
   function slopeDetect() {
     slope = null; var r = regions.S; if (!D || !r) return;
@@ -3915,9 +3940,10 @@ const Engine = (() => {
     if (regions.R && roof) {
       if (roof.err) h += '<div class="dxfRow"><b>지붕</b> <span class="sub">' + roof.err + '</span></div>';
       else {
-        var ang = slope && slope.list[slope.pick] ? slope.list[slope.pick].deg : ((window.__mokjo && window.__mokjo.S().roof.angleDeg) || 0);
+        var ang = roofAngle(), gs = gableSum();
         var raf = ang > 0 && roof.runMax > 0 ? roof.runMax * u / Math.cos(ang * Math.PI / 180) / 304.8 : 0;
         h += '<div class="dxfRow"><b>지붕</b> 평면 면적 <b>' + (roof.area * u * u / 1e6).toFixed(2) + '</b>㎡ · 처마 둘레 <b>' + (roof.perim * u / 1000).toFixed(2) + '</b>m · 용마루·추녀 <b>' + (roof.ridgeLen * u / 1000).toFixed(2) + '</b>m' + (roof.hips ? ' <span class="sub">(모임·골 선 ' + roof.hips + '개)</span>' : '') + (raf ? ' · 서까래 길이 약 <b>' + (raf * 0.3048).toFixed(2) + '</b>m (' + raf.toFixed(1) + 'ft)' : '') + '</div>';
+        h += '<div class="dxfRow"><b>박공</b> ' + gs.n + '개 · 박공 벽 면적 <b>' + gs.m2.toFixed(2) + '</b>㎡' + (gs.n ? ' · 가장 높은 곳 약 ' + gs.h.toFixed(2) + 'm' : '') + (ang > 0 ? '' : ' <span class="sub">(지붕각을 알아야 면적이 나와요. 단면도를 잡아 주세요)</span>') + ' <span class="sub">— 그림의 보라색 ㅅ 표시, 누르면 빼거나 넣어요</span></div>';
       }
     }
     if (regions.S && slope) {
@@ -3935,8 +3961,10 @@ const Engine = (() => {
     R.hipExtraPct = roof.hips ? Math.max(R.hipExtraPct || 0, 10) : 0;
     if (ang > 0) R.angleDeg = ang;
     if (ang > 0 && roof.runMax > 0) { var ft = roof.runMax * u / Math.cos(ang * Math.PI / 180) / 304.8; R.rafterLenFt = ft >= 18 ? 20 : ft >= 16 ? 18 : ft >= 14 ? 16 : ft >= 12 ? 14 : 12; }
+    var gs = gableSum(); R.gableM2 = Math.round(gs.m2 * 100) / 100; if (!R.gable) R.gable = {};
+    if (gs.n) { R.gable.ends = gs.n; var hf = gs.h / 0.3048; if (!(R.gable.studLenFt > 0)) R.gable.studLenFt = hf <= 8 ? 8 : hf <= 10 ? 10 : hf <= 12 ? 12 : hf <= 14 ? 14 : 16; }
     A.refresh();
-    var m = $('#dxfMsg'); if (m) m.textContent = '지붕에 넣었어요: 평면 면적 ' + R.planAreaM2 + '㎡, 처마 둘레 ' + R.perimeterFt + 'ft, 용마루·추녀 ' + R.ridgeFt + 'ft, 지붕각 ' + R.angleDeg + '°, 서까래 한 장 ' + R.rafterLenFt + 'ft.';
+    var m = $('#dxfMsg'); if (m) m.textContent = '지붕에 넣었어요: 평면 면적 ' + R.planAreaM2 + '㎡, 처마 둘레 ' + R.perimeterFt + 'ft, 용마루·추녀 ' + R.ridgeFt + 'ft, 지붕각 ' + R.angleDeg + '°, 서까래 한 장 ' + R.rafterLenFt + 'ft, 박공 ' + gs.n + '개 ' + R.gableM2 + '㎡' + (gs.n ? ' (박공벽 스터드 한 장 ' + R.gable.studLenFt + 'ft)' : '') + '.';
     showResult();
   }
 
