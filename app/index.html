@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 2.3</title>
+<title>목조주택·자재 산출 VER 2.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -418,6 +418,9 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 #dxfWinRes .dxfWin select { width: auto !important; min-width: 0 !important; padding: 6px 8px !important; font-size: 15px !important; flex: 0 0 auto !important; }
 #dxfWinRes .dxfWin label { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 4px; margin: 0 !important; white-space: nowrap; width: auto !important; }
 #dxfWinRes .dxfWin input[type=checkbox] { width: auto !important; }
+#dxfRoomRes input:not([type=checkbox]) { width: 84px !important; flex: 0 0 auto !important; min-width: 0 !important; padding: 6px 8px !important; } #dxfRoomRes input[type=checkbox] { width: auto !important; } #dxfRoomRes label { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 4px; margin: 0 !important; width: auto !important; white-space: nowrap; }
+#dxfLvlRes input { width: 96px !important; flex: 0 0 auto !important; min-width: 0 !important; padding: 6px 8px !important; }
+#dxfRoomRes .dxfSpec, #dxfFndRes .dxfSpec, #dxfLvlRes .dxfSpec, #dxfSpecRes .dxfSpec { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--line, #dde); border-radius: 8px; } #dxfRoomRes .dxfSpec > div, #dxfFndRes .dxfSpec > div, #dxfLvlRes .dxfSpec > div, #dxfSpecRes .dxfSpec > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 4px 0; } #dxfSpecRes select { width: auto !important; min-width: 0 !important; flex: 0 0 auto !important; padding: 6px 8px !important; font-size: 15px !important; } #dxfRoomRes .dxfSrc, #dxfFndRes .dxfSrc, #dxfLvlRes .dxfSrc, #dxfSpecRes .dxfSrc { font-size: 12.5px; color: var(--muted); }
 #dxfWinRes .dxfWin .wchk { min-width: 70px; }
 #dxfRes .dxfCnt { display: block; font-size: 15px; line-height: 1.7; padding-top: 0; }
 @media (max-width: 560px) { .dxfBtns button { padding-left: 10px; padding-right: 10px; } .dxfBtns .dxfSp { display: none; } }
@@ -426,7 +429,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 2.3</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 2.4</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -491,7 +494,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 
   <section id="dxfSec" class="noprint" data-fixtab="dxf">
     <h2>도면(DXF) 불러오기</h2>
-    <p class="sub">오토캐드에서 <b>DXF</b>로 저장한 도면을 넣으면, 중심선을 따라 층별 외벽·내벽 길이와 개구부·모서리·교차벽을 찾고, 지붕평면도·단면도에서 지붕 면적과 지붕각을 재요. 찾은 것은 꼭 그림으로 확인하세요.</p>
+    <p class="sub">오토캐드에서 <b>DXF</b>로 저장한 도면을 넣으면, 중심선을 따라 층별 외벽·내벽 길이와 개구부·모서리·교차벽을 찾고, 지붕평면도·단면도에서 지붕 면적·지붕각·층 높이를, 창호 일람표에서 창·문을, 기초 평면도에서 기초 면적·둘레·철근을 읽어요. 벽 사양 글자(2x6 @406 등)와 화장실·천장 면적도 찾아요. 찾은 것은 꼭 그림으로 확인하세요.</p>
     <div class="actions" style="margin-top:0"><button class="primary" id="dxfPick" type="button">📂 DXF 파일 열기</button><input type="file" id="dxfFile" hidden></div>
     <div class="note" id="dxfStatus" style="margin-top:8px">오토캐드: 다른 이름으로 저장 → 파일 형식 "AutoCAD 2018 DXF(*.dxf)". DWG·PDF는 못 읽어요.</div>
     <div id="dxfBody" hidden>
@@ -499,12 +502,16 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
         <label class="field"><span>도면 단위</span><select id="dxfUnit"><option value="1">mm</option><option value="10">cm</option><option value="1000">m</option><option value="25.4">inch</option><option value="304.8">feet</option></select></label>
         <label class="field"><span>중심선 레이어</span><select id="dxfCL"></select></label>
       </div>
-      <div class="actions dxfBtns"><button type="button" data-dxfrect="1">▭ 1층 영역 잡기</button><button type="button" data-dxfrect="2">▭ 2층 영역 잡기</button><button type="button" data-dxfrect="3">▭ 3층 영역 잡기</button><button type="button" data-dxfrect="R">▭ 지붕평면도 잡기</button><button type="button" data-dxfrect="S">▭ 단면도 잡기(지붕각)</button><button type="button" data-dxfrect="W">▭ 창호 일람표 잡기</button><span class="dxfSp"></span><button type="button" id="dxfFit">전체 보기</button><button type="button" id="dxfGo">잡은 영역 보기</button><button type="button" id="dxfZin" aria-label="확대">＋</button><button type="button" id="dxfZout" aria-label="축소">－</button></div>
+      <div class="actions dxfBtns"><button type="button" data-dxfrect="1">▭ 1층 영역 잡기</button><button type="button" data-dxfrect="2">▭ 2층 영역 잡기</button><button type="button" data-dxfrect="3">▭ 3층 영역 잡기</button><button type="button" data-dxfrect="R">▭ 지붕평면도 잡기</button><button type="button" data-dxfrect="S">▭ 단면도 잡기(지붕각·층 높이)</button><button type="button" data-dxfrect="W">▭ 창호 일람표 잡기</button><button type="button" data-dxfrect="F">▭ 기초 평면도 잡기</button><span class="dxfSp"></span><button type="button" id="dxfFit">전체 보기</button><button type="button" id="dxfGo">잡은 영역 보기</button><button type="button" id="dxfZin" aria-label="확대">＋</button><button type="button" id="dxfZout" aria-label="축소">－</button></div>
       <p class="sub" id="dxfHint" style="margin:8px 0 6px"></p>
       <div id="dxfWrap"><canvas id="dxfCv"></canvas></div>
       <div id="dxfRes"></div>
       <div id="dxfRoofRes"></div>
       <div id="dxfWinRes"></div>
+      <div id="dxfLvlRes"></div>
+      <div id="dxfFndRes"></div>
+      <div id="dxfRoomRes"></div>
+      <div id="dxfSpecRes"></div>
       <div class="note" id="dxfMsg" style="margin-top:8px"></div>
       <div id="dxfArea"></div>
       <p class="sub" style="margin:10px 0 0">벽 길이는 중심선 기준이고, 문·창 자리도 벽에 포함돼요(벽 목록과 같은 방식). 넣으면 그 층의 외벽·내벽 칸 길이가 바뀌고, 개구부·모서리 수는 그대로 남아요.</p>
@@ -3053,7 +3060,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 2.3</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 2.4</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -3440,7 +3447,7 @@ const Engine = (() => {
         ctx.restore();
       });
     });
-    [['R', '지붕'], ['S', '단면'], ['W', '창호표']].forEach(function (z) {
+    [['R', '지붕'], ['S', '단면'], ['W', '창호표'], ['F', '기초']].forEach(function (z) {
       var r = regions[z[0]]; if (!r) return;
       var a = W2S(r.x0, r.y1), b = W2S(r.x1, r.y0);
       ctx.save(); ctx.strokeStyle = '#2e7d32'; ctx.lineWidth = 2 * dpr; ctx.setLineDash([8 * dpr, 6 * dpr]); ctx.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); ctx.restore();
@@ -3448,6 +3455,7 @@ const Engine = (() => {
     });
     function seg2(x1, y1, x2, y2, col, w, dash) { var p = W2S(x1, y1), q = W2S(x2, y2); ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w * dpr; if (dash) ctx.setLineDash([5 * dpr, 5 * dpr]); ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.restore(); }
     function lab2(x, y, t, col) { var q = W2S(x, y); ctx.font = (11 * dpr) + 'px sans-serif'; var tw = ctx.measureText(t).width; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(q[0] - tw / 2 - 2 * dpr, q[1] - 7 * dpr, tw + 4 * dpr, 14 * dpr); ctx.fillStyle = col; ctx.fillText(t, q[0] - tw / 2, q[1] + 4 * dpr); }
+    if (fnd && regions.F && fnd.bnd) fnd.bnd.forEach(function (q) { seg2(q[0], q[1], q[2], q[3], '#2e7d32', 4); });
     if (roof && regions.R) {
       roof.bnd.forEach(function (q) { seg2(q[0], q[1], q[2], q[3], '#2e7d32', 4); });
       roof.ridges.forEach(function (g) { seg2(g.ax, g.ay, g.bx, g.by, g.on ? (g.diag ? '#c2185b' : '#8d3b00') : '#9e9e9e', g.on ? 4 : 2, !g.on); lab2((g.ax + g.bx) / 2, (g.ay + g.by) / 2, (g.len * unitMM() / 1000).toFixed(1), g.on ? '#8d3b00' : '#777'); });
@@ -3597,7 +3605,7 @@ const Engine = (() => {
   function setMode(m, f) {
     mode = m; rectFloor = f || 0;
     document.querySelectorAll('[data-dxfrect]').forEach(function (b) { b.classList.toggle('on', m === 'rect' && fkey(b.dataset.dxfrect) === rectFloor); });
-    var h = $('#dxfHint'); if (h) h.innerHTML = m === 'rect' ? (rectFloor === 'R' ? '<b>지붕평면도</b>를 둘러싸게 네모를 그리세요. 처마 끝선이 다 들어가게 넉넉히 잡아 주세요.' : rectFloor === 'S' ? '<b>단면도</b>에서 지붕이 보이는 부분을 네모로 둘러싸세요. 지붕선 기울기로 지붕각을 재요.' : rectFloor === 'W' ? '<b>창호 일람표</b>(창호리스트) 표 전체를 네모로 둘러싸세요. 부호·폭·높이·개수를 읽어요.' : '<b>' + rectFloor + '층 평면도</b>를 둘러싸게 손가락(마우스)으로 끌어서 네모를 그리세요. 중심선이 다 들어가게 넉넉히 잡아 주세요.') : (Object.keys(regions).length ? '' : '먼저 <b>▭ 1층 영역 잡기</b>를 누르고 1층 평면도를 네모로 둘러싸세요. ') + '두 손가락(마우스 휠)으로 확대, 끌어서 이동해요. 찾은 벽을 누르면 <b style="color:' + COL.ext + '">외벽</b> → <b style="color:' + COL.int + '">내벽</b> → <span style="color:#777">빼기</span> 순서로 바뀌어요. 색이 안 칠해진 벽은 그 벽 두 줄 사이를 누르면 더해져요. 동그라미(<b style="color:#0b8a3a">문</b>·<b style="color:#7b2cbf">창</b>=개구부, <b style="color:#e07000">ㄱ</b>=모서리, <b style="color:#00838f">ㅜ</b>=교차벽)를 누르면 세기에서 빼거나 다시 넣어요.';
+    var h = $('#dxfHint'); if (h) h.innerHTML = m === 'rect' ? (rectFloor === 'R' ? '<b>지붕평면도</b>를 둘러싸게 네모를 그리세요. 처마 끝선이 다 들어가게 넉넉히 잡아 주세요.' : rectFloor === 'S' ? '<b>단면도</b>에서 지붕이 보이는 부분을 네모로 둘러싸세요. 지붕선 기울기로 지붕각을 재요.' : rectFloor === 'W' ? '<b>창호 일람표</b>(창호리스트) 표 전체를 네모로 둘러싸세요. 부호·폭·높이·개수를 읽어요.' : rectFloor === 'F' ? '<b>기초 평면도</b>(기초 구조도)를 둘러싸세요. 기초 끝선이 다 들어가게 넉넉히 잡아 주세요.' : '<b>' + rectFloor + '층 평면도</b>를 둘러싸게 손가락(마우스)으로 끌어서 네모를 그리세요. 중심선이 다 들어가게 넉넉히 잡아 주세요.') : (Object.keys(regions).length ? '' : '먼저 <b>▭ 1층 영역 잡기</b>를 누르고 1층 평면도를 네모로 둘러싸세요. ') + '두 손가락(마우스 휠)으로 확대, 끌어서 이동해요. 찾은 벽을 누르면 <b style="color:' + COL.ext + '">외벽</b> → <b style="color:' + COL.int + '">내벽</b> → <span style="color:#777">빼기</span> 순서로 바뀌어요. 색이 안 칠해진 벽은 그 벽 두 줄 사이를 누르면 더해져요. 동그라미(<b style="color:#0b8a3a">문</b>·<b style="color:#7b2cbf">창</b>=개구부, <b style="color:#e07000">ㄱ</b>=모서리, <b style="color:#00838f">ㅜ</b>=교차벽)를 누르면 세기에서 빼거나 다시 넣어요.';
     if (cv) cv.style.cursor = m === 'rect' ? 'crosshair' : 'grab';
   }
 
@@ -3771,11 +3779,12 @@ const Engine = (() => {
     for (var i = opens.length - 1; i > 0; i--) for (var j = i - 1; j >= 0; j--) if (opens[j].Z === opens[i].Z && opens[i].lo <= opens[j].hi + 100 / u && opens[i].hi >= opens[j].lo - 100 / u) { opens[j].lo = Math.min(opens[j].lo, opens[i].lo); opens[j].hi = Math.max(opens[j].hi, opens[i].hi); opens.splice(i, 1); break; }
     // 3) 창: 창 레이어 선이 벽 안에 나란히 있는 구간
     if (!winCache[f]) {
-      var A = D.seg, ws = [], isWin = D.layers.map(function (n) { return WIN_RE.test(n) && !/DOOR/i.test(n); });
+      var A = D.seg, ws = [], isWin = D.layers.map(function (n) { return WIN_RE.test(n); }); // WINDOW_DOOR처럼 창·문이 한 레이어여도 창으로 보고, 문은 호(여닫이)로 가려요
       for (i = 0; i < D.n; i++) { if (D.kind[i] || !isWin[D.lay[i]]) continue; var o = i * 4; if (Math.max(A[o], A[o + 2]) < r.x0 || Math.min(A[o], A[o + 2]) > r.x1 || Math.max(A[o + 1], A[o + 3]) < r.y0 || Math.min(A[o + 1], A[o + 3]) > r.y1) continue; ws.push(A[o], A[o + 1], A[o + 2], A[o + 3]); }
-      var ds = [], isDoor = D.layers.map(function (n) { return /DOOR|^DR|[-_]DR|문/i.test(n) && !SKIP_RE.test(n); });
+      var ds = [], isDoor = D.layers.map(function (n) { return /DOOR|^DR|[-_]DR|문/i.test(n) && !WIN_RE.test(n) && !SKIP_RE.test(n); });
       for (i = 0; i < D.n; i++) { if (!isDoor[D.lay[i]]) continue; o = i * 4; if (Math.max(A[o], A[o + 2]) < r.x0 || Math.min(A[o], A[o + 2]) > r.x1 || Math.max(A[o + 1], A[o + 3]) < r.y0 || Math.min(A[o + 1], A[o + 3]) > r.y1) continue; ds.push(A[o], A[o + 1], A[o + 2], A[o + 3]); }
-      winCache[f] = ws; winCache[f].doors = ds;
+      var comb = false, pure = false; for (i = 0; i < D.layers.length; i++) if (isWin[i]) { if (/DOOR|문/i.test(D.layers[i])) comb = true; else pure = true; }
+      winCache[f] = ws; winCache[f].doors = ds; winCache[f].comb = comb && !pure; // 창·문이 한 레이어뿐이면 내벽 개구부는 문으로
     }
     var WS = winCache[f], DS = WS.doors || [];
     function doorish(x, y) { // 문 레이어 선이 가까이 있으면 창이 아니라 문으로
@@ -3796,7 +3805,7 @@ const Engine = (() => {
         if (x[1] - x[0] < 300 / u) return;
         if (opens.some(function (o) { return o.Z === Z && Math.min(o.hi, x[1]) - Math.max(o.lo, x[0]) > 0.4 * (x[1] - x[0]); })) return; // 문과 겹치면 문으로
         var tc = (x[0] + x[1]) / 2, pc = P(Z, tc);
-        opens.push({ Z: Z, lo: x[0], hi: x[1], type: doorish(pc[0], pc[1]) ? 'D' : 'W' });
+        opens.push({ Z: Z, lo: x[0], hi: x[1], type: (doorish(pc[0], pc[1]) || (WS.comb && pieceAt(Z, tc).st === 'int')) ? 'D' : 'W' });
       });
     });
     opens.forEach(function (o) { var t = (o.lo + o.hi) / 2, q = P(o.Z, t); add(o.type, pieceAt(o.Z, t).st, q[0], q[1]); });
@@ -3810,7 +3819,7 @@ const Engine = (() => {
   /* ---------- 5-3. 지붕평면도(면적·처마 둘레·용마루)와 단면도(지붕각) ---------- */
   var roof = null, slope = null, undoRoof = null;
   function fkey(v) { return /^\d$/.test(v) ? +v : v; }
-  function regionDone(f) { if (f === 'W') { schedDetect(); showSched(); return; } if (f === 'R') roofDetect(); else if (f === 'S') slopeDetect(); else detect(f); showRoof(); }
+  function regionDone(f) { if (f === 'W') { schedDetect(); showSched(); return; } if (f === 'F') { foundDetect(); showFnd(); return; } if (f === 'R') roofDetect(); else if (f === 'S') { slopeDetect(); levelDetect(); showLvl(); } else detect(f); showRoof(); }
   function exclR() { var sel = +($('#dxfCL') || {}).value; return D.layers.map(function (n, i) { return i === sel || SKIP_RE.test(n) || CL_RE.test(n) || /SECT|단면|SYM|기호|ARROW|화살|SLOPE|MARK|TREE|조경/i.test(n); }); }
   function roofDetect() {
     roof = null; var r = regions.R; if (!D || !r) return;
@@ -4084,9 +4093,274 @@ const Engine = (() => {
     showResult();
   }
 
+  /* ---------- 5-5. 사양 글자 (벽 스터드 규격·간격) ---------- */
+  var spec = null, undoSpec = null;
+  function specDetect() {
+    spec = null; if (!D) return;
+    var EXT = /외벽|외부\s*벽|EXT/i, INT = /내벽|내부\s*벽|칸막이|INT/i, WALLW = /외벽|외부\s*벽|내벽|내부\s*벽|벽체|STUD|스터드|구조재/i,
+      NOT = /장선|JOIST|서까래|RAFTER|철근|HD\s*\d|D\d\d|징크|타일|깔[도또]리|HEADER|헤더|BLOCK|BRACE|NAIL|계단|LINTEL|CEILING|천[장정]|BEAM|보\s|지붕|ROOF|바닥|FLOOR|데크|DECK|난간|SILL|토대|방부/i;
+    var V = { ext: {}, int: {}, gen: {}, sp: {} }, src = { ext: '', int: '', gen: '', sp: '' }, mixed = '';
+    function sizes(s) {
+      var t = s.replace(/[″"'`’”]/g, '').replace(/[×Ｘ]/g, 'x'), out = [], m, re = /(?:^|[^0-9.])2\s*x\s*(4|6|8)(?![0-9])|38\s*x\s*(89|90|140|184)(?![0-9])/gi;
+      while ((m = re.exec(t))) { var z = m[1] ? '2x' + m[1] + 'x' : ({ 89: '2x4x', 90: '2x4x', 140: '2x6x', 184: '2x8x' })[m[2]]; if (out.indexOf(z) < 0) out.push(z); }
+      return out;
+    }
+    D.texts.forEach(function (q) {
+      var s = String(q.s || ''); if (s.length > 160 || !WALLW.test(s) || NOT.test(s)) return;
+      var z = sizes(s), m = /@\s*([0-9]{3})(?![0-9])/.exec(s.replace(/,/g, '')), k = EXT.test(s) && !INT.test(s) ? 'ext' : INT.test(s) && !EXT.test(s) ? 'int' : 'gen';
+      if (z.length) { V[k][z[0]] = (V[k][z[0]] || 0) + 1; if (!src[k]) src[k] = s; if (k === 'int' && z.length > 1 && !mixed) mixed = z.map(function (x) { return x.replace(/x$/, ''); }).join('·'); }
+      if (m && +m[1] >= 300 && +m[1] <= 610) { V.sp[m[1]] = (V.sp[m[1]] || 0) + 1; if (!src.sp) src.sp = s; }
+    });
+    function top(o) { var b = '', n = 0; Object.keys(o).forEach(function (k) { if (o[k] > n) { n = o[k]; b = k; } }); return b; }
+    var g = top(V.gen), e = top(V.ext) || g, i = top(V.int) || g, sm = top(V.sp);
+    if (!e && !i && !sm) { spec = { none: true }; return; }
+    spec = { ext: e, int: i, spMm: sm ? +sm : 0, spIn: sm ? (+sm <= 450 ? 16 : 24) : 0, mixed: mixed, src: src };
+  }
+  function showSpec() {
+    var el = $('#dxfSpecRes'); if (!el) return;
+    if (!spec) { el.innerHTML = ''; return; }
+    if (spec.none) { el.innerHTML = '<div class="note">벽 사양 글자(예: 2"x6" 구조재 @406)를 도면에서 못 찾았어요. 벽·문·창 탭에서 직접 고르세요.</div>'; return; }
+    function sel(id, v) { return '<select id="' + id + '"><option value="">그대로</option>' + ['2x4x', '2x6x', '2x8x'].map(function (k) { return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + k.replace(/x$/, '') + '</option>'; }).join('') + '</select>'; }
+    function src(t) { return t ? ' <span class="dxfSrc">“' + esc(t.length > 50 ? t.slice(0, 50) + '…' : t) + '”</span>' : ''; }
+    el.innerHTML = '<div class="dxfSpec"><b>도면 사양 글자</b>' +
+      '<div>외벽 스터드 ' + sel('dxfSpE', spec.ext) + src(spec.src.ext || spec.src.gen) + '</div>' +
+      '<div>내벽 스터드 ' + sel('dxfSpI', spec.int) + (spec.mixed ? ' <span class="dxfSrc">도면에 ' + esc(spec.mixed) + ' 같이 써 있어요</span>' : src(spec.src.int || spec.src.gen)) + '</div>' +
+      '<div>스터드 간격 <select id="dxfSpS"><option value="">그대로</option><option value="16"' + (spec.spIn === 16 ? ' selected' : '') + '>16인치</option><option value="24"' + (spec.spIn === 24 ? ' selected' : '') + '>24인치</option></select>' + (spec.spMm ? ' <span class="dxfSrc">도면 @' + spec.spMm + ' → ' + spec.spIn + '인치</span>' : ' <span class="dxfSrc">간격 글자 없음</span>') + '</div>' +
+      '<div class="actions" style="margin-top:6px"><button type="button" class="primary" id="dxfSpecApply">사양 넣기</button></div></div>';
+  }
+  function applySpec() {
+    var A = window.__mokjo; if (!A || !spec || spec.none) return; var S = A.S();
+    var e = ($('#dxfSpE') || {}).value || '', i = ($('#dxfSpI') || {}).value || '', sp = +(($('#dxfSpS') || {}).value || 0);
+    undoRows = JSON.parse(JSON.stringify(S.rows)); undoSpec = { sp: S.studIntervalIn };
+    spec.useE = e; spec.useI = i;
+    S.rows.forEach(function (r) { if (r.kind === 'inner') { if (i) r.spec = i; } else if (e) r.spec = e; });
+    if (sp) S.studIntervalIn = sp;
+    A.refresh();
+    var m = $('#dxfMsg'); if (m) m.textContent = '사양을 넣었어요: 외벽 ' + (e ? e.replace(/x$/, '') : '그대로') + ', 내벽 ' + (i ? i.replace(/x$/, '') : '그대로') + ', 스터드 간격 ' + (sp ? sp + '인치' : '그대로') + '. 다음에 층을 넣을 때도 이 규격으로 들어가요.';
+  }
+
+  /* ---------- 5-6. 단면도에서 층 높이 (바닥 FL → 윗층 바닥 FL) ---------- */
+  var lvl = null, undoLvl = null;
+  function levelDetect() {
+    lvl = null; var r = regions.S; if (!D || !r) return;
+    var u = unitMM(), TOL = 3 / u;
+    function inR(x, y) { return x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1; }
+    // 세로 치수만 (두 점의 높이 차 = 치수 값)
+    var V = (D.dims || []).filter(function (d) { return inR(d.x1, d.y1) && inR(d.x2, d.y2) && Math.abs(Math.abs(d.y2 - d.y1) * u - d.val) < 3 && d.val > 20; })
+      .map(function (d) { return { lo: Math.min(d.y1, d.y2), hi: Math.max(d.y1, d.y2), v: d.val }; });
+    if (!V.length) { lvl = { err: '단면도 안에서 세로 치수를 못 찾았어요.' }; return; }
+    var L = []; V.forEach(function (d) { [d.lo, d.hi].forEach(function (y) { if (!L.some(function (z) { return Math.abs(z - y) < TOL * 10; })) L.push(y); }); }); L.sort(function (a, b) { return a - b; });
+    var top = L[L.length - 1];
+    function snap(t) { var b = null, bd = Infinity; L.forEach(function (y) { var d = Math.abs(y - t.y), d2 = Math.abs(y - (t.y + t.h / 2)); d = Math.min(d, d2); if (d < bd) { bd = d; b = y; } }); return bd < Math.max(2.5 * t.h, 300 / u) ? b : null; }
+    // 글자: 1.FL, 2FL, 1층 FL, 2층 바닥 / 2층T.P상단
+    var FL = {}, TP = {};
+    D.texts.forEach(function (t) {
+      if (!inR(t.x, t.y)) return; var s = t.s.replace(/\s+/g, '');
+      var m = /^(?:지상)?([1-3])(?:층)?\.?F\.?L/i.exec(s) || /^(?:지상)?([1-3])층(?:바닥|FL|SL)/i.exec(s), n;
+      if (m) { n = +m[1]; var y = snap(t); if (y != null && FL[n] == null) FL[n] = y; return; }
+      m = /([1-3])층.*(?:T\.?P|TOP|상단|처마)/i.exec(s);
+      if (m) { n = +m[1]; y = snap(t); if (y != null && TP[n] == null) TP[n] = y; }
+    });
+    var out = {}, how = {}, fs = Object.keys(FL).map(Number).sort();
+    // 큰 치수(1.8~4m) 중 지붕 꼭대기에 닿지 않는 것
+    var C = V.filter(function (d) { return d.v >= 1800 && d.v <= 4000 && Math.abs(d.hi - top) > TOL * 10; });
+    function bestFrom(y0) { var b = null; C.forEach(function (d) { if (Math.abs(d.lo - y0) < 60 / u && (!b || d.hi > b.hi)) b = d; }); return b; }
+    if (fs.length) {
+      fs.forEach(function (n, k) {
+        if (FL[n + 1] != null) { out[n] = Math.round((FL[n + 1] - FL[n]) * u); how[n] = n + '층 FL → ' + (n + 1) + '층 FL'; }
+        else if (TP[n] != null && TP[n] > FL[n]) { out[n] = Math.round((TP[n] - FL[n]) * u); how[n] = n + '층 FL → 맨 위 플레이트'; }
+        else { var b = bestFrom(FL[n]); if (b) { out[n] = Math.round(b.v); how[n] = n + '층 FL에서 시작하는 치수'; } }
+      });
+    } else {
+      // 글자가 없으면 치수만으로: 서로 안 겹치는 큰 치수를 아래부터
+      C.sort(function (a, b) { return a.lo - b.lo || b.hi - a.hi; });
+      var pick = C.filter(function (d) { return !C.some(function (e) { return e !== d && e.lo <= d.lo + 60 / u && e.hi >= d.hi - 60 / u && (e.hi - e.lo) > (d.hi - d.lo) + 300 / u; }); });
+      var n = 1, last = -Infinity; pick.forEach(function (d) { if (n > 3 || d.lo < last - 60 / u) return; out[n] = Math.round(d.v); how[n] = '치수 ' + Math.round(d.v).toLocaleString('ko-KR') + ' (층 글자 없음)'; last = d.hi; n++; });
+    }
+    if (!Object.keys(out).length) { lvl = { err: '층 높이로 볼 만한 세로 치수(1.8~4m)를 못 찾았어요.' }; return; }
+    lvl = { h: out, how: how };
+  }
+  function showLvl() {
+    var el = $('#dxfLvlRes'); if (!el) return;
+    if (!regions.S || !lvl) { el.innerHTML = ''; return; }
+    if (lvl.err) { el.innerHTML = '<div class="dxfRow"><b>층 높이</b> <span class="sub">' + lvl.err + '</span></div>'; return; }
+    var h = '<div class="dxfSpec"><b>층 높이</b> <span class="dxfSrc">바닥(FL)에서 윗층 바닥까지, 맨 위층은 위 플레이트까지</span>';
+    [1, 2, 3].forEach(function (n) { if (lvl.h[n] == null) return; h += '<div>' + n + '층 <input type="number" inputmode="decimal" id="dxfLv' + n + '" value="' + lvl.h[n] + '"> mm <span class="dxfSrc">' + esc(lvl.how[n] || '') + '</span></div>'; });
+    el.innerHTML = h + '<div class="actions" style="margin-top:6px"><button type="button" class="primary" id="dxfLvlApply">층 높이 넣기</button></div></div>';
+  }
+  function applyLvl() {
+    var A = window.__mokjo; if (!A || !lvl || lvl.err) return; var S = A.S(), put = [];
+    undoRows = JSON.parse(JSON.stringify(S.rows)); undoLvl = { h: JSON.parse(JSON.stringify(S.floorHeightMm)), on: JSON.parse(JSON.stringify(S.floorOn)) };
+    [1, 2, 3].forEach(function (n) { var i = $('#dxfLv' + n); if (!i) return; var v = Math.round(+i.value || 0); if (v > 0) { S.floorHeightMm[n] = v; S.floorOn[n] = true; put.push(n + '층 ' + v.toLocaleString('ko-KR')); } });
+    A.refresh();
+    var m = $('#dxfMsg'); if (m) m.textContent = put.length ? '층 높이를 넣었어요: ' + put.join(', ') + ' mm. 스터드 길이는 플레이트·장선 두께를 빼서 자동으로 구해요.' : '넣을 층 높이가 없어요.';
+  }
+
+  /* ---------- 5-7. 기초 평면도 (기초 면적·둘레·철근 사양) ---------- */
+  var fnd = null, undoFnd = null;
+  function dilate(M, nx, ny, R) { // 정사각형으로 R칸 넓히기 (가로 → 세로, 칸 수에 비례하는 시간)
+    var T = new Uint8Array(nx * ny), O = new Uint8Array(nx * ny), i, j, c;
+    for (j = 0; j < ny; j++) { c = 0; var b = j * nx; for (i = 0; i < Math.min(R, nx); i++) c += M[b + i]; for (i = 0; i < nx; i++) { if (i + R < nx) c += M[b + i + R]; if (i - R - 1 >= 0) c -= M[b + i - R - 1]; T[b + i] = c > 0 ? 1 : 0; } }
+    for (i = 0; i < nx; i++) { c = 0; for (j = 0; j < Math.min(R, ny); j++) c += T[j * nx + i]; for (j = 0; j < ny; j++) { if (j + R < ny) c += T[(j + R) * nx + i]; if (j - R - 1 >= 0) c -= T[(j - R - 1) * nx + i]; O[j * nx + i] = c > 0 ? 1 : 0; } }
+    return O;
+  }
+  function outlinePoly(r, segs, rbMm) { // segs: [ax,ay,bx,by,...] 선으로 둘러싸인 가장 큰 덩어리의 외곽 (면적·둘레·선)
+    var u = unitMM(), W = r.x1 - r.x0, H = r.y1 - r.y0, cs = Math.max(W, H) / 800, nx = Math.ceil(W / cs) + 3, ny = Math.ceil(H / cs) + 3, G = new Uint8Array(nx * ny);
+    function gi(x, y) { var i = Math.floor((x - r.x0) / cs) + 1, j = Math.floor((y - r.y0) / cs) + 1; return (i < 0 || j < 0 || i >= nx || j >= ny) ? -1 : j * nx + i; }
+    for (var k = 0; k < segs.length; k += 4) {
+      var ax = segs[k], ay = segs[k + 1], bx = segs[k + 2], by = segs[k + 3], L = Math.hypot(bx - ax, by - ay); if (L < 1e-9) continue;
+      var n = Math.ceil(L / cs * 2) + 1; for (var q = 0; q <= n; q++) { var c = gi(ax + (bx - ax) * q / n, ay + (by - ay) * q / n); if (c >= 0) G[c] = 1; }
+    }
+    // 선을 1m씩 두껍게 해서 2m 안 되는 틈(문·창 자리로 끊긴 기초선)을 막고, 바깥을 채운 뒤 다시 1m 줄이기
+    var RB = Math.max(1, Math.round(rbMm / u / cs)), G2 = dilate(G, nx, ny, RB), i, j;
+    var OUT = new Uint8Array(nx * ny), st = new Int32Array(nx * ny), sp = 0;
+    function push(id) { if (!G2[id] && !OUT[id]) { OUT[id] = 1; st[sp++] = id; } }
+    for (i = 0; i < nx; i++) { push(i); push((ny - 1) * nx + i); } for (j = 0; j < ny; j++) { push(j * nx); push(j * nx + nx - 1); }
+    while (sp) { var c0 = st[--sp], ci = c0 % nx; if (ci > 0) push(c0 - 1); if (ci < nx - 1) push(c0 + 1); if (c0 >= nx) push(c0 - nx); if (c0 < nx * (ny - 1)) push(c0 + nx); }
+    var M = dilate(OUT, nx, ny, RB); for (i = 0; i < nx * ny; i++) M[i] = M[i] ? 0 : 1; // M = 기초 안
+    // 밖으로 삐져나온 가는 선(단면 표시선 등)은 깎기: 20cm 줄였다가 다시 늘리기
+    var RK = Math.max(1, Math.round(200 / u / cs)), NM = new Uint8Array(nx * ny); for (i = 0; i < nx * ny; i++) NM[i] = M[i] ? 0 : 1;
+    var E2 = dilate(NM, nx, ny, RK); for (i = 0; i < nx * ny; i++) E2[i] = E2[i] ? 0 : 1; M = dilate(E2, nx, ny, RK);
+    // 가장 큰 덩어리
+    var lab = new Int32Array(nx * ny), nl = 0, sizes = [0];
+    for (var s0 = 0; s0 < nx * ny; s0++) {
+      if (!M[s0] || lab[s0]) continue; nl++; var cnt = 0; lab[s0] = nl; st[0] = s0; sp = 1;
+      while (sp) { var c1 = st[--sp], x1 = c1 % nx; cnt++; if (x1 > 0 && M[c1 - 1] && !lab[c1 - 1]) { lab[c1 - 1] = nl; st[sp++] = c1 - 1; } if (x1 < nx - 1 && M[c1 + 1] && !lab[c1 + 1]) { lab[c1 + 1] = nl; st[sp++] = c1 + 1; } if (c1 >= nx && M[c1 - nx] && !lab[c1 - nx]) { lab[c1 - nx] = nl; st[sp++] = c1 - nx; } if (c1 < nx * (ny - 1) && M[c1 + nx] && !lab[c1 + nx]) { lab[c1 + nx] = nl; st[sp++] = c1 + nx; } }
+      sizes.push(cnt);
+    }
+    var best = 0; for (i = 1; i <= nl; i++) if (sizes[i] > sizes[best]) best = i;
+    if (!best || sizes[best] < 200) return null;
+    function inB(i, j) { return i >= 0 && j >= 0 && i < nx && j < ny && lab[j * nx + i] === best; }
+    // 테두리 따라가기 (칸 모서리 선) → 꼭짓점 줄이기
+    var si = -1, sj = -1; for (j = 0; j < ny && si < 0; j++) for (i = 0; i < nx; i++) if (inB(i, j)) { si = i; sj = j; break; }
+    var pts = [], x = si, y = sj, dir = 0, guard = 0; // 꼭짓점 (x,y)에서 시작, 안쪽이 왼쪽
+    var DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+    do {
+      pts.push([x, y]);
+      // 다음 방향: 왼쪽 → 앞 → 오른쪽 → 뒤 순서로 (모서리 기준 칸 확인)
+      for (var t = 0; t < 4; t++) {
+        var d = (dir + 3 + t) % 4, cx = x + (d === 0 ? 0 : d === 1 ? -1 : d === 2 ? -1 : 0), cy = y + (d === 0 ? 0 : d === 1 ? 0 : d === 2 ? -1 : -1), ox = x + (d === 0 ? 0 : d === 1 ? 0 : d === 2 ? -1 : -1), oy = y + (d === 0 ? -1 : d === 1 ? 0 : d === 2 ? 0 : -1);
+        // 이 방향으로 가는 칸 모서리: 왼쪽 칸이 안, 오른쪽 칸이 밖
+        var lx = d === 0 ? x : d === 1 ? x - 1 : d === 2 ? x - 1 : x, ly = d === 0 ? y : d === 1 ? y : d === 2 ? y - 1 : y - 1;
+        var rx = d === 0 ? x : d === 1 ? x : d === 2 ? x - 1 : x - 1, ry = d === 0 ? y - 1 : d === 1 ? y : d === 2 ? y : y - 1;
+        if (inB(lx, ly) && !inB(rx, ry)) { dir = d; break; }
+      }
+      x += DX[dir]; y += DY[dir];
+    } while ((x !== si || y !== sj) && ++guard < 4 * nx * ny);
+    function dp(P, e) { // 더글라스-포이커
+      if (P.length < 3) return P; var keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1; var stk = [[0, P.length - 1]];
+      while (stk.length) { var z = stk.pop(), a = z[0], b = z[1], mx = 0, mi = -1, Ax = P[a][0], Ay = P[a][1], Bx = P[b][0], By = P[b][1], Ld = Math.hypot(Bx - Ax, By - Ay) || 1;
+        for (var q = a + 1; q < b; q++) { var dd = Math.abs((Bx - Ax) * (Ay - P[q][1]) - (Ax - P[q][0]) * (By - Ay)) / Ld; if (dd > mx) { mx = dd; mi = q; } }
+        if (mx > e && mi > 0) { keep[mi] = 1; stk.push([a, mi], [mi, b]); } }
+      return P.filter(function (_, q) { return keep[q]; });
+    }
+    var far = 0, fi = 0; pts.forEach(function (p, q) { var dd = Math.hypot(p[0] - si, p[1] - sj); if (dd > far) { far = dd; fi = q; } });
+    var poly = dp(pts.slice(0, fi + 1), 1.2).concat(dp(pts.slice(fi).concat([pts[0]]), 1.2).slice(1, -1));
+    var area = 0, perim = 0, bnd = [];
+    for (i = 0; i < poly.length; i++) { var p1 = poly[i], p2 = poly[(i + 1) % poly.length]; area += p1[0] * p2[1] - p2[0] * p1[1]; perim += Math.hypot(p2[0] - p1[0], p2[1] - p1[1]); bnd.push([r.x0 + (p1[0] - 1) * cs, r.y0 + (p1[1] - 1) * cs, r.x0 + (p2[0] - 1) * cs, r.y0 + (p2[1] - 1) * cs]); }
+    area = Math.abs(area) / 2 * cs * cs; perim *= cs;
+    return { area: area, perim: perim, bnd: bnd };
+  }
+  function foundDetect() {
+    fnd = null; var r = regions.F; if (!D || !r) return;
+    var u = unitMM(), ex = D.layers.map(function (n, i) { return i === +($('#dxfCL') || {}).value || SKIP_RE.test(n) || CL_RE.test(n) || /SECT|단면|SYM|기호|ARROW|화살|MARK|TREE|조경|REBAR|철근|BAR/i.test(n); }), A = D.seg, segs = [];
+    for (var k = 0; k < D.n; k++) {
+      if (D.kind[k] || ex[D.lay[k]]) continue; var o = k * 4;
+      if (Math.max(A[o], A[o + 2]) < r.x0 || Math.min(A[o], A[o + 2]) > r.x1 || Math.max(A[o + 1], A[o + 3]) < r.y0 || Math.min(A[o + 1], A[o + 3]) > r.y1) continue;
+      segs.push(A[o], A[o + 1], A[o + 2], A[o + 3]);
+    }
+    var P = outlinePoly(r, segs, 1000);
+    if (!P) { fnd = { err: '기초 외곽선을 못 찾았어요. 기초 끝선이 다 들어가게 네모를 다시 잡아 보세요.' }; return; }
+    var area = P.area, perim = P.perim, bnd = P.bnd;
+    // 철근·두께 글자 (영역 안 먼저, 없으면 도면 전체의 기초 노트)
+    var bar = '', spc = 0, two = false, thk = 0;
+    function scan(t) {
+      var s = String(t.s || '').replace(/\s+/g, ' '), m = /H?D\s*(10|13|16|19|22|25)\s*@\s*([0-9]{3})/i.exec(s);
+      if (m && !bar) { bar = 'D' + m[1]; spc = +m[2]; }
+      if (m && /\((T|B)\)|상부|하부|복배근|상\s*·\s*하/i.test(s)) two = true;
+      var z = /(?:MAT\s*)?(?:THK|THK\.|두께|T)\s*[:=.]?\s*([0-9]{3,4})\s*(?:mm)?/i.exec(s);
+      if (z && !thk && +z[1] >= 150 && +z[1] <= 1200 && /MAT|매트|기초|THK\s*=|THK\s*:|Thk/i.test(s)) thk = +z[1];
+    }
+    function inR(t) { return t.x >= r.x0 && t.x <= r.x1 && t.y >= r.y0 && t.y <= r.y1; }
+    D.texts.forEach(function (t) { if (inR(t)) scan(t); });
+    if (!bar || !thk) D.texts.forEach(function (t) { if (!inR(t) && /기초|MAT|매트|상부근|하부근/i.test(t.s)) scan(t); });
+    fnd = { area: area * u * u / 1e6, perim: perim * u / 1000, bnd: bnd, bar: bar, sp: spc, two: two, thk: thk };
+  }
+  function showFnd() {
+    var el = $('#dxfFndRes'); if (!el) return;
+    if (!regions.F || !fnd) { el.innerHTML = ''; return; }
+    if (fnd.err) { el.innerHTML = '<div class="dxfRow"><b>기초</b> <span class="sub">' + fnd.err + '</span></div>'; return; }
+    el.innerHTML = '<div class="dxfSpec"><b>기초</b> 면적 <b>' + fnd.area.toFixed(2) + '</b>㎡ · 둘레 <b>' + fnd.perim.toFixed(2) + '</b>m <span class="dxfSrc">초록 굵은 선이 잡은 기초 끝선이에요</span>' +
+      '<div>철근 ' + (fnd.bar ? '<b>' + fnd.bar + ' @' + fnd.sp + '</b>' + (fnd.two ? ' 상·하 복배근' : '') : '<span class="dxfSrc">철근 글자 없음 (그대로 둬요)</span>') + ' · 기초 두께 ' + (fnd.thk ? '<b>' + fnd.thk + '</b>mm' : '<span class="dxfSrc">글자 없음</span>') + '</div>' +
+      '<div class="actions" style="margin-top:6px"><button type="button" class="primary" id="dxfFndApply">기초 철근에 넣기</button></div></div>';
+  }
+  function applyFnd() {
+    var A = window.__mokjo; if (!A || !fnd || fnd.err) return; var S = A.S(), R = S.rebar;
+    undoRows = JSON.parse(JSON.stringify(S.rows)); undoFnd = JSON.parse(JSON.stringify(R));
+    R.on = true; R.kind = 'mat';
+    var lay = fnd.bar ? (fnd.two ? 2 : 1) : ((R.parts[0] || {}).layers || 2);
+    R.parts = [{ name: '기초 매트 (도면)', area: Math.round(fnd.area * 100) / 100, layers: lay }];
+    R.perim = Math.round(fnd.perim * 100) / 100;
+    if (fnd.bar) { var k = [['D10', 0.56], ['D13', 0.995], ['D16', 1.56], ['D19', 2.22], ['D22', 3.04], ['D25', 3.98]].filter(function (x) { return x[0] === fnd.bar; })[0]; if (k) { R.name = k[0]; R.kg = k[1]; } R.sp = fnd.sp / 1000; }
+    if (fnd.thk) R.concThk = fnd.thk;
+    A.refresh();
+    var m = $('#dxfMsg'); if (m) m.textContent = '기초 철근 탭에 넣었어요: 면적 ' + fnd.area.toFixed(2) + '㎡, 둘레 ' + fnd.perim.toFixed(2) + 'm' + (fnd.bar ? ', ' + fnd.bar + ' @' + fnd.sp + (lay === 2 ? ' 복배근' : ' 단배근') : '') + (fnd.thk ? ', 두께 ' + fnd.thk + 'mm' : '') + '. 데크·계단 구간은 철근 탭에서 구역을 더해 주세요.';
+  }
+
+  /* ---------- 5-8. 화장실·다용도실 크기와 층별 천장 면적 (평면도 영역에서) ---------- */
+  var rooms = null, undoRoom = null, WET_RE = /욕실|화장실|샤워|파우더|다용도|세탁|WC|W\.C|BATH|TOILET|UTIL|LAUNDRY/i;
+  function roomsDetect() {
+    rooms = null; if (!D) return; var u = unitMM(), list = [], ceil = {};
+    [1, 2, 3].forEach(function (f) {
+      var r = regions[f], W = (walls[f] || []).filter(function (w) { return w.st !== 'off'; }); if (!r || !W.length) return;
+      // 천장 면적 = 외벽 중심선 안 면적
+      var segs = []; W.forEach(function (w) { segs.push(w.ax, w.ay, w.bx, w.by); }); // 외벽·내벽 다 (바깥에서 채우니 바깥 테두리만 남아요)
+      var P = segs.length ? outlinePoly(r, segs, 400) : null; if (P) ceil[f] = { m2: P.area * u * u / 1e6, on: true };
+      // 실 이름 글자 → 둘러싼 벽 사이 거리
+      var ch = chainsOf(W, u), seen = [];
+      D.texts.forEach(function (t) {
+        var s = String(t.s || '').replace(/\s+/g, ''); if (s.length > 10 || !WET_RE.test(s) || t.x < r.x0 || t.x > r.x1 || t.y < r.y0 || t.y > r.y1) return;
+        var px = t.x + (t.h || 0) * s.length * 0.45, py = t.y + (t.h || 0) * 0.5; // 글자 가운데쯤
+        if (seen.some(function (q) { return Math.hypot(q[0] - px, q[1] - py) < 1500 / u; })) return; seen.push([px, py]);
+        function span(sel) { var lo = -Infinity, hi = Infinity; ch.forEach(function (c) { if (!sel(c)) return; var tt = px * c.dx + py * c.dy; if (tt < c.lo - 50 / u || tt > c.hi + 50 / u) return; var d = px * c.nx + py * c.ny - c.c; if (d > 0 && -d > lo) lo = -d; if (d < 0 && -d < hi) hi = -d; }); return isFinite(lo) && isFinite(hi) ? (hi - lo) * u : 0; }
+        // 가장 가까운 벽의 방향과, 그에 수직인 방향
+        var near = null, nd = Infinity; ch.forEach(function (c) { var tt = px * c.dx + py * c.dy; if (tt < c.lo || tt > c.hi) return; var d = Math.abs(px * c.nx + py * c.ny - c.c); if (d < nd) { nd = d; near = c; } });
+        if (!near) return;
+        var K = near.k, NK = 720, par = function (c) { var dk = Math.abs(c.k - K) % NK; dk = Math.min(dk, NK - dk); return dk <= 4; }, per = function (c) { var dk = Math.abs(c.k - K) % NK; dk = Math.min(dk, NK - dk); return Math.abs(dk - NK / 2) <= 4; };
+        var a = span(par), b = span(per); if (!(a > 500 && b > 500 && a < 8000 && b < 8000)) return;
+        list.push({ f: f, name: String(t.s).trim(), w: Math.round(Math.max(a, b) / 10) * 10, d: Math.round(Math.min(a, b) / 10) * 10, x: px, y: py, wet: true, ng: true });
+      });
+    });
+    var top = Math.max.apply(null, Object.keys(ceil).map(Number).concat([0])); Object.keys(ceil).forEach(function (f) { ceil[f].on = +f === top; }); // 아래층 천장은 보통 윗층 바닥 장선으로 잡혀서 맨 위층만
+    rooms = { list: list, ceil: ceil };
+  }
+  function showRooms() {
+    var el = $('#dxfRoomRes'); if (!el) return;
+    if (!rooms || (!rooms.list.length && !Object.keys(rooms.ceil).length)) { el.innerHTML = ''; return; }
+    var h = '<div class="dxfSpec"><b>실내 마감 (석고)</b> <span class="dxfSrc">크기는 벽 중심선 사이예요. 고쳐 쓸 수 있어요.</span>';
+    rooms.list.forEach(function (q, i) {
+      h += '<div><b>' + q.f + '층 ' + esc(q.name) + '</b> <input type="number" inputmode="decimal" data-rm="' + i + '" data-rk="w" value="' + q.w + '"> × <input type="number" inputmode="decimal" data-rm="' + i + '" data-rk="d" value="' + q.d + '"> mm' +
+        ' <label><input type="checkbox" data-rm="' + i + '" data-rk="wet"' + (q.wet ? ' checked' : '') + '> 방수석고</label> <label><input type="checkbox" data-rm="' + i + '" data-rk="ng"' + (q.ng ? ' checked' : '') + '> 일반 벽 석고 빼기</label></div>';
+    });
+    if (!rooms.list.length) h += '<div class="dxfSrc">화장실·다용도실 이름 글자를 평면도 안에서 못 찾았어요.</div>';
+    [1, 2, 3].forEach(function (f) { var c = rooms.ceil[f]; if (!c) return; h += '<div><label><input type="checkbox" data-rc="' + f + '"' + (c.on ? ' checked' : '') + '> ' + f + '층 천장</label> <input type="number" inputmode="decimal" data-rcv="' + f + '" value="' + c.m2.toFixed(2) + '"> ㎡ <span class="dxfSrc">바깥 벽 중심선 안 면적</span></div>'; });
+    el.innerHTML = h + '<div class="sub" style="margin:4px 0">천장은 장선(2층 바닥 장선·천정 장선)으로 이미 잡히는 층은 체크를 끄세요. 겹쳐서 계산돼요.</div><div class="actions" style="margin-top:6px"><button type="button" class="primary" id="dxfRoomApply">실내 마감 탭에 넣기</button></div></div>';
+  }
+  function applyRooms() {
+    var A = window.__mokjo; if (!A || !rooms) return; var S = A.S(), I = S.interior, put = [];
+    undoRows = JSON.parse(JSON.stringify(S.rows)); undoRoom = JSON.parse(JSON.stringify({ wet: I.wet, ng: I.noGyp, c1: I.c1m2, c2: I.c2m2, c3: I.c3m2 }));
+    var wet = rooms.list.filter(function (q) { return q.wet && q.w > 0 && q.d > 0; }), ng = rooms.list.filter(function (q) { return q.ng && q.w > 0 && q.d > 0; });
+    if (wet.length) { I.wet = wet.map(function (q) { return { w: q.w, d: q.d, floor: q.f }; }); put.push('방수석고 방 ' + wet.length + '개'); }
+    if (ng.length) { I.noGyp = (I.noGyp || []).filter(function (q) { return !q.fromDxf; }).concat(ng.map(function (q) { return { w: q.w, d: q.d, floor: q.f, on: true, wall: true, c1: false, c2: false, c3: false, fromDxf: true }; })); put.push('석고 뺄 방 ' + ng.length + '개'); }
+    [1, 2, 3].forEach(function (f) { var c = rooms.ceil[f]; if (c && c.on && c.m2 > 0) { I['c' + f + 'm2'] = Math.round(c.m2 * 100) / 100; put.push(f + '층 천장 ' + c.m2.toFixed(1) + '㎡'); } });
+    I.on = true; A.refresh();
+    var m = $('#dxfMsg'); if (m) m.textContent = put.length ? '실내 마감 탭에 넣었어요: ' + put.join(', ') + '.' : '넣을 것이 없어요.';
+  }
+
   /* ---------- 6. 결과 보여 주기, 앱에 넣기 ---------- */
   function totals(f) { var t = { ext: 0, int: 0, off: 0, n: 0 }; (walls[f] || []).forEach(function (w) { t[w.st] += w.mm; t.n++; }); return t; }
   function showResult() {
+    roomsDetect(); showRooms();
     var h = '';
     [1, 2, 3].forEach(function (f) {
       if (!regions[f]) return; var t = totals(f);
@@ -4105,7 +4379,7 @@ const Engine = (() => {
     function put(kind, mm, z) {
       var rows = S.rows.filter(function (r) { return r.floor === f && (kind === 'inner' ? r.kind === 'inner' : r.kind !== 'inner'); });
       var v = Math.round(mm / 10) * 10, op = z.D + z.W;
-      if (!rows.length) { if (v <= 0) return; S.rows.push({ floor: f, kind: kind === 'inner' ? 'inner' : 'outer1', lengthMm: v, spec: '2x6x', openings: op, crossWalls: z.T, corners: z.L }); return; }
+      if (!rows.length) { if (v <= 0) return; S.rows.push({ floor: f, kind: kind === 'inner' ? 'inner' : 'outer1', lengthMm: v, spec: (spec && (kind === 'inner' ? spec.useI : spec.useE)) || '2x6x', openings: op, crossWalls: z.T, corners: z.L }); return; }
       var main = rows.filter(function (r) { return r.kind === (kind === 'inner' ? 'inner' : 'outer1'); })[0] || rows[0];
       rows.forEach(function (r) { if (r === main) { r.lengthMm = v; r.openings = op; r.corners = z.L; r.crossWalls = z.T; } else { r.lengthMm = 0; r.openings = 0; r.corners = 0; r.crossWalls = 0; } });
     }
@@ -4117,7 +4391,7 @@ const Engine = (() => {
   }
   function undo() {
     var A = window.__mokjo; if (!A || !undoRows) return; var S = A.S();
-    S.rows = undoRows; if (undoMore) S.more.floor1Pyeong = undoMore.py; if (undoRoof) S.roof = undoRoof; if (undoOpen) { S.doors = undoOpen.d; S.windows = undoOpen.w; } undoRows = undoMore = undoRoof = undoOpen = null; A.refresh();
+    S.rows = undoRows; if (undoMore) S.more.floor1Pyeong = undoMore.py; if (undoRoof) S.roof = undoRoof; if (undoOpen) { S.doors = undoOpen.d; S.windows = undoOpen.w; } if (undoSpec) { S.studIntervalIn = undoSpec.sp; if (spec) spec.useE = spec.useI = ''; } if (undoLvl) { S.floorHeightMm = undoLvl.h; S.floorOn = undoLvl.on; } if (undoFnd) S.rebar = undoFnd; if (undoRoom) { S.interior.wet = undoRoom.wet; S.interior.noGyp = undoRoom.ng; S.interior.c1m2 = undoRoom.c1; S.interior.c2m2 = undoRoom.c2; S.interior.c3m2 = undoRoom.c3; } undoRows = undoMore = undoRoof = undoOpen = undoSpec = undoLvl = undoFnd = undoRoom = null; A.refresh();
     var m = $('#dxfMsg'); if (m) m.textContent = '되돌렸어요.'; showResult(); showRoof(); showSched(); findAreas();
   }
 
@@ -4180,7 +4454,7 @@ const Engine = (() => {
           xs.sort(function (a, b) { return a - b; }); ys.sort(function (a, b) { return a - b; });
           var q = function (a, p) { return a[Math.min(a.length - 1, Math.max(0, Math.floor(a.length * p)))]; };
           F.bbox = [q(xs, 0.005), q(ys, 0.005), q(xs, 0.995), q(ys, 0.995)];
-          D = F; regions = {}; walls = {}; marks = {}; winCache = {}; offKeys = {}; roof = null; slope = null; sched = null; undoRows = null; clAuto = true; $('#dxfRoofRes').innerHTML = ''; $('#dxfWinRes').innerHTML = '';
+          D = F; regions = {}; walls = {}; marks = {}; winCache = {}; offKeys = {}; roof = null; slope = null; sched = null; spec = null; lvl = null; fnd = null; rooms = null; undoRows = null; clAuto = true; $('#dxfRoofRes').innerHTML = ''; $('#dxfWinRes').innerHTML = ''; $('#dxfLvlRes').innerHTML = ''; $('#dxfFndRes').innerHTML = ''; $('#dxfRoomRes').innerHTML = '';
           var UN = { 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1000 }; $('#dxfUnit').value = String(UN[units] || 1);
           // 중심선 레이어 고르기
           var cnt = {}; for (var k = 0; k < F.n; k++) if (!F.kind[k]) cnt[F.lay[k]] = (cnt[F.lay[k]] || 0) + 1;
@@ -4188,7 +4462,7 @@ const Engine = (() => {
           opts.sort(function (a, b) { var ca = CL_RE.test(a.n) ? 1 : 0, cb = CL_RE.test(b.n) ? 1 : 0; return cb - ca || b.c - a.c; });
           $('#dxfCL').innerHTML = '<option value="-1">(중심선 없음)</option>' + opts.map(function (o) { return '<option value="' + o.i + '">' + esc(o.n) + ' (' + o.c.toLocaleString('ko-KR') + ')</option>'; }).join('');
           var guess = opts.filter(function (o) { return CL_RE.test(o.n); })[0]; $('#dxfCL').value = guess ? String(guess.i) : '-1';
-          $('#dxfBody').hidden = false; sizeCanvas(); fit(); setMode('pan'); showResult(); findAreas();
+          $('#dxfBody').hidden = false; sizeCanvas(); fit(); setMode('pan'); showResult(); findAreas(); specDetect(); showSpec();
           msg(file.name + ' · 선 ' + F.n.toLocaleString('ko-KR') + '개 · 글자 ' + F.texts.length.toLocaleString('ko-KR') + '개' + (F.cut ? ' (너무 커서 일부만)' : '') + ' · ' + ((Date.now() - t0) / 1000).toFixed(1) + '초' + (guess ? '' : ' · 중심선 레이어를 못 찾았어요. 아래에서 골라 주세요.'));
         } catch (err) { msg('도면을 읽다가 문제가 생겼어요: ' + err.message); }
       }, 30);
@@ -4203,26 +4477,33 @@ const Engine = (() => {
     if (t.closest('#dxfFit')) { fit(); return; }
     if (t.closest('#dxfZin')) { zoomAt(cv.width / 2, cv.height / 2, 1.4); setTimeout(function () { draw(true); }, 10); return; }
     if (t.closest('#dxfZout')) { zoomAt(cv.width / 2, cv.height / 2, 1 / 1.4); setTimeout(function () { draw(true); }, 10); return; }
-    if (t.closest('#dxfGo')) { var b = [1e300, 1e300, -1e300, -1e300], any = false; [1, 2, 3, 'R', 'S', 'W'].forEach(function (f) { var q = regions[f]; if (q) { any = true; b = [Math.min(b[0], q.x0), Math.min(b[1], q.y0), Math.max(b[2], q.x1), Math.max(b[3], q.y1)]; } }); if (any) fit(b); return; }
+    if (t.closest('#dxfGo')) { var b = [1e300, 1e300, -1e300, -1e300], any = false; [1, 2, 3, 'R', 'S', 'W', 'F'].forEach(function (f) { var q = regions[f]; if (q) { any = true; b = [Math.min(b[0], q.x0), Math.min(b[1], q.y0), Math.max(b[2], q.x1), Math.max(b[3], q.y1)]; } }); if (any) fit(b); return; }
     var ap = t.closest('[data-dxfapply]'); if (ap) { applyFloor(+ap.dataset.dxfapply); return; }
     var aa = t.closest('[data-dxfarea]'); if (aa) { applyArea(+aa.dataset.dxfarea); return; }
     if (t.closest('#dxfUndo')) { undo(); return; }
     var sl = t.closest('[data-dxfslope]'); if (sl && slope) { slope.pick = +sl.dataset.dxfslope; showRoof(); draw(true); return; }
     if (t.closest('#dxfRoofApply')) { applyRoof(); return; }
     if (t.closest('#dxfWinApply')) { applySched(); return; }
+    if (t.closest('#dxfSpecApply')) { applySpec(); return; }
+    if (t.closest('#dxfLvlApply')) { applyLvl(); return; }
+    if (t.closest('#dxfFndApply')) { applyFnd(); return; }
+    if (t.closest('#dxfRoomApply')) { applyRooms(); return; }
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
+    if (t.dataset && t.dataset.rm != null && rooms) { var q = rooms.list[+t.dataset.rm], rk = t.dataset.rk; if (q) { if (rk === 'wet' || rk === 'ng') q[rk] = t.checked; else q[rk] = Math.max(0, Math.round(+t.value || 0)); } return; }
+    if (t.dataset && t.dataset.rc != null && rooms) { var c = rooms.ceil[+t.dataset.rc]; if (c) c.on = t.checked; return; }
+    if (t.dataset && t.dataset.rcv != null && rooms) { var c2 = rooms.ceil[+t.dataset.rcv]; if (c2) c2.m2 = Math.max(0, +t.value || 0); return; }
     if (t.dataset && t.dataset.ws != null && sched) { var it = sched.items[+t.dataset.ws], k = t.dataset.wk; if (it) { if (k === 'on') it.on = t.checked; else if (k === 'kind' || k === 'type') it[k] = t.value; else it[k] = Math.max(0, parseFloat(t.value) || 0); if (k === 'kind') showSched(); } return; }
     if (t.id === 'dxfFile' && t.files && t.files[0]) { load(t.files[0]); t.value = ''; }
-    else if (t.id === 'dxfCL' || t.id === 'dxfUnit') { if (t.id === 'dxfCL') clAuto = false; [1, 2, 3].forEach(function (f) { if (regions[f]) detect(f); }); if (regions.R) roofDetect(); if (regions.S) slopeDetect(); draw(true); showResult(); showRoof(); }
+    else if (t.id === 'dxfCL' || t.id === 'dxfUnit') { if (t.id === 'dxfCL') clAuto = false; [1, 2, 3].forEach(function (f) { if (regions[f]) detect(f); }); if (regions.R) roofDetect(); if (regions.S) { slopeDetect(); levelDetect(); showLvl(); } if (regions.F) { foundDetect(); showFnd(); } draw(true); showResult(); showRoof(); }
   });
   window.addEventListener('resize', function () { if (D && !$('#dxfBody').hidden) { sizeCanvas(); draw(true); } });
   window.__dxfCore = { parse: parse, flatten: flatten, decode: decode };
   function init() {
     cv = $('#dxfCv'); if (!cv) return; ctx = cv.getContext('2d'); bindCanvas();
     // 시험용 (화면에는 쓰지 않음)
-    window.__dxf = { load: load, sched: function () { return sched; }, applySched: applySched, roof: function () { return roof; }, slope: function () { return slope; }, setRegionK: function (f, r) { regions[f] = r; regionDone(f); draw(true); }, applyRoof: applyRoof, marks: function (f) { return marks[f] || []; }, counts: counts, region: function (f) { return regions[f]; }, setRegion: function (f, r) { regions[f] = r; detect(f); draw(true); showResult(); }, walls: function () { return walls; }, totals: totals, areas: function () { return areaCands; }, D: function () { return D; }, applyFloor: applyFloor, applyArea: applyArea, undo: undo, tapWorld: function (x, y) { var p = W2S(x, y); tap(p[0], p[1]); }, fit: fit, client: function (x, y) { var p = W2S(x, y), r = cv.getBoundingClientRect(); return [r.left + p[0] * r.width / cv.width, r.top + p[1] * r.height / cv.height]; } };
+    window.__dxf = { load: load, rooms: function () { return rooms; }, applyRooms: applyRooms, fnd: function () { return fnd; }, applyFnd: applyFnd, lvl: function () { return lvl; }, applyLvl: applyLvl, spec: function () { return spec; }, applySpec: applySpec, sched: function () { return sched; }, applySched: applySched, roof: function () { return roof; }, slope: function () { return slope; }, setRegionK: function (f, r) { regions[f] = r; regionDone(f); draw(true); }, applyRoof: applyRoof, marks: function (f) { return marks[f] || []; }, counts: counts, region: function (f) { return regions[f]; }, setRegion: function (f, r) { regions[f] = r; detect(f); draw(true); showResult(); }, walls: function () { return walls; }, totals: totals, areas: function () { return areaCands; }, D: function () { return D; }, applyFloor: applyFloor, applyArea: applyArea, undo: undo, tapWorld: function (x, y) { var p = W2S(x, y); tap(p[0], p[1]); }, fit: fit, client: function (x, y) { var p = W2S(x, y), r = cv.getBoundingClientRect(); return [r.left + p[0] * r.width / cv.width, r.top + p[1] * r.height / cv.height]; } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   // 탭을 열었을 때 크기 맞추기
