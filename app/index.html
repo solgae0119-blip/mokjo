@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 2.6</title>
+<title>목조주택·자재 산출 VER 2.7</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -429,7 +429,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 2.6</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 2.7</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -3060,7 +3060,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 2.6</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 2.7</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -3700,6 +3700,14 @@ const Engine = (() => {
         var both = inter(union(range(c - DMAX, c - DMIN)), union(range(c + DMIN, c + DMAX))), m = [];
         both.forEach(function (iv) { var lo = Math.max(iv[0], q[1] - DMAX), hi = Math.min(iv[1], q[2] + DMAX); if (hi <= lo) return; if (m.length && lo - m[m.length - 1][1] <= GAP) m[m.length - 1][1] = Math.max(m[m.length - 1][1], hi); else m.push([lo, hi]); });
         var wl = useW ? union(range(c - DMAX, c - DMIN, SW).concat(range(c + DMIN, c + DMAX, SW))) : null;
+        if (m.length > 1 && D.arcs && D.arcs.length) { // 문 여닫이 호가 있는 틈(넓은 현관문 등)은 벽이 이어진 것으로
+          var dn = []; D.arcs.forEach(function (a) { var rr = a.r * u; if (rr < 450 || rr > 1300) return; var dd = Math.abs(a.hx * nx + a.hy * ny - c); if (dd <= 350 / u) dn.push(a); });
+          function inGap(a, g0, g1) { // 경첩이 틈 끝에 있고, 닫힌 문짝 끝이 이 벽 줄 위 틈 안에 있어야 (옆 벽의 문은 빼요)
+            var t = a.hx * dx + a.hy * dy; if (t < g0 - 300 / u || t > g1 + 300 / u) return false;
+            return [a.e0, a.e1].some(function (E) { var te = E[0] * dx + E[1] * dy; return Math.abs(E[0] * nx + E[1] * ny - c) <= 250 / u && te >= g0 - 150 / u && te <= g1 + 150 / u; });
+          }
+          if (dn.length) { var mm2 = [m[0]]; for (var qq = 1; qq < m.length; qq++) { var pv = mm2[mm2.length - 1], gp = m[qq][0] - pv[1]; if (gp <= 2400 / u && dn.some(function (a) { return inGap(a, pv[1], m[qq][0]); })) pv[1] = Math.max(pv[1], m[qq][1]); else mm2.push(m[qq]); } m = mm2; }
+        }
         if (wl) { // 벽 레이어 선이 2m 넘게 없는 구간에서 끊기 (같은 줄의 데크·바닥 선이 벽에 붙어 길어지는 것 막기)
           var NOW = 2000 / u;
           var m2 = []; m.forEach(function (iv) {
@@ -3871,7 +3879,7 @@ const Engine = (() => {
     for (var k = 0; k < D.n; k++) {
       if (ex[D.lay[k]]) continue; var o = k * 4, ax = A[o], ay = A[o + 1], bx = A[o + 2], by = A[o + 3];
       if (Math.max(ax, bx) < r.x0 || Math.min(ax, bx) > r.x1 || Math.max(ay, by) < r.y0 || Math.min(ay, by) > r.y1) continue;
-      var L = Math.hypot(bx - ax, by - ay); if (L < 1e-9) continue; segs.push([ax, ay, bx, by, L]);
+      var L = Math.hypot(bx - ax, by - ay); if (L < 1e-9) continue; segs.push([ax, ay, bx, by, L, D.lay[k]]);
       var n = Math.ceil(L / cs * 2) + 1; for (var q = 0; q <= n; q++) { var c = gi(ax + (bx - ax) * q / n, ay + (by - ay) * q / n); if (c >= 0) G[c] = 1; }
     }
     // 선을 두껍게 (10cm 안팎 끊긴 틈 막기)
@@ -3933,7 +3941,7 @@ const Engine = (() => {
     });
     var area = bestN * cs * cs - perim * (RD + 0.5) * cs, cls = [], isCL = D.layers.map(function (n, i) { return CL_RE.test(n) || i === +($('#dxfCL') || {}).value; });
     for (k = 0; k < D.n; k++) { if (!isCL[D.lay[k]] || D.kind[k]) continue; var o3 = k * 4; if (Math.max(A[o3], A[o3 + 2]) < r.x0 || Math.min(A[o3], A[o3 + 2]) > r.x1 || Math.max(A[o3 + 1], A[o3 + 3]) < r.y0 || Math.min(A[o3 + 1], A[o3 + 3]) > r.y1) continue; cls.push([A[o3], A[o3 + 1], A[o3 + 2], A[o3 + 3]]); }
-    roof = { area: area, perim: perim, bnd: bnd, ridges: ridges, isOut: isOut, cs: cs, RD: RD, ox: r.x0, oy: r.y0, cls: cls, gOff: {} };
+    roof = { segs: segs, area: area, perim: perim, bnd: bnd, ridges: ridges, isOut: isOut, cs: cs, RD: RD, ox: r.x0, oy: r.y0, cls: cls, gOff: {} };
     // 양쪽 어디로도 처마까지 제대로 이어지지 않는 선(두 지붕이 만나는 경계 등)은 처음부터 뺌
     ridges.forEach(function (g) { if (!g.diag && !sideRun(g, 1).ok && !sideRun(g, -1).ok) g.on = false; });
     roofSum();
@@ -3943,8 +3951,15 @@ const Engine = (() => {
   function sideRun(g, sg, px, py) {
     var u = unitMM(), cs = roof.cs, M = 300 / u, mx = px != null ? px : (g.ax + g.bx) / 2, my = py != null ? py : (g.ay + g.by) / 2, vx = g.nx * sg, vy = g.ny * sg, stop = Infinity, m0 = mx * vx + my * vy;
     roof.ridges.forEach(function (z) { if (z === g) return; var s1 = hitLine(mx, my, vx, vy, [z.ax, z.ay, z.bx, z.by], cs); if (s1 > 0) stop = Math.min(stop, s1); });
+    // 위층 지붕의 처마선: 용마루와 나란한 긴 선을 처음 만나는 곳 (지붕평면도에 1·2층 지붕이 겹쳐 그려진 경우)
+    var pl = Infinity;
     var d = cs; while (d < 30000 / u && d < stop && !roof.isOut(mx + vx * d, my + vy * d)) d += cs;
-    var eave = d < stop && d < 30000 / u, run = eave ? d - (roof.RD + 0.5) * cs : Math.min(stop, d);
+    var eD = d - (roof.RD + 0.5) * cs, upper = false;
+    if (d < stop && d < 30000 / u) { // 처마 가까이(0.8m 안) 선은 처마돌림·물받이 선이라 빼고, 그보다 안쪽의 나란한 선만 위층 처마로
+      pl = Infinity; (roof.segs || []).forEach(function (q) { var ln = D.layers[q[5]] || ''; if (WALL_RE.test(ln) || /HID|숨은|DASH|점선|CEN|중심|GRID|PATT|HATCH|해치|패턴|ANNO|DIM|TEXT/i.test(ln) || OPEN_RE.test(ln)) return; if (q[4] < 1000 / u || Math.abs(((q[2] - q[0]) * g.dx + (q[3] - q[1]) * g.dy) / q[4]) < 0.99) return; var s1 = hitLine(mx, my, vx, vy, q, 300 / u); if (s1 > 0 && s1 < eD - 800 / u && s1 < pl) pl = s1; });
+      if (pl < Infinity) { upper = true; d = pl + (roof.RD + 0.5) * cs; }
+    }
+    var eave = (d < stop && d < 30000 / u) || upper, run = upper ? pl : eave ? d - (roof.RD + 0.5) * cs : Math.min(stop, d);
     var bad = roof.ridges.some(function (z) {
       if (z === g || Math.abs(z.dx * vx + z.dy * vy) < 0.99) return false;
       var al = ((z.ax + z.bx) / 2 - roof.ox) * g.dx + ((z.ay + z.by) / 2 - roof.oy) * g.dy; if (al < g.lo + M || al > g.hi - M) return false;
@@ -3955,11 +3970,11 @@ const Engine = (() => {
     return { run: run, eave: eave, bad: bad, ok: eave && !bad, ovh: ovh };
   }
   function roofSum() {
-    if (!roof || roof.err) return; var u = unitMM(), cs = roof.cs, runMax = 0, rid = 0, hips = 0, gables = [];
+    if (!roof || roof.err) return; var u = unitMM(), cs = roof.cs, runMax = 0, rid = 0, hips = 0, gables = [], runs = [], hipMax = 0;
     var defO = ((window.__mokjo && window.__mokjo.S().roof.overhangMm) || 0) / u;
     roof.ridges.forEach(function (g) {
-      if (!g.on) return; rid += g.len; if (g.diag) { hips++; return; }
-      [1, -1].forEach(function (sg) { var q = sideRun(g, sg); if (q.ok) runMax = Math.max(runMax, q.run); });
+      if (!g.on) return; rid += g.len; if (g.diag) { hips++; hipMax = Math.max(hipMax, g.len); return; }
+      [1, -1].forEach(function (sg) { var q = sideRun(g, sg); if (q.ok) { runs.push(q.run); runMax = Math.max(runMax, q.run); } });
       // 박공: 용마루 끝이 처마선에 닿고, 그 끝에 추녀나 다른 용마루가 없는 곳
       [[g.ax, g.ay, -1], [g.bx, g.by, 1]].forEach(function (E) {
         var ux = g.dx * E[2], uy = g.dy * E[2], out = false;
@@ -3975,6 +3990,9 @@ const Engine = (() => {
         gables.push({ x: E[0], y: E[1], base: base, key: key, on: !roof.gOff[key] });
       });
     });
+    if (hips) { // 모임지붕: 추녀(평면 길이) ÷ √2 = 서까래 수평 길이. 이보다 훨씬 긴 용마루 기준 값은 겹친 지붕선을 용마루로 잘못 본 것
+      var hr = hipMax / Math.SQRT2; runMax = Math.max(hr, runs.filter(function (v) { return v <= hr * 1.25; }).reduce(function (a, v) { return Math.max(a, v); }, 0));
+    }
     roof.ridgeLen = rid; roof.hips = hips; roof.runMax = runMax; roof.gables = gables;
   }
   function roofAngle() { return slope && slope.list[slope.pick] ? slope.list[slope.pick].deg : ((window.__mokjo && window.__mokjo.S().roof.angleDeg) || 0); }
