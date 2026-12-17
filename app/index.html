@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 2.4</title>
+<title>목조주택·자재 산출 VER 2.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -429,7 +429,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 2.4</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 2.5</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -3060,7 +3060,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 2.4</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 2.5</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -4137,6 +4137,7 @@ const Engine = (() => {
     if (sp) S.studIntervalIn = sp;
     A.refresh();
     var m = $('#dxfMsg'); if (m) m.textContent = '사양을 넣었어요: 외벽 ' + (e ? e.replace(/x$/, '') : '그대로') + ', 내벽 ' + (i ? i.replace(/x$/, '') : '그대로') + ', 스터드 간격 ' + (sp ? sp + '인치' : '그대로') + '. 다음에 층을 넣을 때도 이 규격으로 들어가요.';
+    showResult();
   }
 
   /* ---------- 5-6. 단면도에서 층 높이 (바닥 FL → 윗층 바닥 FL) ---------- */
@@ -4194,6 +4195,7 @@ const Engine = (() => {
     [1, 2, 3].forEach(function (n) { var i = $('#dxfLv' + n); if (!i) return; var v = Math.round(+i.value || 0); if (v > 0) { S.floorHeightMm[n] = v; S.floorOn[n] = true; put.push(n + '층 ' + v.toLocaleString('ko-KR')); } });
     A.refresh();
     var m = $('#dxfMsg'); if (m) m.textContent = put.length ? '층 높이를 넣었어요: ' + put.join(', ') + ' mm. 스터드 길이는 플레이트·장선 두께를 빼서 자동으로 구해요.' : '넣을 층 높이가 없어요.';
+    showResult();
   }
 
   /* ---------- 5-7. 기초 평면도 (기초 면적·둘레·철근 사양) ---------- */
@@ -4305,6 +4307,7 @@ const Engine = (() => {
     if (fnd.thk) R.concThk = fnd.thk;
     A.refresh();
     var m = $('#dxfMsg'); if (m) m.textContent = '기초 철근 탭에 넣었어요: 면적 ' + fnd.area.toFixed(2) + '㎡, 둘레 ' + fnd.perim.toFixed(2) + 'm' + (fnd.bar ? ', ' + fnd.bar + ' @' + fnd.sp + (lay === 2 ? ' 복배근' : ' 단배근') : '') + (fnd.thk ? ', 두께 ' + fnd.thk + 'mm' : '') + '. 데크·계단 구간은 철근 탭에서 구역을 더해 주세요.';
+    showResult();
   }
 
   /* ---------- 5-8. 화장실·다용도실 크기와 층별 천장 면적 (평면도 영역에서) ---------- */
@@ -4355,6 +4358,7 @@ const Engine = (() => {
     [1, 2, 3].forEach(function (f) { var c = rooms.ceil[f]; if (c && c.on && c.m2 > 0) { I['c' + f + 'm2'] = Math.round(c.m2 * 100) / 100; put.push(f + '층 천장 ' + c.m2.toFixed(1) + '㎡'); } });
     I.on = true; A.refresh();
     var m = $('#dxfMsg'); if (m) m.textContent = put.length ? '실내 마감 탭에 넣었어요: ' + put.join(', ') + '.' : '넣을 것이 없어요.';
+    showResult();
   }
 
   /* ---------- 6. 결과 보여 주기, 앱에 넣기 ---------- */
@@ -4386,7 +4390,7 @@ const Engine = (() => {
     put('outer', t.ext, c.ext); put('inner', t.int, c.int);
     A.refresh();
     var m = $('#dxfMsg'), d = function (z) { return '개구부 ' + (z.D + z.W) + ', 모서리 ' + z.L + ', 교차벽 ' + z.T; };
-    if (m) m.textContent = f + '층을 벽·문·창 탭에 넣었어요. 외벽 ' + (t.ext / 1000).toFixed(2) + 'm (' + d(c.ext) + '), 내벽 ' + (t.int / 1000).toFixed(2) + 'm (' + d(c.int) + ').';
+    if (m) m.textContent = f + '층을 벽·문·창 탭에 넣었어요. 외벽 ' + (t.ext / 1000).toFixed(2) + 'm (' + d(c.ext) + '), 내벽 ' + (t.int / 1000).toFixed(2) + 'm (' + d(c.int) + ').' + ((S.floorOn && S.floorOn[f] === false) || !(S.floorHeightMm[f] > 0) ? ' ※ ' + f + '층 높이가 0이거나 꺼져 있어서 아직 계산에 안 들어가요. 단면도로 층 높이를 넣거나 시작 탭에서 ' + f + '층 높이를 넣으세요.' : '');
     showResult();
   }
   function undo() {
