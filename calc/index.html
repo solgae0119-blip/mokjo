@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 1.7</title>
+<title>목조 계산기 VER 1.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -42,7 +42,8 @@ header h1 small{font-size:.65em;color:var(--au);margin-left:6px;font-weight:700}
 #top{display:flex;gap:8px;font-size:clamp(16px,min(4.4vw,2.1vh),48px);color:var(--dim);min-height:22px}
 #top b{font-weight:700;padding:0 6px;border-radius:4px;background:var(--ind);color:var(--dim)}
 #top b.on{background:var(--sec);color:var(--st)}
-#lab{flex:1;text-align:right;color:var(--amb);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#lab{flex:1;text-align:right;color:var(--amb);overflow:hidden;font-size:1.45em;font-weight:800;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
+#top{align-items:flex-start}
 #pend{font-size:clamp(18px,min(4.8vw,2.3vh),54px);color:var(--dim);text-align:right;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #main{font-variant-numeric:tabular-nums;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--amb);text-align:right;white-space:nowrap;font-weight:600;line-height:1.05;text-shadow:0 0 12px color-mix(in srgb,var(--amb) 25%,transparent)}
 #main u{text-decoration:none;font-size:.45em;color:var(--au);margin-left:.25em}
@@ -66,7 +67,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 1.7</small></h1>
+  <h1>목조 계산기<small>VER 1.8</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
