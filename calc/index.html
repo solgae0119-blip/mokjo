@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 1.5</title>
+<title>목조 계산기 VER 1.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,6 +21,13 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;touch-action:manipulation}
+@font-face{font-family:KMont;src:url(fonts/montserrat-800.woff) format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:KFira;src:url(fonts/fira-black.woff) format('woff');font-weight:100 900;font-display:swap}
+@font-face{font-family:KAnton;src:url(fonts/anton.woff) format('woff');font-weight:100 900;font-display:swap}
+:root{--kf:KMont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+:root[data-f=fira]{--kf:KFira,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+:root[data-f=anton]{--kf:KAnton,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+:root[data-f=sys]{--kf:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -42,10 +49,9 @@ header h1 small{font-size:.65em;color:var(--au);margin-left:6px;font-weight:700}
 #sub{font-size:clamp(18px,min(4.8vw,2.3vh),54px);color:var(--asub);text-align:right;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #keys{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:7px;padding-top:9px}
 .k{position:relative;border:0;border-radius:12px;background:var(--n);color:var(--nt);box-shadow:0 3px 0 #0006,inset 0 1px 0 #ffffff1c;font-size:clamp(17px,min(6.6vw,3.2vh),90px);font-weight:700;display:flex;align-items:center;justify-content:center;padding:10px 7px 2px;line-height:1;white-space:nowrap;overflow:hidden}
-.k{font-weight:900;-webkit-text-stroke:.6px currentColor}
-.k i{font-weight:900;-webkit-text-stroke:.3px currentColor}
-header h1,.hb,#top,#sub,#pend{font-weight:800}
-#main{font-weight:800!important;-webkit-text-stroke:1px currentColor}
+.k,.k i{font-family:var(--kf);font-weight:800;letter-spacing:.01em}
+#main{font-family:var(--kf)!important;font-weight:800!important}
+header h1,.hb,#top,#sub,#pend{font-family:var(--kf);font-weight:700}
 .k:active,.k.pr{transform:translateY(2px);box-shadow:0 1px 0 #0008;filter:brightness(1.2)}
 .k i{position:absolute;top:3px;right:6px;text-shadow:0 1px 1px #0005;font-style:normal;font-size:clamp(13px,min(4.1vw,1.95vh),48px);font-weight:700;color:var(--sl,var(--sec))}
 .k.n{background:var(--n);color:var(--nt);font-size:clamp(28px,min(10.5vw,4.8vh),140px)}
@@ -60,7 +66,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 1.5</small></h1>
+  <h1>목조 계산기<small>VER 1.6</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -100,6 +106,8 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
   <label for="sTr">계단 디딤판 너비 (mm)</label><input id="sTr" type="number" inputmode="decimal">
   <label for="sFr">인치 분수 정밀도</label>
   <select id="sFr"><option value="8">1/8"</option><option value="16">1/16"</option><option value="32">1/32"</option></select>
+  <label for="sFont">글씨체</label>
+  <select id="sFont"><option value="mont">또렷한 글씨 (기본)</option><option value="fira">아주 굵은 글씨</option><option value="anton">좁고 굵은 글씨</option><option value="sys">휴대폰 기본 글씨</option></select>
   <label for="sCol">색상</label>
   <select id="sCol"><option value="sea">바다 (남색·하늘색·산호색)</option><option value="forest">숲 (초록·나무색)</option><option value="wood">나무 (처음 색)</option><option value="bright">밝은 작업대 (차분한 밝은색)</option></select>
   <label for="sDisp">처음 표시 단위</label>
@@ -138,7 +146,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 const $=id=>document.getElementById(id);
 const U={mm:{f:1,d:1,s:'mm'},cm:{f:10,d:1,s:'cm'},m:{f:1000,d:1,s:'m'},ft:{f:304.8,d:1,s:"'"},in:{f:25.4,d:1,s:'"'},py:{f:400/121*1e6,d:2,s:'평'},jae:{f:(1000/33)**2*(12000/3.3),d:3,s:'재'}};
 const SKEY='mokjo-calc-v1';
-let cfg={oc:406.4,ris:180,tr:260,fr:16,disp:'mm',col:'sea'};
+let cfg={oc:406.4,ris:180,tr:260,fr:16,disp:'mm',col:'sea',font:'mont'};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(cfg))}catch(e){}};
 let tape=[];try{tape=JSON.parse(localStorage.getItem(SKEY+'-tape')||'[]')}catch(e){}
@@ -390,13 +398,17 @@ $('bTape').onclick=()=>{drawTape();open('shTape')};
 $('tClr').onclick=()=>{tape=[];saveTape();drawTape()};
 $('tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(tape.map(r=>r.a+' '+r.b).join('\n'));$('tCopy').textContent='복사됨'}catch(e){$('tCopy').textContent='복사 안 됨'}setTimeout(()=>$('tCopy').textContent='복사',1500)};
 $('bHelp').onclick=()=>open('shHelp');
-$('bSet').onclick=()=>{$('scr').textContent='이 기기 화면: '+innerWidth+' × '+innerHeight+' (배율 '+(Math.round(devicePixelRatio*100)/100)+')';$('sOc').value=String(cfg.oc);$('sRis').value=cfg.ris;$('sTr').value=cfg.tr;$('sFr').value=String(cfg.fr);$('sDisp').value=cfg.disp;$('sCol').value=cfg.col;open('shSet')};
+$('bSet').onclick=()=>{$('scr').textContent='이 기기 화면: '+innerWidth+' × '+innerHeight+' (배율 '+(Math.round(devicePixelRatio*100)/100)+')';$('sOc').value=String(cfg.oc);$('sRis').value=cfg.ris;$('sTr').value=cfg.tr;$('sFr').value=String(cfg.fr);$('sDisp').value=cfg.disp;$('sCol').value=cfg.col;$('sFont').value=cfg.font;open('shSet')};
 const bind=(id,k,num)=>$(id).addEventListener('change',e=>{const v=num?parseFloat(e.target.value):e.target.value;if(num&&!(v>0))return;cfg[k]=v;saveCfg();if(k==='disp'){S.disp=v;S.py=S.jae=false}render()});
 bind('sOc','oc',1);bind('sRis','ris',1);bind('sTr','tr',1);bind('sFr','fr',1);bind('sDisp','disp',0);
 const COLS=['sea','forest','wood','bright'],CN={bright:'밝은 작업대',forest:'숲',sea:'바다',wood:'나무'};
 function applyCol(){document.documentElement.dataset.c=cfg.col;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}
 $('sCol').addEventListener('change',e=>{cfg.col=e.target.value;saveCfg();applyCol()});
 $('bCol').onclick=()=>{cfg.col=COLS[(COLS.indexOf(cfg.col)+1)%COLS.length];saveCfg();applyCol();S.lab='색상: '+CN[cfg.col];render()};
+function applyFont(){document.documentElement.dataset.f=cfg.font;setTimeout(()=>{try{fitKeys();fit()}catch(e){}},60)}
+$('sFont').addEventListener('change',e=>{cfg.font=e.target.value;saveCfg();applyFont()});
+try{document.fonts&&document.fonts.ready.then(()=>{fitKeys();fit()})}catch(e){}
+applyFont();
 applyCol();
 
 /* keyboard */
