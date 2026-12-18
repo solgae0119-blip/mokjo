@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 1.2</title>
+<title>목조 계산기 VER 1.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -42,6 +42,10 @@ header h1 small{font-size:.65em;color:var(--au);margin-left:6px;font-weight:700}
 #sub{font-size:clamp(18px,min(4.8vw,2.3vh),32px);color:var(--asub);text-align:right;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #keys{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:7px;padding-top:9px}
 .k{position:relative;border:0;border-radius:12px;background:var(--n);color:var(--nt);box-shadow:0 3px 0 #0006,inset 0 1px 0 #ffffff1c;font-size:clamp(17px,min(6.6vw,3.2vh),44px);font-weight:700;display:flex;align-items:center;justify-content:center;padding:10px 7px 2px;line-height:1;white-space:nowrap;overflow:hidden}
+.k{font-weight:900;-webkit-text-stroke:.6px currentColor}
+.k i{font-weight:900;-webkit-text-stroke:.3px currentColor}
+header h1,.hb,#top,#sub,#pend{font-weight:800}
+#main{font-weight:800!important;-webkit-text-stroke:1px currentColor}
 .k:active,.k.pr{transform:translateY(2px);box-shadow:0 1px 0 #0008;filter:brightness(1.2)}
 .k i{position:absolute;top:3px;right:6px;text-shadow:0 1px 1px #0005;font-style:normal;font-size:clamp(13px,min(4.1vw,1.95vh),26px);font-weight:700;color:var(--sl,var(--sec))}
 .k.n{background:var(--n);color:var(--nt);font-size:clamp(28px,min(10.5vw,4.8vh),70px)}
@@ -56,7 +60,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 1.2</small></h1>
+  <h1>목조 계산기<small>VER 1.3</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
