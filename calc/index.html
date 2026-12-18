@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 1.3</title>
+<title>목조 계산기 VER 1.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -60,7 +60,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 1.3</small></h1>
+  <h1>목조 계산기<small>VER 1.4</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -105,6 +105,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
   <label for="sDisp">처음 표시 단위</label>
   <select id="sDisp"><option value="mm">mm</option><option value="m">m</option><option value="ftin">피트-인치</option><option value="in">인치</option></select>
   <p class="note">설정은 이 기기에만 저장돼요.</p>
+  <p class="note" id="scr"></p>
 </div></div>
 <div class="sheet" id="shHelp"><div class="pan"><h2>사용법 <button class="x" data-close>닫기</button></h2>
 <h3>길이 넣기</h3>
@@ -389,7 +390,7 @@ $('bTape').onclick=()=>{drawTape();open('shTape')};
 $('tClr').onclick=()=>{tape=[];saveTape();drawTape()};
 $('tCopy').onclick=async()=>{try{await navigator.clipboard.writeText(tape.map(r=>r.a+' '+r.b).join('\n'));$('tCopy').textContent='복사됨'}catch(e){$('tCopy').textContent='복사 안 됨'}setTimeout(()=>$('tCopy').textContent='복사',1500)};
 $('bHelp').onclick=()=>open('shHelp');
-$('bSet').onclick=()=>{$('sOc').value=String(cfg.oc);$('sRis').value=cfg.ris;$('sTr').value=cfg.tr;$('sFr').value=String(cfg.fr);$('sDisp').value=cfg.disp;$('sCol').value=cfg.col;open('shSet')};
+$('bSet').onclick=()=>{$('scr').textContent='이 기기 화면: '+innerWidth+' × '+innerHeight+' (배율 '+(Math.round(devicePixelRatio*100)/100)+')';$('sOc').value=String(cfg.oc);$('sRis').value=cfg.ris;$('sTr').value=cfg.tr;$('sFr').value=String(cfg.fr);$('sDisp').value=cfg.disp;$('sCol').value=cfg.col;open('shSet')};
 const bind=(id,k,num)=>$(id).addEventListener('change',e=>{const v=num?parseFloat(e.target.value):e.target.value;if(num&&!(v>0))return;cfg[k]=v;saveCfg();if(k==='disp'){S.disp=v;S.py=S.jae=false}render()});
 bind('sOc','oc',1);bind('sRis','ris',1);bind('sTr','tr',1);bind('sFr','fr',1);bind('sDisp','disp',0);
 const COLS=['sea','forest','wood','bright'],CN={bright:'밝은 작업대',forest:'숲',sea:'바다',wood:'나무'};
