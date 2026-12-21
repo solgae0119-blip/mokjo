@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 4.5</title>
+<title>목조주택·자재 산출 VER 4.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -434,7 +434,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 4.5</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 4.6</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -855,7 +855,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
   <section id="tlStairSec" data-fixtab="tools">
     <h2>계단 상세 계산 (계단참 나누기)</h2>
     <div class="actions noprint"><button type="button" data-print="1">결과 인쇄</button><button type="button" data-pdf="1">PDF로 저장</button></div>
-    <p class="sub">단높이 180 이하, 디딤 250 이상 기준으로 계산해요. 계단실 길이를 넣으면 들어가는지 보고, 안 들어가면 꺾이는 곳 계단참을 안쪽 모서리에서 대각선(부채꼴)으로 나눠 (U자는 모서리마다 1~3개, ㄱ자는 1~4개)(참마다 챌판 하나씩) 길이를 줄여요. U자는 그래도 안 되면 나눈 참 사이에 단을 넣어요. 자재 수량은 골조 탭의 계단에서 계산해요.</p>
+    <p class="sub">단높이 160~180, 디딤 250 이상 기준으로 계산해요. 계단실 길이를 넣으면 들어가는지 보고, 안 들어가면 꺾이는 곳 계단참을 안쪽 모서리에서 대각선(부채꼴)으로 나눠 (U자는 모서리마다 1~3개, ㄱ자는 1~4개)(참마다 챌판 하나씩) 길이를 줄여요. U자는 그래도 안 되면 나눈 참 사이에 단을 넣어요. 자재 수량은 골조 탭의 계단에서 계산해요.</p>
     <div id="tlStairIn"></div>
     <div id="tlStairOut"></div>
   </section>
@@ -3088,7 +3088,7 @@ const Engine = (() => {
         // 단 수를 n부터 늘려 가며(단높이 낮춤), 디딤이 250~최대 사이에 들어오는 첫 배치를 고름. 참 나누기가 적은 것부터.
         var Tmx = P.Tmax > 0 ? P.Tmax : 300, Bm = P.Bmax > 0 ? P.Bmax : Infinity, near = null;
         var miss = function (o) { return Math.max(0, LAW_T - o.T) + Math.max(0, o.T - Tmx) + Math.max(0, o.wid - Bm); };
-        for (var nn = n0; nn <= n0 + 8 && !pick; nn++) types.forEach(function (ty) { if (pick) return; spanOpts(ty, P, nn, H).forEach(function (o) { if (pick) return; o.n = nn; o.over = miss(o); if (o.over < 1e-6) pick = o; else if (!near || o.over < near.over) near = o; }); });
+        for (var nn = n0; nn <= n0 + 8 && !pick && (nn === n0 || H / nn >= 160 - 1e-9); nn++) types.forEach(function (ty) { if (pick) return; spanOpts(ty, P, nn, H).forEach(function (o) { if (pick) return; o.n = nn; o.over = miss(o); if (o.over < 1e-6) pick = o; else if (!near || o.over < near.over) near = o; }); });
         if (pick) pick.fit = true; else pick = near;
         if (pick) { n = pick.n; R = H / n; T = pick.T; pick.len = span; P = Object.assign({}, P, { T: T }); pick.seq = seqFor(pick.type, pick.a, pick.b, pick.type === 'straight' ? 0 : pick.s, pick.j, pick.mids); }
       } else {
@@ -3248,7 +3248,7 @@ const Engine = (() => {
       if (pl.type !== 'straight' && pl.s > 1) msg.push('꺾이는 곳 계단참을 <b>' + pl.s + '개로 나눴어요</b>' + (pl.j > 0 ? ' (나눈 참 사이에 <b>' + pl.j + '</b>단 추가)' : '') + (r.span ? '. 참마다 챌판 하나씩 높이를 벌어서 디딤판 수를 줄이고, 디딤이 250 이상 되게 했어요.' : '. 참마다 챌판 하나씩 높이를 벌어서, 계단 길이가 ' + f0(pl.len) + 'mm로 줄었어요.') + (pl.type === 'L' && pl.s > 2 ? ' ㄱ자는 모서리를 부채꼴로 나눠서 안쪽 폭이 좁아져요.' : ''));
       if (pl.type === 'straight' && pl.s > 0) msg.push('중간 계단참 <b>' + pl.s + '</b>개' + (P.split > 0 ? '를 넣었어요.' : '를 넣었어요 (높이 3m마다 참 필요).'));
       var chk = [];
-      chk.push(['단높이 ' + r.R.toFixed(1) + ' ≤ 180', r.R <= 180 + 1e-9]); chk.push(['디딤 ' + r.Tused.toFixed(1) + ' ≥ 250', r.Tused >= 250 - 1e-9]); if (r.span) chk.push(['디딤 ≤ ' + f0(r.Tmax), r.Tused <= r.Tmax + 1e-9]); chk.push(['2R+T 600~650 (' + f0(r.step2) + ')', r.step2 >= 600 && r.step2 <= 650]);
+      chk.push(['단높이 ' + r.R.toFixed(1) + ' (160~180)', r.R <= 180 + 1e-9 && r.R >= 160 - 1e-9]); chk.push(['디딤 ' + r.Tused.toFixed(1) + ' ≥ 250', r.Tused >= 250 - 1e-9]); if (r.span) chk.push(['디딤 ≤ ' + f0(r.Tmax), r.Tused <= r.Tmax + 1e-9]); chk.push(['2R+T 600~650 (' + f0(r.step2) + ')', r.step2 >= 600 && r.step2 <= 650]);
       chk.push(['3m마다 계단참', !r.overLaw]); var wth = pl.type === 'U' && pl.s >= 3 ? Math.PI / 2 / Math.ceil(pl.s / 2) : pl.type === 'L' && pl.s >= 2 ? Math.PI / 2 / pl.s : 0; if (wth > 0) { var wtd = 2 * 300 * Math.tan(wth / 2); chk.push(['나눈 참 디딤 (안쪽 모서리에서 300 지점) ' + f0(wtd) + ' ≥ 250', wtd >= 250]); } chk.push(['헤드룸 ' + f0(r.head) + ' ≥ ' + f0(P.headMin || 0), r.head >= (P.headMin || 0)]);
       var rows = r.flights.map(function (g, i) { return '<tr><td class="l">' + (g.kind === 'c' ? '참 사이 단' : (i + 1) + '구간') + '</td><td>' + g.n + '</td><td>' + g.risers + '</td><td>' + f0(g.run) + '</td><td>' + f0(g.h0) + ' → ' + f0(g.h1) + '</td><td>' + f0(g.stringer) + ' (' + (g.stringer / 304.8).toFixed(1) + 'ft)</td></tr>'; }).join('');
       var lrows = r.lands.map(function (l, i) { return '<tr><td class="l">참 ' + (i + 1) + '</td><td>' + l.idx + '번째 단</td><td>' + r.R.toFixed(1) + ' × ' + l.idx + ' = ' + f0(l.h) + '</td><td>' + f0(l.frame) + '</td></tr>'; }).join('');
@@ -3386,7 +3386,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 4.5</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 4.6</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
