@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 3.8</title>
+<title>목조주택·자재 산출 VER 3.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -433,7 +433,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 3.8</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 3.9</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -965,8 +965,12 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
       <label class="field"><span>근무 장소</span><input type="text" data-lb="place"></label>
       <label class="field"><span>일 시작</span><input type="time" data-lb="ts"></label>
       <label class="field"><span>일 끝</span><input type="time" data-lb="te"></label>
-      <label class="field"><span>휴게 시작</span><input type="time" data-lb="bs"></label>
-      <label class="field"><span>휴게 끝</span><input type="time" data-lb="be"></label>
+      <label class="field"><span>오전 쉬는 시간 시작</span><input type="time" data-lb="as1"></label>
+      <label class="field"><span>오전 쉬는 시간 끝</span><input type="time" data-lb="ae1"></label>
+      <label class="field"><span>점심시간 시작</span><input type="time" data-lb="bs"></label>
+      <label class="field"><span>점심시간 끝</span><input type="time" data-lb="be"></label>
+      <label class="field"><span>오후 쉬는 시간 시작</span><input type="time" data-lb="ps1"></label>
+      <label class="field"><span>오후 쉬는 시간 끝</span><input type="time" data-lb="pe1"></label>
       <label class="field"><span>근무일</span><input type="text" data-lb="days"></label>
       <label class="field"><span>주휴일</span><input type="text" data-lb="holiday"></label>
     </div>
@@ -1684,7 +1688,7 @@ const Engine = (() => {
   });
   // ===== 계약서 탭: 건설일용근로자 표준근로계약서 (고용노동부 양식) + 화면 서명 =====
   function lbDefaults() {
-    return { worker: { name: '', birth: '', addr: '', tel: '' }, from: '', to: '', place: '', job: '', ts: '08:00', te: '17:00', bs: '12:00', be: '13:00',
+    return { worker: { name: '', birth: '', addr: '', tel: '' }, from: '', to: '', place: '', job: '', ts: '08:00', te: '17:00', bs: '12:00', be: '13:00', as1: '10:00', ae1: '10:20', ps1: '15:00', pe1: '15:20',
       days: '매일 단위 근무', holiday: '매주 일요일 (해당자에 한함)', wageType: '일급', wage: 0, bonus: '', allow: '', payDay: '', payMethod: 'cash',
       ins: { emp: true, ind: true, pen: false, hea: false }, etc: '', date: '', sig: '' };
   }
@@ -1700,7 +1704,7 @@ const Engine = (() => {
     h += '<table class="ct">' +
       li(1, '근로계약기간', ctDate(L.from) + '부터 ' + ctDate(L.to) + '까지') +
       li(2, '근무 장소', e(L.place) || '&nbsp;') + li(3, '업무의 내용(직종)', e(L.job) || '&nbsp;') +
-      li(4, '소정근로시간', hm(L.ts) + '부터 ' + hm(L.te) + '까지 (휴게시간: ' + hm(L.bs) + ' ~ ' + hm(L.be) + ')') +
+      li(4, '소정근로시간', hm(L.ts) + '부터 ' + hm(L.te) + '까지<br>(휴게시간: ' + [['오전 휴식', L.as1, L.ae1], ['점심시간', L.bs, L.be], ['오후 휴식', L.ps1, L.pe1]].filter(function (b) { return b[1] && b[2]; }).map(function (b) { return b[0] + ' ' + hm(b[1]) + ' ~ ' + hm(b[2]); }).join(', ') + ')') +
       li(5, '근무일 / 휴일', e(L.days) + ', 주휴일 ' + e(L.holiday)) +
       li(6, '임 금', '- ' + e(L.wageType) + ' : ' + (L.wage > 0 ? ctMoney(L.wage) : '__________원') + '<br>- 상여금 : ' + (L.bonus ? '있음 (' + e(L.bonus) + ')' : '없음') +
         '<br>- 기타 제수당 (시간외·야간·휴일근로수당 등) : ' + (e(L.allow) || '없음') + '<br>- 임금지급일 : ' + (e(L.payDay) || '&nbsp;') + ' (휴일의 경우는 전일 지급)' +
@@ -1779,7 +1783,7 @@ const Engine = (() => {
       if (clear) { put(''); return; }
       sigPad(f === 'my' ? '대표자 서명 (' + (ctS().builder.ceo || '사업주') + ')' : f === 'owner' ? '도급인(건축주) 서명' : '근로자 서명' + (lbS().worker.name ? ' (' + lbS().worker.name + ')' : ''), put); return;
     }
-    if (el.id === 'lbNew') { var L = lbS(), keep = { place: L.place, job: L.job, from: L.from, to: L.to, ts: L.ts, te: L.te, bs: L.bs, be: L.be, days: L.days, holiday: L.holiday, wageType: L.wageType, wage: L.wage, bonus: L.bonus, allow: L.allow, payDay: L.payDay, payMethod: L.payMethod, ins: L.ins, etc: L.etc }; S.labor = Object.assign(lbDefaults(), keep); save(); renderLabor(); return; }
+    if (el.id === 'lbNew') { var L = lbS(), keep = { place: L.place, job: L.job, from: L.from, to: L.to, ts: L.ts, te: L.te, bs: L.bs, be: L.be, as1: L.as1, ae1: L.ae1, ps1: L.ps1, pe1: L.pe1, days: L.days, holiday: L.holiday, wageType: L.wageType, wage: L.wage, bonus: L.bonus, allow: L.allow, payDay: L.payDay, payMethod: L.payMethod, ins: L.ins, etc: L.etc }; S.labor = Object.assign(lbDefaults(), keep); save(); renderLabor(); return; }
     if (el.id === 'lbPrint') { var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr); var dd = fr.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>근로계약서</title><style>' + CTCSS + '</style>' + lbHtml()); dd.close(); setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (x) {} setTimeout(function () { fr.remove(); }, 4000); }, 300); return; }
     if (el.id === 'lbPdf') { savePdf([pdfBlock(CTCSS.replace(/^body\{/, '.pdfroot{').replace(/\.pg\{[^}]*\}/g, ''), lbHtml())], '근로계약서 ' + (lbS().worker.name || '')); return; }
   });
@@ -3371,7 +3375,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.8</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.9</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
