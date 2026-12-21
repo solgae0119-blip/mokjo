@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 3.2</title>
+<title>목조주택·자재 산출 VER 3.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -384,8 +384,8 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--accent); f
 .cutfig { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; color: var(--ink); }
 .cuttbl { width: 100%; border-collapse: collapse; margin-top: 6px; } .cuttbl th, .cuttbl td { text-align: left; padding: 8px 6px; font-size: 16px; } .cuttbl td:nth-child(2), .cuttbl td:nth-child(3) { font-weight: 700; }
 #printHead { display: none; }
-.qsheet { margin-top: 10px; overflow-x: auto; } .qsheet h3.qt { text-align: center; letter-spacing: 6px; font-size: 22px; margin: 6px 0 10px; border-bottom: 3px double var(--line, #444); padding-bottom: 8px; } .qsheet table { width: 100%; border-collapse: collapse; } .qsheet td, .qsheet th { border: 1px solid var(--line, #888); padding: 4px 7px; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; } .qsheet th { text-align: center; } .qsheet table { table-layout: auto; } .qsheet td.n { white-space: nowrap; } .qsheet .qi td:nth-child(odd) { font-weight: 700; width: 17%; } .qsheet td.n { text-align: right !important; } .qsheet tr.np td { color: #b36b00; } .qsheet tr.qtot td { font-weight: 700; } .qsheet .qnote { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
-@media print { #quoteSec .grid, #quoteSec .chips, #quoteSec > .sub { display: none !important; } }
+.qsheet { margin-top: 10px; overflow-x: auto; } .qsheet h3.qt { text-align: center; letter-spacing: 6px; font-size: 22px; margin: 6px 0 10px; border-bottom: 3px double var(--line, #444); padding-bottom: 8px; } .qsheet table { width: 100%; border-collapse: collapse; } .qsheet td, .qsheet th { border: 1px solid var(--line, #888); padding: 4px 7px; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; } .qsheet th { text-align: center; } .qsheet table { table-layout: auto; } .qsheet td.n { white-space: nowrap; } .qsheet .qi td:nth-child(odd) { font-weight: 700; width: 17%; } .qsheet td.n { text-align: right !important; } .qsheet tr.np td { color: #b36b00; } .qsheet tr.qtot td { font-weight: 700; } .qsheet .qnote { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.6; } .qsheet .q2 { display: flex; gap: 12px; flex-wrap: wrap; } .qsheet .q2 > div { flex: 1 1 260px; min-width: 0; } .qsheet .q2 .qi { table-layout: fixed; } .qsheet .q2 .qi td { word-break: break-all; } .qsheet .q2 .qi td:first-child { width: 32%; } .qsheet .qh { font-weight: 700; color: var(--accent); margin: 14px 0 4px; } .qsheet .qsay { text-align: center; margin: 14px 0 6px; } .qsheet .qbig td { font-size: 17px; font-weight: 700; padding: 8px; border-width: 2px; } .qsheet .qbig td:first-child { background: var(--warn-bg, #fff2cc); color: var(--warn-ink, #4a3500); width: 24%; text-align: center; } .qsheet .qbig small { font-weight: 400; font-size: 12px; } .qsheet .qbig span { font-weight: 400; font-size: 14px; } .qsheet tr.qsub td { font-weight: 700; } .qsheet .qnotes { margin: 4px 0 0; padding-left: 22px; line-height: 1.7; } .qsheet .qsign { text-align: right; font-weight: 700; font-size: 16px; margin-top: 20px; } #qCompany { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+@media print { #quoteSec .grid, #quoteSec .chips, #quoteSec > .sub, #qCompany { display: none !important; } }
 body[data-listcat="1"] #secL2, body[data-listcat="1"] #secL3, body[data-listcat="1"] #secL4, body[data-listcat="2"] #secL1, body[data-listcat="2"] #secL3, body[data-listcat="2"] #secL4, body[data-listcat="3"] #secL1, body[data-listcat="3"] #secL2, body[data-listcat="3"] #secL4, body[data-listcat="4"] #secL1, body[data-listcat="4"] #secL2, body[data-listcat="4"] #secL3 { display: none !important; }
 #qBar { gap: 6px; } #qBar button { padding: 4px 8px; font-size: 13px; min-height: 34px; white-space: nowrap; }
 @media (max-width: 380px) { #qBar button { padding: 3px 6px; font-size: 12px; } }
@@ -429,7 +429,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 3.2</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 3.3</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -834,16 +834,31 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
   </section>
 
   <section id="quoteSec">
-    <h2>⑥ 공종별 견적서</h2>
-    <p class="sub" style="margin:4px 0 8px">골조·내장·외장·문창을 따로 나눈 견적서예요. 아래 정보를 넣고 종류를 고르면 자재표의 주문 수량·단가·금액이 그대로 들어가요.</p>
+    <h2>⑥ 견적서</h2>
+    <p class="sub" style="margin:4px 0 8px">첫 장(견적서)에 공종별 금액·부가세·합계가 모이고, 골조·내장·외장·문과 창호 견적서가 한 장씩 따로 나와요. 자재표의 주문 수량·단가·금액이 그대로 들어가요.</p>
     <div class="grid">
-      <label class="field"><span>공사명</span><input type="text" data-qf="name" placeholder="예: ○○ 목조주택 신축 (주소)"></label>
+      <label class="field"><span>공사명</span><input type="text" data-qf="name" placeholder="예: ○○ 목조주택 신축"></label>
+      <label class="field"><span>현장 주소</span><input type="text" data-qf="site"></label>
+      <label class="field"><span>수신 (받는 분)</span><input type="text" data-qf="to" placeholder="예: 홍길동 (귀하는 자동으로 붙어요)"></label>
       <label class="field"><span>견적일</span><input type="text" data-qf="date" placeholder="비우면 오늘 날짜"></label>
-      <label class="field"><span>수신 (받는 분)</span><input type="text" data-qf="to"></label>
-      <label class="field"><span>공급자 (상호·대표·연락처)</span><input type="text" data-qf="from"></label>
-      <label class="field"><span>견적 유효기간</span><input type="text" data-qf="valid" placeholder="예: 30일"></label>
+      <label class="field"><span>견적 유효기간</span><input type="text" data-qf="valid" placeholder="비우면 견적일로부터 30일"></label>
+      <label class="field"><span>견적 제외 공사</span><input type="text" data-qf="excl" placeholder="예: 토목, 인허가, 전기·수도 인입"></label>
     </div>
-    <div class="chips noprint" id="qBar" style="align-items:center"><span id="qCats" style="display:contents"></span><button type="button" class="primary" id="qPrint1">이 견적서 인쇄</button><button type="button" id="qPrintAll">4장 모두 인쇄</button><span style="flex-basis:100%;height:0"></span><button type="button" class="primary" id="qPdf1">이 견적서 PDF 저장</button><button type="button" id="qPdfAll">4장 모두 PDF 저장</button></div>
+    <details class="noprint" id="qCompany"><summary>회사 정보 (모든 프로젝트 공통 · 이 기기에 저장)</summary>
+      <div class="grid" style="margin-top:8px">
+        <label class="field"><span>상호</span><input type="text" data-cf="name"></label>
+        <label class="field"><span>대표자</span><input type="text" data-cf="ceo"></label>
+        <label class="field"><span>사업자등록번호</span><input type="text" data-cf="bizNo" inputmode="numeric"></label>
+        <label class="field"><span>주소</span><input type="text" data-cf="addr"></label>
+        <label class="field"><span>업태</span><input type="text" data-cf="type"></label>
+        <label class="field"><span>종목</span><input type="text" data-cf="item"></label>
+        <label class="field"><span>전화</span><input type="text" data-cf="tel" inputmode="tel"></label>
+        <label class="field"><span>이메일</span><input type="text" data-cf="email" inputmode="email"></label>
+        <label class="field"><span>결제 조건</span><input type="text" data-cf="pay"></label>
+        <label class="field"><span>입금 계좌</span><input type="text" data-cf="bank"></label>
+      </div>
+    </details>
+    <div class="chips noprint" id="qBar" style="align-items:center"><span id="qCats" style="display:contents"></span><button type="button" class="primary" id="qPrint1">이 견적서 인쇄</button><button type="button" id="qPrintAll">전체(5장) 인쇄</button><span style="flex-basis:100%;height:0"></span><button type="button" class="primary" id="qPdf1">이 견적서 PDF 저장</button><button type="button" id="qPdfAll">전체(5장) PDF 저장</button><span style="flex-basis:100%;height:0"></span><button type="button" class="primary" id="qXlsx">엑셀 파일로 저장 (5장)</button></div>
     <div id="qSheet" class="qsheet"></div>
   </section>
 
@@ -1321,30 +1336,57 @@ const Engine = (() => {
     try { var t = localStorage.getItem(KEY); if (t) { var o = JSON.parse(t); if (o && o.rows && o.floorHeightMm) { var d = defaults(); if (!o.prices) o.prices = d.prices; if (!o.floorOn) o.floorOn = { 1: true, 2: true, 3: (o.floorHeightMm[3] || 0) > 0 }; if (!o.floor3Type) o.floor3Type = 'floor'; if (!o.attic) o.attic = d.attic; if (!o.pt) o.pt = d.pt; if (!o.quote) o.quote = d.quote; if (!o.joists) o.joists = d.joists; if (!o.roof) o.roof = d.roof; if (!o.roof.mode) { o.roof.mode = 'rows'; o.roof.planAreaM2 = o.roof.planAreaM2 || 0; o.roof.hipExtraPct = 10; o.roof.rafterLenFt = 16; o.roof.ridgeFt = 0; o.roof.perimeterFt = 0; } if (!o.preset) o.preset = 'h110'; if (!o.stock) o.stock = {}; if (!o.roof.gable) o.roof.gable = gableDefaults(); if (!o.beams) { o.beams = []; o.beamPrice = d.beamPrice; o.ceilJ = d.ceilJ; } if (!o.stairs) o.stairs = d.stairs; o.cut = cutNorm(o.cut); o.cutter = cutterNorm(o.cutter); o.panel = panelNorm(o.panel); if (!o.lumber) { o.lumber = []; (o.extra || []).forEach(function (e) { if (e.spec && !/^계단/.test(e.name || '') && e.qty > 0) o.lumber.push({ spec: e.spec, len: e.len || 12, qty: e.qty, name: String(e.name || '').replace(/\s*\(Ea\)/, '') }); }); if (!o.lumber.length) o.lumber = d.lumber; } if (!o.rebar || !o.rebar.parts) { var rr = d.rebar; if (o.rebar) { rr.priceMat = o.rebar.priceMat || 0; } o.rebar = rr; } o.rebar.kind = o.rebar.kind || 'mat'; (function (R) { var z = rebarDefaults(); ['concOn', 'concThk', 'concLoss', 'concPrice', 'formOn', 'formH', 'formPrice'].forEach(function (k) { if (R[k] == null) R[k] = z[k]; }); })(o.rebar); o.rebar.strip = o.rebar.strip || stripDefaults(); if (!o.interior.mdf || o.interior.mdf.q9 == null) o.interior.mdf = d.interior.mdf; if (o.interior) { if (!o.interior.molding) o.interior.molding = { on: false, lenMm: 2400, extraFt: 0, price: 0 }; if (!o.interior.base) o.interior.base = { on: false, lenMm: 2400, extraFt: 0, price: 0 }; if (!o.interior.extraItems) o.interior.extraItems = []; if (!o.interior.casing) o.interior.casing = { on: false, lenMm: 2400, sides: 1, price: 850 }; } if (!o.interior.noGyp) o.interior.noGyp = []; if (!o.interior.casing) { o.interior.casing = d.interior.casing; o.interior.vent = d.interior.vent; } if (!o.interior) o.interior = d.interior; ['gw', 'gc', 'gr', 'gwet'].forEach(function (k) { var q = o.interior[k]; if (q.t == null) q.t = 9.5; if (q.sheet === 32 && q.t !== 12.5) q.t = 12.5; }); if (!o.interior.gprice) o.interior.gprice = d.interior.gprice; Object.keys(d.interior.ins).forEach(function (k) { var q = o.interior.ins[k] || (o.interior.ins[k] = d.interior.ins[k]); if (q.wMm == null) { var e = o.interior.insTbl && o.interior.insTbl[o.interior.region] && o.interior.insTbl[o.interior.region][q.w] && o.interior.insTbl[o.interior.region][q.w][q.idx], m = e && /R\d+/.exec(e.name); if (e) { q.r = m ? m[0] : d.interior.ins[k].r; q.wMm = Math.round(e.widthIn * 25.4); q.lMm = Math.round(e.lenMm * e.pcs); } else { q.r = d.interior.ins[k].r; q.wMm = d.interior.ins[k].wMm; q.lMm = d.interior.ins[k].lMm; } } delete q.w; delete q.idx; }); delete o.interior.insTbl; delete o.interior.region; if (!o.ext) o.ext = d.ext; if (!o.custom) o.custom = d.custom; if (!o.more) { o.more = d.more; o.extra = d.extra; } if (!o.more.innerOsb) o.more.innerOsb = d.more.innerOsb; o.extra = o.extra.filter(function (e) { return !(e.spec === '2x6x' && e.len === 12); }); o.extra.forEach(function (e) { var m = d.extra.filter(function (x) { return (x.key && x.key === e.key) || (x.spec && x.spec === e.spec && x.len === e.len); })[0]; if (m) e.name = m.name; }); d.extra.forEach(function (e) { if (!o.extra.some(function (x) { return e.key ? x.key === e.key : (x.spec === e.spec && x.len === e.len); })) o.extra.push(e); }); Object.keys(d.prices).forEach(function (k) { if (o.prices[k] == null) o.prices[k] = d.prices[k]; }); if (!o.doors) { o.doors = []; o.windows = []; o.opt = d.opt; o.trim = d.trim; } o.windows.forEach(function (w) { if (!(w.widthMm > 0) && w.code) { var hh = Math.round(w.code) % 100, z = (w.code - hh) / 100; w.widthMm = Math.round(z / 10 * 304.8); w.heightMm = Math.round(hh / 10 * 304.8); } }); o.doors.forEach(function (x) { if (!x.heightMm) x.heightMm = 2134; }); o.rows.forEach(function (r) { if (!r.spec) r.spec = '2x6x'; }); return o; } } } catch (e) {}
     return blankProject(null);
   }
-  var QT = { 1: ['골조 자재 견적서', '골조 (벽체·장선·지붕틀·기초 철근 등)'], 2: ['내장 자재 견적서', '내장 (석고보드·단열재·케이싱·몰딩 등)'], 3: ['외장 자재 견적서', '외장 (외벽 마감·지붕 마감 등)'], 4: ['문과 창호 견적서', '문과 창호'], 0: ['견 적 서 (전체 요약)', '전체'] };
+  var QN = { 0: '견 적 서', 1: '① 골조 견적서', 2: '② 내장 견적서', 3: '③ 외장 견적서', 4: '④ 문과 창호 견적서' }, QS = { 0: '견적서', 1: '골조', 2: '내장', 3: '외장', 4: '문과 창호' };
+  function qTitle(c) { return c ? QS[c] + ' 견적서' : '견적서'; }
   function qEsc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  function qWon(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  function qWon(n) { return Math.round(n || 0).toLocaleString('ko-KR'); }
   function qToday() { var d = new Date(); return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+  // 회사 정보: 모든 프로젝트에 공통이라 프로젝트와 따로 이 기기에 저장해요
+  var CO_KEY = 'wallcalc:company', CO_DEF = { name: '노벨 하우징스토리', ceo: '', bizNo: '', addr: '', type: '', item: '', tel: '', email: '', pay: '계약 시 10% / 착공 미팅 시 40% / 골조 완료 시 40% / 완공 시 10%', bank: '' };
+  function coGet() { var o = {}; try { o = JSON.parse(localStorage.getItem(CO_KEY) || '{}') || {}; } catch (e) {} var r = {}; Object.keys(CO_DEF).forEach(function (k) { r[k] = o[k] != null ? String(o[k]) : CO_DEF[k]; }); return r; }
+  function coSet(k, v) { var o = coGet(); o[k] = v; try { localStorage.setItem(CO_KEY, JSON.stringify(o)); } catch (e) {} }
+  // 주소 끝에 #company=… 가 붙은 링크로 열면 회사 정보를 이 기기에 한 번에 넣어요 (주소에서는 바로 지워요)
+  (function () {
+    try {
+      var h = location.hash || ''; if (h.indexOf('#company=') !== 0) return;
+      var b = h.slice(9).replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+      var bin = atob(b), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      var o = JSON.parse(new TextDecoder().decode(u)), cur = coGet(); Object.keys(CO_DEF).forEach(function (k) { if (o[k] != null) cur[k] = String(o[k]); });
+      localStorage.setItem(CO_KEY, JSON.stringify(cur)); history.replaceState(null, '', location.pathname + location.search);
+      setTimeout(function () { try { pdfToast('회사 정보를 넣었어요. 견적서 탭에서 확인하세요.'); } catch (e) {} }, 900);
+    } catch (e) {}
+  })();
+  // 금액을 한글로 (예: 27,465,000 → 이천칠백사십육만오천)
+  function korWon(n) { n = Math.round(n || 0); if (!(n > 0)) return '영'; var D = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], U = ['', '십', '백', '천'], B = ['', '만', '억', '조'], s = '', g = 0; while (n > 0) { var p = n % 10000, t = ''; for (var i = 0; i < 4 && p > 0; i++) { var d = p % 10; if (d) t = D[d] + U[i] + t; p = Math.floor(p / 10); } if (t) s = t + B[g] + s; n = Math.floor(n / 10000); g++; } return s; }
+  function qInfo() { var Q = S.quote || {}; return { name: Q.name || '', site: Q.site || '', to: Q.to || '', date: Q.date || qToday(), valid: Q.valid || '견적일로부터 30일', excl: Q.excl || '' }; }
+  function qCalc() { var D = window.__qd || {}, py = window.__last ? window.__last[1] : 0, t = [0, 0, 0, 0, 0]; [1, 2, 3, 4].forEach(function (k) { t[k] = D[k] ? +D[k].tot || 0 : 0; }); var sup = t[1] + t[2] + t[3] + t[4], vat = Math.round(sup * 0.1); return { D: D, py: py, t: t, sup: sup, vat: vat, total: sup + vat, perPy: py > 0 ? Math.round(sup / py) : 0 }; }
+  function qCoName(C) { return C.name || (S.quote && S.quote.from) || ''; }
+  function qV(x) { return qEsc(x) || '&nbsp;'; }
   function qSheetHtml(c) {
-    var Q = S.quote || {}, D = window.__qd || {}, py = window.__last ? window.__last[1] : 0;
-    var info = '<table class="qi"><tr><td>공사명</td><td colspan="3">' + (qEsc(Q.name) || '&nbsp;') + '</td></tr><tr><td>견적일</td><td>' + qEsc(Q.date || qToday()) + '</td><td>유효기간</td><td>' + (qEsc(Q.valid) || '&nbsp;') + '</td></tr><tr><td>수신</td><td>' + (qEsc(Q.to) || '&nbsp;') + '</td><td>공급자</td><td>' + (qEsc(Q.from) || '&nbsp;') + '</td></tr><tr><td>공종</td><td>' + QT[c][1] + '</td><td>연면적</td><td>' + (py > 0 ? (Math.round(py * 10) / 10) + '평' : '&nbsp;') + '</td></tr></table>';
-    var h = '<h3 class="qt">' + QT[c][0] + '</h3>' + info;
+    var I = qInfo(), C = coGet(), K = qCalc(), py = K.py, coName = qCoName(C), h;
     if (c === 0) {
-      var tt = 0; [1, 2, 3, 4].forEach(function (k) { tt += (D[k] ? D[k].tot : 0); });
-      h += '<table style="margin-top:10px"><tr><th>구분</th><th>금액(원)</th><th>비율</th></tr>' + [1, 2, 3, 4].map(function (k) { var v = D[k] ? D[k].tot : 0; return '<tr><td>' + ['', '① 골조 자재', '② 내장 자재', '③ 외장 자재', '④ 문과 창호'][k] + '</td><td class="n">' + qWon(v) + '</td><td class="n">' + (tt > 0 ? Math.round(v / tt * 100) + '%' : '–') + '</td></tr>'; }).join('') + '<tr class="qtot"><td>합 계 (부가세 별도)</td><td class="n">' + qWon(tt) + '</td><td></td></tr>' + (py > 0 ? '<tr><td>연면적 ' + (Math.round(py * 10) / 10) + '평 기준 평당</td><td class="n">' + qWon(tt / py) + '</td><td></td></tr>' : '') + '</table>';
-    } else {
-      var d = D[c] || { rows: [], tot: 0 }, np = 0;
-      h += '<table style="margin-top:10px"><tr><th>번호</th><th>품명 · 규격</th><th>수량</th><th>단가(원)</th><th>금액(원)</th><th>비고</th></tr>' + (d.rows.length ? d.rows.map(function (r, i) { var no = !(r.unit > 0); if (no) np++; return '<tr' + (no ? ' class="np"' : '') + '><td class="n">' + (i + 1) + '</td><td>' + qEsc(r.name) + '</td><td class="n">' + r.qty.toLocaleString('ko-KR') + '</td><td class="n">' + (no ? '미입력' : qWon(r.unit)) + '</td><td class="n">' + qWon(r.amt) + '</td><td></td></tr>'; }).join('') : '<tr><td colspan="6">항목이 없어요.</td></tr>') + '<tr class="qtot"><td colspan="4">합 계 (부가세 별도)</td><td class="n">' + qWon(d.tot) + '</td><td></td></tr></table>';
-      h += '<div class="qnote">※ 수량은 도면에서 산출했고 여유분(할증)을 포함한 주문 수량이에요.' + (np ? '<br>※ 단가가 “미입력”인 ' + np + '개 항목은 금액이 0원이에요. 단가를 넣으면 합계가 바뀌어요.' : '') + '<br>※ 인건비·부가세는 포함되지 않았어요.</div>';
+      var L = '<table class="qi"><tr><td>견적일자</td><td>' + qV(I.date) + '</td></tr><tr><td>공사명</td><td>' + qV(I.name) + '</td></tr><tr><td>현장 주소</td><td>' + qV(I.site) + '</td></tr><tr><td>수신</td><td>' + (I.to ? qEsc(I.to) + ' 귀하' : '&nbsp;') + '</td></tr><tr><td>연면적</td><td>' + (py > 0 ? (Math.round(py * 10) / 10) + '평' : '&nbsp;') + '</td></tr><tr><td>유효기간</td><td>' + qV(I.valid) + '</td></tr></table>';
+      var R = '<table class="qi"><tr><td>상호</td><td>' + qV(coName) + '</td></tr><tr><td>대표자</td><td>' + qV(C.ceo) + '</td></tr><tr><td>사업자번호</td><td>' + qV(C.bizNo) + '</td></tr><tr><td>주소</td><td>' + qV(C.addr) + '</td></tr><tr><td>업태 / 종목</td><td>' + ((C.type || C.item) ? qEsc(C.type) + (C.type && C.item ? '<br>' : '') + qEsc(C.item) : '&nbsp;') + '</td></tr><tr><td>전화</td><td>' + qV(C.tel) + '</td></tr>' + (C.email ? '<tr><td>이메일</td><td>' + qEsc(C.email) + '</td></tr>' : '') + '</table>';
+      h = '<h3 class="qt">' + QN[0] + '</h3><div class="q2"><div><div class="qh">견적 정보</div>' + L + '</div><div><div class="qh">공급자</div>' + R + '</div></div>';
+      h += '<p class="qsay">아래와 같이 견적합니다.</p><table class="qbig"><tr><td>합계금액<br><small>(부가세 포함)</small></td><td>일금 ' + korWon(K.total) + '원정 <span>(₩' + qWon(K.total) + ')</span></td></tr></table>';
+      h += '<div class="qh">공종별 금액</div><table><tr><th>구분</th><th>금액(원)</th><th>비율</th></tr>' + [1, 2, 3, 4].map(function (k) { return '<tr><td>' + ['', '① 골조', '② 내장', '③ 외장', '④ 문과 창호'][k] + '</td><td class="n">' + qWon(K.t[k]) + '</td><td class="n">' + (K.sup > 0 ? (K.t[k] / K.sup * 100).toFixed(1) + '%' : '–') + '</td></tr>'; }).join('') + '<tr class="qsub"><td>공급가액</td><td class="n">' + qWon(K.sup) + '</td><td></td></tr><tr class="qsub"><td>부가세 (10%)</td><td class="n">' + qWon(K.vat) + '</td><td></td></tr><tr class="qtot"><td>합계 (부가세 포함)</td><td class="n">' + qWon(K.total) + '</td><td></td></tr>' + (py > 0 ? '<tr class="qsub"><td>평당 금액 (공급가액 기준)</td><td class="n">' + qWon(K.perPy) + '</td><td></td></tr>' : '') + '</table>';
+      var notes = []; if (C.pay) notes.push('결제 조건: ' + qEsc(C.pay)); if (I.excl) notes.push('견적 제외 공사: ' + qEsc(I.excl)); if (C.bank) notes.push('입금 계좌: ' + qEsc(C.bank));
+      if (notes.length) h += '<div class="qh">특기사항</div><ol class="qnotes">' + notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ol>';
+      h += '<p class="qsign">' + qEsc(coName || '(상호)') + '&nbsp;&nbsp;&nbsp; 대표 ' + qEsc(C.ceo) + '&nbsp;&nbsp; (인)</p>';
+      return h;
     }
+    var d = K.D[c] || { rows: [], tot: 0 }, np = 0;
+    h = '<h3 class="qt">' + QN[c] + '</h3><table class="qi"><tr><td>공사명</td><td>' + qV(I.name) + '</td><td>견적일자</td><td>' + qV(I.date) + '</td></tr><tr><td>수신</td><td>' + (I.to ? qEsc(I.to) + ' 귀하' : '&nbsp;') + '</td><td>공급자</td><td>' + qV(coName) + '</td></tr></table>';
+    h += '<table style="margin-top:10px"><tr><th>번호</th><th>품명 · 규격</th><th>수량</th><th>단가(원)</th><th>금액(원)</th><th>비고</th></tr>' + (d.rows.length ? d.rows.map(function (r, i) { var no = !(r.unit > 0); if (no) np++; return '<tr' + (no ? ' class="np"' : '') + '><td class="n">' + (i + 1) + '</td><td>' + qEsc(r.name) + '</td><td class="n">' + r.qty.toLocaleString('ko-KR') + '</td><td class="n">' + (no ? '미입력' : qWon(r.unit)) + '</td><td class="n">' + qWon(r.amt) + '</td><td></td></tr>'; }).join('') : '<tr><td colspan="6">항목이 없어요.</td></tr>') + '<tr class="qtot"><td colspan="4">소계 (공급가액, 부가세 별도)</td><td class="n">' + qWon(d.tot) + '</td><td></td></tr></table>';
+    h += '<div class="qnote">※ 수량은 도면에서 산출했고 여유분(할증)을 포함한 주문 수량이에요.' + (np ? '<br>※ 단가가 “미입력”인 ' + np + '개 항목은 금액이 0원이에요. 단가를 넣으면 합계가 바뀌어요.' : '') + '<br>※ 부가세와 합계는 첫 장(견적서)에 나와요.</div>';
     return h;
   }
   function renderQuote() {
-    var Q = S.quote = S.quote || { cat: 1, name: '', to: '', from: '', valid: '', date: '' }, box = document.getElementById('qSheet'); if (!box) return;
-    document.getElementById('qCats').innerHTML = [[1, '골조'], [2, '내장'], [3, '외장'], [4, '문과 창호'], [0, '전체 요약']].map(function (x) { return (x[0] === 0 ? '<span style="flex-basis:100%;height:0"></span>' : '') + '<button type="button" class="chip' + (+Q.cat === x[0] ? ' on' : '') + '" data-qcat="' + x[0] + '">' + x[1] + '</button>'; }).join('');
-    box.innerHTML = qSheetHtml(+Q.cat);
+    var Q = S.quote = S.quote || { cat: 0, name: '', to: '', from: '', valid: '', date: '' }, box = document.getElementById('qSheet'); if (!box) return;
+    document.getElementById('qCats').innerHTML = [[0, '견적서 (요약)'], [1, '골조'], [2, '내장'], [3, '외장'], [4, '문과 창호']].map(function (x) { return '<button type="button" class="chip' + ((+Q.cat || 0) === x[0] ? ' on' : '') + '" data-qcat="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<span style="flex-basis:100%;height:0"></span>';
+    box.innerHTML = qSheetHtml(+Q.cat || 0);
   }
-  function renderQuoteIn() { var Q = S.quote || {}; document.querySelectorAll('[data-qf]').forEach(function (i) { if (document.activeElement !== i) i.value = Q[i.dataset.qf] || ''; }); }
+  function renderQuoteIn() { var Q = S.quote || {}, C = coGet(); document.querySelectorAll('[data-qf]').forEach(function (i) { if (document.activeElement !== i) i.value = Q[i.dataset.qf] || ''; }); document.querySelectorAll('[data-cf]').forEach(function (i) { if (document.activeElement !== i) i.value = C[i.dataset.cf] || ''; }); }
   // 계산 도구 '결과 인쇄': 그 구역만 따로 인쇄 창에 담아서 인쇄해요 (인쇄 창에서 'PDF로 저장'을 고르면 PDF 파일이 돼요)
   function printSection(sec) {
     if (!sec) { try { window.print(); } catch (x) {} return; }
@@ -1462,8 +1504,8 @@ const Engine = (() => {
     var b = el.closest('[data-pdf]');
     if (b) { var sec = b.closest('section'), h2 = sec && sec.querySelector('h2'); if (sec) savePdf([sectionBlock(sec)], h2 ? h2.textContent.replace(/\s*\(.*$/, '').trim() : '결과'); return; }
     if (el.id === 'qPdf1' || el.id === 'qPdfAll') {
-      var cats = el.id === 'qPdfAll' ? [1, 2, 3, 4] : [+(S.quote && S.quote.cat) || 0], css = QCSS.replace(/^body\{/, '.pdfroot{').replace(/\.pg\{[^}]*\}/g, '');
-      savePdf(cats.map(function (c) { return pdfBlock(css, qSheetHtml(c)); }), (el.id === 'qPdfAll' ? '견적서 4장 전체' : ({ 1: '골조', 2: '내장', 3: '외장', 4: '문과 창호', 0: '전체 요약' })[cats[0]] + ' 견적서'));
+      var cats = el.id === 'qPdfAll' ? [0, 1, 2, 3, 4] : [+(S.quote && S.quote.cat) || 0], css = QCSS.replace(/^body\{/, '.pdfroot{').replace(/\.pg\{[^}]*\}/g, '');
+      savePdf(cats.map(function (c) { return pdfBlock(css, qSheetHtml(c)); }), (el.id === 'qPdfAll' ? '견적서 전체' : qTitle(cats[0])));
       return;
     }
     if (el.id === 'listPdf1' || el.id === 'listPdfAll') {
@@ -1472,24 +1514,139 @@ const Engine = (() => {
       savePdf(bl, ({ 0: '자재 전체', 1: '골조 자재', 2: '내장 자재', 3: '외장 자재', 4: '문과 창호 자재' })[cat]);
     }
   });
-  var QCSS = "body{font-family:'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;color:#000;margin:0;padding:24px 30px;font-size:12px}h3.qt{text-align:center;letter-spacing:8px;font-size:24px;margin:0 0 12px;border-bottom:3px double #000;padding-bottom:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:4px 7px}th{background:#e6eaf0}.qi td:nth-child(odd){background:#f0f0f0;font-weight:700;width:16%}.n{text-align:right}.np td{color:#8a5a00}.qtot td{font-weight:700;background:#f7f3e3}.qnote{margin-top:8px;font-size:11px;color:#333;line-height:1.6}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}";
+  var QCSS = "body{font-family:'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;color:#000;margin:0;padding:24px 30px;font-size:12px}h3.qt{text-align:center;letter-spacing:8px;font-size:24px;margin:0 0 12px;border-bottom:3px double #000;padding-bottom:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:4px 7px}th{background:#e6eaf0}.qi td:nth-child(odd){background:#f0f0f0;font-weight:700;width:16%}.q2{display:flex;gap:12px}.q2>div{flex:1 1 0;min-width:0}.q2 .qi{table-layout:fixed}.q2 .qi td{word-break:break-all}.q2 .qi td:first-child{width:32%}.qh{font-weight:700;color:#14498A;margin:12px 0 4px;font-size:13px}.qsay{text-align:center;margin:14px 0 6px}.qbig td{font-size:15px;font-weight:700;padding:8px;border:2px solid #000}.qbig td:first-child{background:#fff2cc;width:22%;text-align:center}.qbig small{font-weight:400;font-size:11px}.qbig span{font-weight:400;font-size:12px}.n{text-align:right}.np td{color:#8a5a00}.qsub td{font-weight:700}.qtot td{font-weight:700;background:#f7f3e3}.qnotes{margin:4px 0 0;padding-left:20px;line-height:1.7}.qsign{text-align:right;font-weight:700;font-size:15px;margin-top:24px}.qnote{margin-top:8px;font-size:11px;color:#333;line-height:1.6}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}";
   function qPrint(cats) {
     var css = QCSS;
 
     var body = cats.map(function (c) { return '<div class="pg">' + qSheetHtml(c) + '</div>'; }).join('');
     var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
-    var dd = f.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>' + (cats.length === 1 ? ({ 1: '골조', 2: '내장', 3: '외장', 4: '문과 창호', 0: '전체 요약' })[cats[0]] + ' 견적서' : '견적서 4장 전체') + '</title><style>' + css + '</style>' + body); dd.close();
+    var dd = f.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>' + (cats.length === 1 ? qTitle(cats[0]) : '견적서 전체') + '</title><style>' + css + '</style>' + body); dd.close();
     setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(function () { f.remove(); }, 4000); }, 300);
+  }
+  // ===== 견적서를 엑셀(.xlsx) 파일로 저장 — 견적서 양식 5장 그대로, 계산식 포함 (외부 라이브러리 없이 직접 만들어요) =====
+  var XCRC = (function () { var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function xCrc(u) { var c = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) c = XCRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function xZip(files) {
+    var enc = new TextEncoder(), parts = [], cen = [], off = 0, d = new Date();
+    var dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    files.forEach(function (f) {
+      var nm = enc.encode(f[0]), data = enc.encode(f[1]), crc = xCrc(data), h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+      parts.push(new Uint8Array(h.buffer), nm, data);
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true); c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true); c.setUint32(38, 0, true); c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + data.length;
+    });
+    var cs = 0; cen.forEach(function (u) { cs += u.length; });
+    var e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(4, 0, true); e.setUint16(6, 0, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true); e.setUint16(20, 0, true);
+    var all = parts.concat(cen, [new Uint8Array(e.buffer)]), tot = 0; all.forEach(function (u) { tot += u.length; });
+    var out = new Uint8Array(tot), o = 0; all.forEach(function (u) { out.set(u, o); o += u.length; }); return out;
+  }
+  function xEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ''); }
+  function xCol(n) { var s = ''; n++; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function xRef(ref) { var m = /^([A-Z]+)(\d+)$/.exec(ref), c = 0; for (var i = 0; i < m[1].length; i++) c = c * 26 + (m[1].charCodeAt(i) - 64); return [+m[2], c - 1]; }
+  function xSheet(name, widths) {
+    var sh = { name: name, widths: widths, cells: {}, merges: [], heights: {} };
+    sh.set = function (ref, v, st, f) { sh.cells[ref] = { v: v, s: st || 0, f: f }; };
+    sh.box = function (rng, v, st, f) { var p = rng.split(':'), a = xRef(p[0]), b = xRef(p[1] || p[0]); for (var r = a[0]; r <= b[0]; r++) for (var c = a[1]; c <= b[1]; c++) sh.cells[xCol(c) + r] = { v: '', s: st || 0 }; sh.cells[p[0]] = { v: v, s: st || 0, f: f }; if (p[1] && p[1] !== p[0]) sh.merges.push(rng); };
+    return sh;
+  }
+  function xSheetXml(sh) {
+    var rows = {}; Object.keys(sh.cells).forEach(function (ref) { var p = xRef(ref); (rows[p[0]] = rows[p[0]] || []).push([p[1], ref, sh.cells[ref]]); });
+    var x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>';
+    x += '<sheetViews><sheetView workbookViewId="0"' + (sh.noGrid ? ' showGridLines="0"' : '') + (sh.tab ? ' tabSelected="1"' : '') + '>' + (sh.freeze ? '<pane ySplit="' + sh.freeze + '" topLeftCell="A' + (sh.freeze + 1) + '" activePane="bottomLeft" state="frozen"/>' : '') + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="16.5"/>';
+    x += '<cols>' + sh.widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>';
+    Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
+      var ht = sh.heights[r]; x += '<row r="' + r + '"' + (ht ? ' ht="' + ht + '" customHeight="1"' : '') + '>';
+      rows[r].sort(function (a, b) { return a[0] - b[0]; }).forEach(function (q) {
+        var c = q[2], a = ' r="' + q[1] + '"' + (c.s ? ' s="' + c.s + '"' : ''), num = typeof c.v === 'number' && isFinite(c.v);
+        if (c.f) x += '<c' + a + (num ? '' : ' t="str"') + '><f>' + xEsc(c.f) + '</f><v>' + (num ? c.v : xEsc(c.v)) + '</v></c>';
+        else if (num) x += '<c' + a + '><v>' + c.v + '</v></c>';
+        else if (c.v == null || c.v === '' || typeof c.v === 'number') x += '<c' + a + '/>';
+        else x += '<c' + a + ' t="inlineStr"><is><t xml:space="preserve">' + xEsc(c.v) + '</t></is></c>';
+      });
+      x += '</row>';
+    });
+    x += '</sheetData>' + (sh.merges.length ? '<mergeCells count="' + sh.merges.length + '">' + sh.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>' : '');
+    return x + '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>';
+  }
+  var XSTY = (function () {
+    var F = function (b, sz, col) { return '<font>' + (b ? '<b/>' : '') + '<sz val="' + sz + '"/>' + (col ? '<color rgb="' + col + '"/>' : '') + '<name val="맑은 고딕"/><family val="3"/><charset val="129"/></font>'; };
+    var fonts = [F(0, 11), F(1, 20), F(1, 12, 'FF14498A'), F(1, 11), F(1, 14), F(1, 16)];
+    var fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>', '<fill><patternFill patternType="solid"><fgColor rgb="FFF3F3F3"/><bgColor indexed="64"/></patternFill></fill>', '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill>'];
+    var E = function (st) { return st ? ' style="' + st + '"><color auto="1"/>' : '>'; }, Bd = function (l, r, t, b) { return '<border><left' + E(l) + '</left><right' + E(r) + '</right><top' + E(t) + '</top><bottom' + E(b) + '</bottom><diagonal/></border>'; };
+    var borders = [Bd(), Bd('thin', 'thin', 'thin', 'thin'), Bd(0, 0, 0, 'double'), Bd('medium', 'medium', 'medium', 'medium')];
+    var X = function (nf, fo, fi, bo, al) { return '<xf numFmtId="' + nf + '" fontId="' + fo + '" fillId="' + fi + '" borderId="' + bo + '" xfId="0"' + (nf ? ' applyNumberFormat="1"' : '') + (fo ? ' applyFont="1"' : '') + (fi ? ' applyFill="1"' : '') + (bo ? ' applyBorder="1"' : '') + (al ? ' applyAlignment="1"><alignment ' + al + '/></xf>' : '/>'); };
+    var C = 'horizontal="center" vertical="center"', V = 'vertical="center"', W = ' wrapText="1"', Lf = 'horizontal="left" vertical="center"';
+    // 0 기본, 1 제목, 2 구역 제목, 3 항목 이름, 4 값, 5 표 머리, 6 금액, 7 비율, 8 굵은 이름, 9 굵은 금액, 10 합계 이름, 11 합계 금액, 12 큰 합계 이름, 13 큰 합계 금액, 14 가운데, 15 참고 글, 16 서명, 17 수량, 18 공종 제목, 19 연면적, 20 가운데(테두리 없음)
+    var xfs = [X(0, 0, 0, 0), X(0, 1, 0, 2, C), X(0, 2, 0, 0), X(0, 0, 2, 1, V + W), X(0, 0, 0, 1, Lf + W), X(0, 3, 2, 1, C + W), X(164, 0, 0, 1, V), X(165, 0, 0, 1, V), X(0, 3, 0, 1, V), X(164, 3, 0, 1, V), X(0, 3, 3, 1, V), X(164, 3, 3, 1, V), X(0, 3, 3, 3, C + W), X(166, 4, 0, 3, C), X(0, 0, 0, 1, C), X(0, 0, 0, 0, 'horizontal="left" vertical="top"' + W), X(0, 4, 0, 0, 'horizontal="right" vertical="center"'), X(0, 0, 0, 1, 'horizontal="right" vertical="center"'), X(0, 5, 0, 2, C), X(167, 0, 0, 1, Lf), X(0, 0, 0, 0, C)];
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="4"><numFmt numFmtId="164" formatCode="#,##0"/><numFmt numFmtId="165" formatCode="0.0%"/><numFmt numFmtId="166" formatCode="&quot;₩&quot;#,##0"/><numFmt numFmtId="167" formatCode="#,##0.0&quot;평&quot;"/></numFmts><fonts count="' + fonts.length + '">' + fonts.join('') + '</fonts><fills count="4">' + fills.join('') + '</fills><borders count="4">' + borders.join('') + '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + xfs.length + '">' + xfs.join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  })();
+  function qXlsxBytes() {
+    var I = qInfo(), C = coGet(), K = qCalc(), coName = qCoName(C), cats = [1, 2, 3, 4], subRef = {}, subV = {}, sheets = [];
+    cats.forEach(function (c) {
+      var sh = xSheet(QS[c], [6, 38, 10, 13, 15, 16]), d = K.D[c] || { rows: [] }, rows = d.rows || [], r0 = 6, last = 6, sum = 0;
+      sh.freeze = 5; sh.heights[1] = 30;
+      sh.box('A1:F1', QN[c], 18);
+      sh.set('A2', '공사명', 3); sh.box('B2:C2', I.name, 4); sh.set('D2', '견적일자', 3); sh.box('E2:F2', I.date, 4);
+      sh.set('A3', '수신', 3); sh.box('B3:C3', I.to ? I.to + ' 귀하' : '', 4); sh.set('D3', '공급자', 3); sh.box('E3:F3', coName, 4);
+      ['번호', '품명 · 규격', '수량', '단가(원)', '금액(원)', '비고'].forEach(function (t, i) { sh.set(xCol(i) + '5', t, 5); });
+      if (!rows.length) { sh.set('A6', '', 14); sh.box('B6:F6', '항목이 없어요.', 4); }
+      rows.forEach(function (r, i) { var n = r0 + i, u = +r.unit || 0, q = +r.qty || 0; sum += q * u; sh.set('A' + n, i + 1, 14); sh.set('B' + n, r.name, 4); sh.set('C' + n, q, 17); sh.set('D' + n, u, 6); sh.set('E' + n, q * u, 6, 'C' + n + '*D' + n); sh.set('F' + n, u > 0 ? '' : '단가 미입력', 4); last = n; });
+      var sr = last + 1;
+      sh.box('A' + sr + ':D' + sr, '소계 (공급가액, 부가세 별도)', 10); sh.set('E' + sr, sum, 11, 'SUM(E' + r0 + ':E' + last + ')'); sh.set('F' + sr, '', 10);
+      sh.box('A' + (sr + 2) + ':F' + (sr + 2), '※ 수량은 도면에서 산출했고 여유분(할증)을 포함한 주문 수량이에요. 부가세와 합계는 "견적서" 장에 나와요.', 15); sh.heights[sr + 2] = 33;
+      subRef[c] = "'" + QS[c] + "'!E" + sr; subV[c] = sum; sheets.push(sh);
+    });
+    var sup = subV[1] + subV[2] + subV[3] + subV[4], vat = Math.round(sup * 0.1), py = K.py > 0 ? Math.round(K.py * 10) / 10 : '';
+    var m = xSheet('견적서', [24, 24, 10, 24]); m.noGrid = true; m.tab = true; m.heights[1] = 40;
+    m.box('A1:D1', QN[0], 1);
+    m.set('A3', '견적 정보', 2);
+    [['견적일자', I.date], ['공사명', I.name], ['현장 주소', I.site], ['수신', I.to ? I.to + ' 귀하' : ''], ['연면적 (평)', py], ['견적 유효기간', I.valid]].forEach(function (x, i) { var r = 4 + i; m.set('A' + r, x[0], 3); m.box('B' + r + ':D' + r, x[1], typeof x[1] === 'number' ? 19 : 4); });
+    m.set('A11', '공급자', 2);
+    [['상호', coName], ['대표자', C.ceo], ['사업자등록번호', C.bizNo], ['주소', C.addr], ['업태 / 종목', [C.type, C.item].filter(Boolean).join('\n')], ['전화', C.tel], ['이메일', C.email]].forEach(function (x, i) { var r = 12 + i; m.set('A' + r, x[0], 3); m.box('B' + r + ':D' + r, x[1] || '', 4); });
+    if (C.type && C.item) m.heights[16] = 33;
+    m.box('A20:D20', '아래와 같이 견적합니다.', 20);
+    m.set('A21', '합계금액 (부가세 포함)', 12); m.box('B21:D21', sup + vat, 13, 'B31'); m.heights[21] = 32;
+    m.set('A23', '공종별 금액', 2);
+    ['구분', '금액(원)', '비율', '비고'].forEach(function (t, i) { m.set(xCol(i) + '24', t, 5); });
+    cats.forEach(function (c, i) { var r = 25 + i; m.set('A' + r, ['', '① 골조', '② 내장', '③ 외장', '④ 문과 창호'][c], 4); m.set('B' + r, subV[c], 6, subRef[c]); m.set('C' + r, sup > 0 ? subV[c] / sup : '', 7, 'IF($B$29=0,"",B' + r + '/$B$29)'); m.set('D' + r, '', 4); });
+    [['공급가액', sup, 'SUM(B25:B28)', 8, 9], ['부가세 (10%)', vat, 'ROUND(B29*0.1,0)', 8, 9], ['합계 (부가세 포함)', sup + vat, 'B29+B30', 10, 11], ['평당 금액 (공급가액 기준)', py ? Math.round(sup / py) : '', 'IF(N(B8)>0,ROUND(B29/B8,0),"")', 8, 9]].forEach(function (x, i) { var r = 29 + i; m.set('A' + r, x[0], x[3]); m.set('B' + r, x[1], x[4], x[2]); m.set('C' + r, '', x[3]); m.set('D' + r, '', x[3]); });
+    m.set('A34', '특기사항', 2);
+    ['1) 결제 조건: ' + (C.pay || ''), '2) 견적 제외 공사: ' + (I.excl || ''), '3) 입금 계좌: ' + (C.bank || '')].forEach(function (t, i) { m.box('A' + (35 + i) + ':D' + (35 + i), t, 15); });
+    m.box('A39:D39', (coName || '(상호)') + '      대표  ' + (C.ceo || '') + '    (인)', 16); m.heights[39] = 26;
+    var all = [m].concat(sheets), X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'http://schemas.openxmlformats.org/', files = [];
+    files.push(['[Content_Types].xml', X + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + all.map(function (s, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('') + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>']);
+    files.push(['_rels/.rels', X + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + NS + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+    files.push(['xl/workbook.xml', X + '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + NS + 'officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>' + all.map(function (s, i) { return '<sheet name="' + xEsc(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>']);
+    files.push(['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="' + NS + 'package/2006/relationships">' + all.map(function (s, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + NS + 'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') + '<Relationship Id="rId' + (all.length + 1) + '" Type="' + NS + 'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']);
+    files.push(['xl/styles.xml', XSTY]);
+    all.forEach(function (s, i) { files.push(['xl/worksheets/sheet' + (i + 1) + '.xml', xSheetXml(s)]); });
+    return xZip(files);
+  }
+  function qSaveXlsx() {
+    var def = String(pdfFileBase('견적서')).replace(/[^0-9A-Za-z가-힣 ._·()-]/g, '').trim() || '견적서';
+    askPdfName(def, function (pn) {
+      var name = pn.replace(/\.pdf$/i, '').replace(/\.xlsx$/i, '') + '.xlsx', MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', bytes;
+      try { bytes = qXlsxBytes(); } catch (e) { pdfToast('엑셀 파일을 만들지 못했어요.'); return; }
+      var ok = function () { pdfToast('"' + name + '" 저장했어요.'); }, bad = function (e) { pdfToast(e && (e.code === 'declined' || e.name === 'AbortError') ? '저장을 취소했어요.' : '엑셀 저장에 실패했어요.'); };
+      if (typeof window.showSaveFilePicker === 'function' && window.top === window.self) {
+        var acc = {}; acc[MIME] = ['.xlsx'];
+        window.showSaveFilePicker({ suggestedName: name, types: [{ description: '엑셀 파일', accept: acc }] }).then(function (h) { return h.createWritable().then(function (w) { return w.write(bytes).then(function () { return w.close(); }); }); }).then(ok, function (e) { if (e && e.name === 'AbortError') bad(e); else saveBytesAs(name, bytes, MIME, ok, bad, true); });
+      } else saveBytesAs(name, bytes, MIME, ok, bad, true);
+    });
+    var w = document.getElementById('pdfAsk'), bx = w && w.firstChild;
+    if (bx && bx.children.length > 2) { bx.children[0].textContent = '엑셀 파일 이름'; bx.children[2].textContent = '.xlsx는 자동으로 붙어요. 다음 창에서 저장 위치를 고를 수 있으면 고르세요.'; }
   }
   document.addEventListener('click', function (e) {
     var el = e.target; if (!el || !el.closest) return;
     var c = el.closest('[data-qcat]'); if (c) { S.quote.cat = +c.dataset.qcat; save(); renderQuote(); return; }
-    if (el.id === 'qPrint1') qPrint([+(S.quote.cat || 0)]); else if (el.id === 'qPrintAll') qPrint([1, 2, 3, 4]);
+    if (el.id === 'qPrint1') qPrint([+(S.quote.cat || 0)]); else if (el.id === 'qPrintAll') qPrint([0, 1, 2, 3, 4]); else if (el.id === 'qXlsx') qSaveXlsx();
   });
   // 문·창 이름을 바꾸거나 단가 탭을 열면 단가표를 다시 그려요 (새로 추가한 문·창이 단가표에 이름으로 나오게)
   document.addEventListener('change', function (e) { var t = e.target; if (t && t.dataset && (t.dataset.wk === 'name' || t.dataset.dk === 'name')) { try { renderPriceTable(); } catch (er) {} } }, true);
   document.addEventListener('click', function (e) { var b = e.target && e.target.closest && e.target.closest('#tabs button[data-t]'); if (b && /^(etc|quote)$/.test(b.dataset.t)) { try { renderPriceTable(); } catch (er) {} } }, true);
-  document.addEventListener('input', function (e) { var t = e.target; if (t && t.dataset && t.dataset.qf) { S.quote = S.quote || {}; S.quote[t.dataset.qf] = t.value; save(); renderQuote(); } });
+  document.addEventListener('input', function (e) { var t = e.target; if (t && t.dataset && t.dataset.qf) { S.quote = S.quote || {}; S.quote[t.dataset.qf] = t.value; save(); renderQuote(); } else if (t && t.dataset && t.dataset.cf) { coSet(t.dataset.cf, t.value); renderQuote(); } });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function safeEval(src) {
     var s = String(src).trim().replace(/^=/, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/\s+/g, '');
@@ -3077,7 +3234,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.2</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.3</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
