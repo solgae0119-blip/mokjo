@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 3.3</title>
+<title>목조주택·자재 산출 VER 3.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -384,7 +384,7 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--accent); f
 .cutfig { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 12px; color: var(--ink); }
 .cuttbl { width: 100%; border-collapse: collapse; margin-top: 6px; } .cuttbl th, .cuttbl td { text-align: left; padding: 8px 6px; font-size: 16px; } .cuttbl td:nth-child(2), .cuttbl td:nth-child(3) { font-weight: 700; }
 #printHead { display: none; }
-.qsheet { margin-top: 10px; overflow-x: auto; } #ctDoc { background: #fff; color: #000; padding: 16px; border: 1px solid var(--line, #888); border-radius: 8px; } #ctDoc table { border-collapse: collapse; width: 100%; } #ctDoc td, #ctDoc th { border: 1px solid #444; padding: 4px 7px; color: #000; } #ctDoc th { background: #e6eaf0; } #ctDoc .ct td { vertical-align: top; line-height: 1.55; } #ctDoc .ct td.k { width: 24%; background: #f0f0f0; font-weight: 700; } #ctDoc .n { text-align: right; } #ctDoc .sm { font-size: 0.85em; color: #333; } #ctDoc .qtot td { font-weight: 700; background: #f7f3e3; } #ctDoc .ctp { margin: 12px 0 4px; line-height: 1.7; } #ctDoc .ctd { text-align: center; font-size: 1.1em; margin: 14px 0 6px; letter-spacing: 2px; } #ctDoc .ctsg { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; } #ctDoc .ctsg > div { flex: 1 1 240px; border: 1px solid #444; padding: 8px 10px; line-height: 1.9; } #ctDoc .ctsg b { display: inline-block; min-width: 64px; } .qsheet h3.qt { text-align: center; letter-spacing: 6px; font-size: 22px; margin: 6px 0 10px; border-bottom: 3px double var(--line, #444); padding-bottom: 8px; } .qsheet table { width: 100%; border-collapse: collapse; } .qsheet td, .qsheet th { border: 1px solid var(--line, #888); padding: 4px 7px; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; } .qsheet th { text-align: center; } .qsheet table { table-layout: auto; } .qsheet td.n { white-space: nowrap; } .qsheet .qi td:nth-child(odd) { font-weight: 700; width: 17%; } .qsheet td.n { text-align: right !important; } .qsheet tr.np td { color: #b36b00; } .qsheet tr.qtot td { font-weight: 700; } .qsheet .qnote { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.qsheet { margin-top: 10px; overflow-x: auto; } .ctdoc { background: #fff; color: #000; padding: 16px; border: 1px solid var(--line, #888); border-radius: 8px; } .ctdoc table { border-collapse: collapse; width: 100%; } .ctdoc td, .ctdoc th { border: 1px solid #444; padding: 4px 7px; color: #000; } .ctdoc th { background: #e6eaf0; } .ctdoc .ct td { vertical-align: top; line-height: 1.55; } .ctdoc .ct td.k { width: 24%; background: #f0f0f0; font-weight: 700; } .ctdoc .n { text-align: right; } .ctdoc .sm { font-size: 0.85em; color: #333; } .ctdoc .qtot td { font-weight: 700; background: #f7f3e3; } .ctdoc .ctp { margin: 12px 0 4px; line-height: 1.7; } .ctdoc .ctd { text-align: center; font-size: 1.1em; margin: 14px 0 6px; letter-spacing: 2px; } .ctdoc .ctsg { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; } .ctdoc .ctsg > div { flex: 1 1 240px; border: 1px solid #444; padding: 8px 10px; line-height: 1.9; } .ctdoc .ctsg b { display: inline-block; min-width: 64px; } .qsheet h3.qt { text-align: center; letter-spacing: 6px; font-size: 22px; margin: 6px 0 10px; border-bottom: 3px double var(--line, #444); padding-bottom: 8px; } .qsheet table { width: 100%; border-collapse: collapse; } .qsheet td, .qsheet th { border: 1px solid var(--line, #888); padding: 4px 7px; text-align: left; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; } .qsheet th { text-align: center; } .qsheet table { table-layout: auto; } .qsheet td.n { white-space: nowrap; } .qsheet .qi td:nth-child(odd) { font-weight: 700; width: 17%; } .qsheet td.n { text-align: right !important; } .qsheet tr.np td { color: #b36b00; } .qsheet tr.qtot td { font-weight: 700; } .qsheet .qnote { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
 @media print { #quoteSec .grid, #quoteSec .chips, #quoteSec > .sub { display: none !important; } }
 body[data-listcat="1"] #secL2, body[data-listcat="1"] #secL3, body[data-listcat="1"] #secL4, body[data-listcat="2"] #secL1, body[data-listcat="2"] #secL3, body[data-listcat="2"] #secL4, body[data-listcat="3"] #secL1, body[data-listcat="3"] #secL2, body[data-listcat="3"] #secL4, body[data-listcat="4"] #secL1, body[data-listcat="4"] #secL2, body[data-listcat="4"] #secL3 { display: none !important; }
 #qBar { gap: 6px; } #qBar button { padding: 4px 8px; font-size: 13px; min-height: 34px; white-space: nowrap; }
@@ -406,7 +406,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
   body[data-tab="attic"] main > section:not([data-tab="attic"]) { display: none; }
   body[data-tab="grid"] main > section:not([data-tab="grid"]) { display: none; }
   body[data-tab="contract"] main > section:not([data-tab="contract"]) { display: none; }
-  .ctrows .ctrow { display: flex; gap: 8px; align-items: center; margin: 4px 0; } .ctrows .ctrow input { flex: 1 1 auto; min-width: 0; } #ctDef .ctrow { flex-wrap: wrap; } #ctDef .ctrow input[data-ctd$=':w'] { flex: 1 1 100%; } #ctDef .ctrow { padding-bottom: 6px; border-bottom: 1px dashed var(--line, #aaa); } .ctrows .ctrow input[data-ctp$=':pct'], .ctrows .ctrow input[data-ctd$=':y'] { width: 72px !important; flex: 0 0 72px !important; text-align: right; } .ctrows .ctrow button { flex: 0 0 auto; min-height: 40px; padding: 4px 12px; }
+  .ctrows .ctrow { display: flex; gap: 8px; align-items: center; margin: 4px 0; } .ctrows .ctrow input { flex: 1 1 auto; min-width: 0; } .ctsigs { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 4px 0 8px; } .ctsigs > div { flex: 1 1 260px; } #ctSec .ctdoc img { background: transparent; } #ctDef .ctrow { flex-wrap: wrap; } #ctDef .ctrow input[data-ctd$=':w'] { flex: 1 1 100%; } #ctDef .ctrow { padding-bottom: 6px; border-bottom: 1px dashed var(--line, #aaa); } .ctrows .ctrow input[data-ctp$=':pct'], .ctrows .ctrow input[data-ctd$=':y'] { width: 72px !important; flex: 0 0 72px !important; text-align: right; } .ctrows .ctrow button { flex: 0 0 auto; min-height: 40px; padding: 4px 12px; }
 #dxfWrap { position: relative; border: 1px solid var(--line, #ccd); border-radius: 10px; overflow: hidden; background: #fff; }
 #dxfCv { display: block; width: 100%; touch-action: none; cursor: grab; }
 .dxfBtns { align-items: center; }
@@ -431,7 +431,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 3.3</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 3.4</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -874,7 +874,9 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
   </section>
 
   <section id="ctSec" class="noprint" data-fixtab="contract">
-    <h2>도급계약서</h2>
+    <h2>계약서</h2>
+    <div class="chips noprint" style="margin:4px 0 8px"><button type="button" class="chip on" data-ctk="build">도급계약서</button><button type="button" class="chip" data-ctk="labor">근로계약서 (건설일용)</button></div>
+    <div id="ctA">
     <p class="sub" style="margin:4px 0 8px">국토교통부 민간건설공사 표준도급계약서 첫 장 양식이에요. 칸을 채우면 아래 계약서에 바로 들어가요. 일반조건은 표준 일반조건을 붙임으로 달아요.</p>
     <div class="floor-title">도급인 (건축주)</div>
     <div class="grid">
@@ -925,7 +927,56 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
     </div>
     <p id="ctSum" style="margin:12px 0 6px"></p>
     <div class="actions noprint"><button type="button" class="primary" id="ctPrint">계약서 인쇄</button><button type="button" id="ctPdf">PDF로 저장</button></div>
-    <div id="ctDoc" class="qsheet"></div>
+    <div class="floor-title">서명</div>
+    <div class="ctsigs">
+      <div><b>수급인 (대표자)</b> <span id="mySigSt"></span><div class="actions"><button type="button" class="primary" data-sigfor="my">내 서명 하기</button><button type="button" data-sigfor="my" data-sigclr="1">지우기</button></div></div>
+      <div><b>도급인 (건축주)</b> <span id="ownerSigSt"></span><div class="actions"><button type="button" class="primary" data-sigfor="owner">건축주 서명 받기</button><button type="button" data-sigfor="owner" data-sigclr="1">지우기</button></div></div>
+    </div>
+    <div id="ctDoc" class="qsheet ctdoc"></div>
+    </div>
+    <div id="ctB" hidden>
+    <p class="sub" style="margin:4px 0 8px">고용노동부 건설일용근로자 표준근로계약서 양식이에요. 근로자마다 한 장씩 쓰고, 다음 사람은 “다음 근로자”를 누르면 근로자 칸과 서명만 비워져요.</p>
+    <div class="floor-title">근로자</div>
+    <div class="grid">
+      <label class="field"><span>성명</span><input type="text" data-lb="worker.name"></label>
+      <label class="field"><span>생년월일</span><input type="text" data-lb="worker.birth" placeholder="예: 1975. 5. 5."></label>
+      <label class="field"><span>주소</span><input type="text" data-lb="worker.addr"></label>
+      <label class="field"><span>연락처</span><input type="text" data-lb="worker.tel"></label>
+    </div>
+    <div class="floor-title">근로 조건</div>
+    <div class="grid">
+      <label class="field"><span>근로 시작일</span><input type="date" data-lb="from"></label>
+      <label class="field"><span>근로 종료일</span><input type="date" data-lb="to"></label>
+      <label class="field"><span>근무 장소</span><input type="text" data-lb="place"></label>
+      <label class="field"><span>업무 내용(직종)</span><input type="text" data-lb="job" placeholder="예: 목수(골조)"></label>
+      <label class="field"><span>일 시작</span><input type="time" data-lb="ts"></label>
+      <label class="field"><span>일 끝</span><input type="time" data-lb="te"></label>
+      <label class="field"><span>휴게 시작</span><input type="time" data-lb="bs"></label>
+      <label class="field"><span>휴게 끝</span><input type="time" data-lb="be"></label>
+      <label class="field"><span>근무일</span><input type="text" data-lb="days"></label>
+      <label class="field"><span>주휴일</span><input type="text" data-lb="holiday"></label>
+    </div>
+    <div class="floor-title">임금</div>
+    <div class="grid">
+      <label class="field"><span>임금 종류</span><select data-lb="wageType"><option>일급</option><option>시간급</option><option>월급</option></select></label>
+      <label class="field"><span>금액(원)</span><input type="number" inputmode="decimal" data-lb="wage"></label>
+      <label class="field"><span>상여금 (없으면 비움)</span><input type="text" data-lb="bonus"></label>
+      <label class="field"><span>기타 수당 (없으면 비움)</span><input type="text" data-lb="allow"></label>
+      <label class="field"><span>임금 지급일</span><input type="text" data-lb="payDay" placeholder="예: 매월 10일 / 작업 끝난 날"></label>
+    </div>
+    <div class="actions noprint" style="align-items:center;flex-wrap:wrap"><label class="sw"><input type="radio" name="lbPay" value="cash" data-lb="payMethod"> 근로자에게 직접 지급(현금)</label><label class="sw"><input type="radio" name="lbPay" value="bank" data-lb="payMethod"> 근로자 명의 통장 입금</label></div>
+    <div class="floor-title">사회보험</div>
+    <div class="actions noprint" style="align-items:center;flex-wrap:wrap"><label class="sw"><input type="checkbox" data-lb="ins.emp"> 고용보험</label><label class="sw"><input type="checkbox" data-lb="ins.ind"> 산재보험</label><label class="sw"><input type="checkbox" data-lb="ins.pen"> 국민연금</label><label class="sw"><input type="checkbox" data-lb="ins.hea"> 건강보험</label></div>
+    <label class="field"><span>기타 (더 적을 내용)</span><textarea data-lb="etc" rows="2" style="width:100%;font-size:16px;padding:8px;border-radius:8px"></textarea></label>
+    <div class="grid"><label class="field"><span>계약일</span><input type="date" data-lb="date"></label></div>
+    <div class="floor-title">서명</div>
+    <div class="ctsigs">
+      <div><b>사업주 (대표자)</b> <span id="mySigSt2"></span><div class="actions"><button type="button" class="primary" data-sigfor="my">내 서명 하기</button><button type="button" data-sigfor="my" data-sigclr="1">지우기</button></div><span class="sub">한 번 해 두면 저장돼서 다른 계약서에도 들어가요.</span></div>
+      <div><b>근로자</b> <span id="lbSigSt"></span><div class="actions"><button type="button" class="primary" data-sigfor="worker">근로자 서명 받기</button><button type="button" data-sigfor="worker" data-sigclr="1">지우기</button></div></div>
+    </div>
+    <div class="actions noprint"><button type="button" class="primary" id="lbPrint">근로계약서 인쇄</button><button type="button" id="lbPdf">PDF로 저장</button><button type="button" id="lbNew">다음 근로자 (근로자 칸 비우기)</button></div>
+    <div id="lbDoc" class="qsheet ctdoc"></div>
+    </div>
   </section>
 
 </main>
@@ -1588,8 +1639,8 @@ const Engine = (() => {
     h += '<div class="ctp">“도급인”과 “수급인”은 합의에 따라 붙임의 계약문서에 의하여 계약을 체결하고, 신의에 따라 성실히 계약상의 의무를 이행할 것을 확약하며, 이 계약의 증거로서 계약문서를 2통 작성하여 각 1통씩 보관한다.</div>';
     h += '<div class="sm" style="line-height:1.7">붙임 서류: 1. 민간건설공사 도급계약 일반조건(국토교통부 고시) 1부 &nbsp;2. 공사계약 특수조건 1부 &nbsp;3. 설계서 및 산출내역서(견적서) 1부</div>';
     h += '<div class="ctd">' + ctDate(C.date) + '</div>';
-    h += '<div class="ctsg"><div><div style="text-align:center;font-weight:700;margin-bottom:4px">도 급 인</div><b>주소</b> ' + (e(C.owner.addr) || '') + '<br><b>성명</b> ' + (e(C.owner.name) || '') + ' <span style="float:right">(인)</span><br><b>생년월일</b> ' + (e(C.owner.id) || '') + '<br><b>연락처</b> ' + (e(C.owner.tel) || '') + '</div>' +
-      '<div><div style="text-align:center;font-weight:700;margin-bottom:4px">수 급 인</div><b>상호</b> ' + (e(C.builder.name) || '') + '<br><b>대표</b> ' + (e(C.builder.ceo) || '') + ' <span style="float:right">(인)</span><br><b>주소</b> ' + (e(C.builder.addr) || '') + '<br><b>사업자번호</b> ' + (e(C.builder.bizNo) || '') + '<br><b>연락처</b> ' + (e(C.builder.tel) || '') + '</div></div>';
+    h += '<div class="ctsg"><div><div style="text-align:center;font-weight:700;margin-bottom:4px">도 급 인</div><b>주소</b> ' + (e(C.owner.addr) || '') + '<br><b>성명</b> ' + (e(C.owner.name) || '') + ' <span style="float:right">(인)' + sigImg(C.ownerSig, '도급인 서명') + '</span><br><b>생년월일</b> ' + (e(C.owner.id) || '') + '<br><b>연락처</b> ' + (e(C.owner.tel) || '') + '</div>' +
+      '<div><div style="text-align:center;font-weight:700;margin-bottom:4px">수 급 인</div><b>상호</b> ' + (e(C.builder.name) || '') + '<br><b>대표</b> ' + (e(C.builder.ceo) || '') + ' <span style="float:right">(인)' + sigImg(S.mySig, '수급인 서명') + '</span><br><b>주소</b> ' + (e(C.builder.addr) || '') + '<br><b>사업자번호</b> ' + (e(C.builder.bizNo) || '') + '<br><b>연락처</b> ' + (e(C.builder.tel) || '') + '</div></div>';
     return h;
   }
   function renderContract() {
@@ -1617,6 +1668,92 @@ const Engine = (() => {
     if (el.id === 'ctFromEst') { C = ctS(); C.amount = window.__last ? Math.round(window.__last[0]) : 0; save(); renderContract(); return; }
     if (el.id === 'ctPrint') { var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f); var dd = f.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>도급계약서</title><style>' + CTCSS + '</style>' + ctHtml()); dd.close(); setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (x) {} setTimeout(function () { f.remove(); }, 4000); }, 300); return; }
     if (el.id === 'ctPdf') { savePdf([pdfBlock(CTCSS.replace(/^body\{/, '.pdfroot{').replace(/\.pg\{[^}]*\}/g, ''), ctHtml())], pdfFileBase('도급계약서')); return; }
+  });
+  // ===== 계약서 탭: 건설일용근로자 표준근로계약서 (고용노동부 양식) + 화면 서명 =====
+  function lbDefaults() {
+    return { worker: { name: '', birth: '', addr: '', tel: '' }, from: '', to: '', place: '', job: '', ts: '08:00', te: '17:00', bs: '12:00', be: '13:00',
+      days: '매일 단위 근무', holiday: '매주 일요일 (해당자에 한함)', wageType: '일급', wage: 0, bonus: '', allow: '', payDay: '', payMethod: 'cash',
+      ins: { emp: true, ind: true, pen: false, hea: false }, etc: '', date: '', sig: '' };
+  }
+  function lbS() { if (!S.labor) S.labor = lbDefaults(); var d = lbDefaults(), L = S.labor; Object.keys(d).forEach(function (k) { if (L[k] == null) L[k] = d[k]; }); return L; }
+  function hm(v) { var m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? (+m[1]) + '시 ' + m[2] + '분' : '&nbsp;&nbsp;시&nbsp;&nbsp;분'; }
+  function sigImg(src, alt) { return src ? '<img src="' + src + '" alt="' + alt + '" style="height:42px;max-width:150px;vertical-align:middle;margin-left:6px">' : ''; }
+  function lbHtml() {
+    var L = lbS(), C = ctS(), B = C.builder || {}, e = qEsc, ck = function (b) { return b ? '☑' : '☐'; }, cash = L.payMethod !== 'bank';
+    var h = '<h3 class="qt">건설일용근로자 표준근로계약서</h3>';
+    h += '<div class="ctp">' + (e(B.name) || '__________') + '(이하 “사업주”라 함)과(와) ' + (e(L.worker.name) || '__________') + '(이하 “근로자”라 함)은 다음과 같이 근로계약을 체결한다.</div>';
+    var li = function (n, k, v) { return '<tr><td class="k">' + n + '. ' + k + '</td><td>' + v + '</td></tr>'; };
+    h += '<table class="ct">' +
+      li(1, '근로계약기간', ctDate(L.from) + '부터 ' + ctDate(L.to) + '까지') +
+      li(2, '근무 장소', e(L.place) || '&nbsp;') + li(3, '업무의 내용(직종)', e(L.job) || '&nbsp;') +
+      li(4, '소정근로시간', hm(L.ts) + '부터 ' + hm(L.te) + '까지 (휴게시간: ' + hm(L.bs) + ' ~ ' + hm(L.be) + ')') +
+      li(5, '근무일 / 휴일', e(L.days) + ', 주휴일 ' + e(L.holiday)) +
+      li(6, '임 금', '- ' + e(L.wageType) + ' : ' + (L.wage > 0 ? ctMoney(L.wage) : '__________원') + '<br>- 상여금 : ' + (L.bonus ? '있음 (' + e(L.bonus) + ')' : '없음') +
+        '<br>- 기타 제수당 (시간외·야간·휴일근로수당 등) : ' + (e(L.allow) || '없음') + '<br>- 임금지급일 : ' + (e(L.payDay) || '&nbsp;') + ' (휴일의 경우는 전일 지급)' +
+        '<br>- 지급방법 : 근로자에게 직접 지급 (' + (cash ? '○' : '&nbsp;&nbsp;') + '), 근로자 명의 예금통장에 입금 (' + (cash ? '&nbsp;&nbsp;' : '○') + ')') +
+      li(7, '연차유급휴가', '연차유급휴가는 근로기준법에서 정하는 바에 따라 부여함') +
+      li(8, '사회보험 적용여부', ck(L.ins.emp) + ' 고용보험 &nbsp;' + ck(L.ins.ind) + ' 산재보험 &nbsp;' + ck(L.ins.pen) + ' 국민연금 &nbsp;' + ck(L.ins.hea) + ' 건강보험') +
+      li(9, '근로계약서 교부', '“사업주”는 근로계약을 체결함과 동시에 본 계약서를 사본하여 “근로자”의 교부요구와 관계없이 “근로자”에게 교부함 (근로기준법 제17조 이행)') +
+      li(10, '성실한 이행의무', '사업주와 근로자는 각자가 근로계약, 취업규칙, 단체협약을 지키고 성실하게 이행하여야 함') +
+      li(11, '기 타', '이 계약에 정함이 없는 사항은 근로기준법령에 의함' + (L.etc ? '<br>' + e(L.etc).replace(/\n/g, '<br>') : '')) + '</table>';
+    h += '<div class="ctd">' + ctDate(L.date) + '</div>';
+    h += '<div class="ctsg"><div><div style="text-align:center;font-weight:700;margin-bottom:4px">사 업 주</div><b>사업체명</b> ' + (e(B.name) || '') + '<br><b>전화</b> ' + (e(B.tel) || '') + '<br><b>주소</b> ' + (e(B.addr) || '') + '<br><b>대표자</b> ' + (e(B.ceo) || '') + ' <span style="float:right">(서명)' + sigImg(S.mySig, '사업주 서명') + '</span></div>' +
+      '<div><div style="text-align:center;font-weight:700;margin-bottom:4px">근 로 자</div><b>주소</b> ' + (e(L.worker.addr) || '') + '<br><b>연락처</b> ' + (e(L.worker.tel) || '') + '<br><b>생년월일</b> ' + (e(L.worker.birth) || '') + '<br><b>성명</b> ' + (e(L.worker.name) || '') + ' <span style="float:right">(서명)' + sigImg(L.sig, '근로자 서명') + '</span></div></div>';
+    return h;
+  }
+  function renderLabor() {
+    var L = lbS(), box = document.getElementById('lbDoc'); if (!box) return;
+    document.querySelectorAll('[data-lb]').forEach(function (i) { if (document.activeElement === i) return; var p = i.dataset.lb.split('.'), v = p.length > 1 ? (L[p[0]] || {})[p[1]] : L[p[0]]; if (i.type === 'checkbox') i.checked = !!v; else if (i.type === 'radio') i.checked = i.value === v; else i.value = v == null ? '' : v; });
+    var k = S.ctView === 'labor'; document.getElementById('ctA').hidden = k; document.getElementById('ctB').hidden = !k;
+    document.querySelectorAll('[data-ctk]').forEach(function (b) { b.classList.toggle('on', (b.dataset.ctk === 'labor') === k); });
+    [['mySigSt', S.mySig], ['mySigSt2', S.mySig], ['ownerSigSt', ctS().ownerSig], ['lbSigSt', L.sig]].forEach(function (q) { var el = document.getElementById(q[0]), v = q[1]; if (el) el.innerHTML = v ? '<img src="' + v + '" alt="" style="height:36px;vertical-align:middle;background:#fff;border:1px solid #ccc;border-radius:4px"> 서명했어요' : '아직 서명 안 했어요'; });
+    box.innerHTML = lbHtml();
+  }
+  // 서명 받는 창 (손가락·펜·마우스)
+  function sigPad(title, cb) {
+    var w = document.createElement('div'); w.className = 'noprint'; w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px';
+    var W = Math.min(window.innerWidth - 72, 640), H = Math.round(Math.min(260, Math.max(150, W * 0.5)));
+    w.innerHTML = '<div style="background:#fff;color:#000;border-radius:12px;padding:14px;max-width:100%"><b style="font-size:18px">' + title + '</b><div style="font-size:14px;color:#444;margin:4px 0 8px">네모 안에 서명하세요.</div><canvas style="display:block;border:2px dashed #888;border-radius:8px;touch-action:none;background:#fff;width:' + W + 'px;height:' + H + 'px"></canvas><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button type="button" data-sg="clr">다시 쓰기</button><button type="button" data-sg="no">취소</button><button type="button" class="primary" data-sg="ok">서명 넣기</button></div></div>';
+    document.body.appendChild(w);
+    var cv = w.querySelector('canvas'), dpr = window.devicePixelRatio || 1, g = cv.getContext('2d'), drawn = false, last = null;
+    cv.width = W * dpr; cv.height = H * dpr; g.scale(dpr, dpr); g.lineWidth = 3; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#111';
+    var pt = function (ev) { var r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+    cv.addEventListener('pointerdown', function (ev) { ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch (x) {} last = pt(ev); g.beginPath(); g.arc(last[0], last[1], 1.4, 0, 7); g.fill(); drawn = true; });
+    cv.addEventListener('pointermove', function (ev) { if (!last) return; ev.preventDefault(); var p = pt(ev); g.beginPath(); g.moveTo(last[0], last[1]); g.lineTo(p[0], p[1]); g.stroke(); last = p; drawn = true; });
+    var up = function () { last = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    w.addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-sg]'); if (!b) return; var a = b.dataset.sg;
+      if (a === 'clr') { g.clearRect(0, 0, W, H); drawn = false; return; }
+      if (a === 'ok' && drawn) { // 글씨 있는 곳만 잘라서 저장
+        var d = g.getImageData(0, 0, cv.width, cv.height).data, x0 = cv.width, y0 = cv.height, x1 = 0, y1 = 0;
+        for (var y = 0; y < cv.height; y += 2) for (var x = 0; x < cv.width; x += 2) if (d[(y * cv.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+        var pad = 6 * dpr; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(cv.width, x1 + pad); y1 = Math.min(cv.height, y1 + pad);
+        var o = document.createElement('canvas'), sc = Math.min(1, 160 / (y1 - y0)); o.width = Math.max(1, Math.round((x1 - x0) * sc)); o.height = Math.max(1, Math.round((y1 - y0) * sc)); o.getContext('2d').drawImage(cv, x0, y0, x1 - x0, y1 - y0, 0, 0, o.width, o.height);
+        cb(o.toDataURL('image/png'));
+      }
+      w.remove();
+    });
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.dataset || !t.dataset.lb || t.type === 'radio' || t.type === 'checkbox') return; var L = lbS(), p = t.dataset.lb.split('.'), v = p[0] === 'wage' ? num(t.value) : t.value;
+    if (p.length > 1) { L[p[0]] = L[p[0]] || {}; L[p[0]][p[1]] = v; } else L[p[0]] = v; save(); renderLabor();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.dataset || !t.dataset.lb || !(t.type === 'radio' || t.type === 'checkbox')) return; var L = lbS(), p = t.dataset.lb.split('.'), v = t.type === 'radio' ? t.value : t.checked;
+    if (p.length > 1) { L[p[0]] = L[p[0]] || {}; L[p[0]][p[1]] = v; } else L[p[0]] = v; save(); renderLabor();
+  });
+  document.addEventListener('click', function (e) {
+    var el = e.target; if (!el || !el.closest) return;
+    var k = el.closest('[data-ctk]'); if (k) { S.ctView = k.dataset.ctk; save(); renderLabor(); return; }
+    var sg = el.closest('[data-sigfor]'); if (sg) {
+      var f = sg.dataset.sigfor, clear = sg.dataset.sigclr;
+      var put = function (v) { if (f === 'my') S.mySig = v; else if (f === 'owner') ctS().ownerSig = v; else lbS().sig = v; save(); renderContract(); renderLabor(); };
+      if (clear) { put(''); return; }
+      sigPad(f === 'my' ? '대표자 서명 (' + (ctS().builder.ceo || '사업주') + ')' : f === 'owner' ? '도급인(건축주) 서명' : '근로자 서명' + (lbS().worker.name ? ' (' + lbS().worker.name + ')' : ''), put); return;
+    }
+    if (el.id === 'lbNew') { var L = lbS(), keep = { place: L.place, job: L.job, from: L.from, to: L.to, ts: L.ts, te: L.te, bs: L.bs, be: L.be, days: L.days, holiday: L.holiday, wageType: L.wageType, wage: L.wage, bonus: L.bonus, allow: L.allow, payDay: L.payDay, payMethod: L.payMethod, ins: L.ins, etc: L.etc, date: L.date }; S.labor = Object.assign(lbDefaults(), keep); save(); renderLabor(); return; }
+    if (el.id === 'lbPrint') { var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr); var dd = fr.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>근로계약서</title><style>' + CTCSS + '</style>' + lbHtml()); dd.close(); setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (x) {} setTimeout(function () { fr.remove(); }, 4000); }, 300); return; }
+    if (el.id === 'lbPdf') { savePdf([pdfBlock(CTCSS.replace(/^body\{/, '.pdfroot{').replace(/\.pg\{[^}]*\}/g, ''), lbHtml())], '근로계약서 ' + (lbS().worker.name || '')); return; }
   });
   document.addEventListener('input', function (e) { var t = e.target; if (t && t.dataset && t.dataset.qf) { S.quote = S.quote || {}; S.quote[t.dataset.qf] = t.value; save(); renderQuote(); } });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -2805,7 +2942,7 @@ const Engine = (() => {
     var qrows = function (list) { return Engine.groupMaterials(list).map(function (g) { var name = g.label || (g.spec + g.boardLenFt), stk = S.stock[name] || 0, unit = g.unitPriceWon != null ? g.unitPriceWon : (S.prices[g.spec] || 0) * g.boardLenFt, order = Math.max(0, g.orderQty - stk); return { name: name, qty: order, unit: unit, amt: order * unit }; }); };
     window.__qd = { 1: { rows: qrows(ms), tot: T1 }, 2: { rows: qrows(ic.mats), tot: T2 }, 3: { rows: qrows(ec.mats.concat(cm)), tot: T3 }, 4: { rows: qrows(dm), tot: T4 } };
     document.querySelectorAll('.zeroBanner').forEach(function (z) { z.hidden = !zeroNames.length; z.innerHTML = zeroNames.length ? '<b>단가가 0인 품목 ' + zeroNames.length + '개</b> (금액이 안 나와요): ' + zeroNames.slice(0, 6).map(function (n) { return String(n).replace(/</g, '&lt;'); }).join(', ') + (zeroNames.length > 6 ? ' 외 ' + (zeroNames.length - 6) + '개' : '') + '. 단가 탭에서 노란 칸에 넣어 주세요.' : ''; });
-    var TT = T1 + T2 + T3 + T4, won = function (n) { return Math.round(n).toLocaleString('ko-KR'); }, py = floorPy; window.__last = [TT, py]; if (window.__shell) window.__shell(TT, py); renderQuoteIn(); renderQuote(); renderContract();
+    var TT = T1 + T2 + T3 + T4, won = function (n) { return Math.round(n).toLocaleString('ko-KR'); }, py = floorPy; window.__last = [TT, py]; if (window.__shell) window.__shell(TT, py); renderQuoteIn(); renderQuote(); renderContract(); renderLabor();
     $('#estimate').innerHTML = '<thead><tr><th class="l">구분</th><th>금액(원)</th><th>비율</th></tr></thead><tbody>' + [['① 골조 자재', T1], ['② 내장 자재', T2], ['③ 외장 자재', T3], ['④ 문과 창호', T4]].map(function (x) { return '<tr><td class="l">' + x[0] + '</td><td>' + won(x[1]) + '</td><td>' + (TT > 0 ? Math.round(x[1] / TT * 100) + '%' : '–') + '</td></tr>'; }).join('') + '<tr class="grand"><td class="l">총 합계</td><td>' + won(TT) + '</td><td></td></tr>' + (py > 0 ? '<tr><td class="l">연면적 ' + (Math.round(py * 10) / 10) + '평 기준 평당</td><td>' + won(TT / py) + '</td><td></td></tr>' : '') + '</tbody>';
 
     // 다락방 높이
@@ -3206,7 +3343,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.3</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.4</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
