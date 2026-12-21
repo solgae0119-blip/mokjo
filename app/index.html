@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 5.0</title>
+<title>목조주택·자재 산출 VER 5.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -434,7 +434,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 5.0</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 5.1</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -1482,7 +1482,8 @@ const Engine = (() => {
     var css = [].slice.call(document.querySelectorAll('style')).map(function (x) { return x.textContent; }).join('\n');
     var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
     var dd = f.contentWindow.document; dd.open();
-    dd.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + title.replace(/\s*\(.*$/, '').replace(/</g, '') + '</title><style>' + css + '\nbody{background:#fff!important;color:#000;padding:16px;margin:0}section{display:block!important;box-shadow:none!important;border:0!important}input,select{border:0!important;background:transparent!important;color:#000!important;-webkit-appearance:none;appearance:none}@media print{body{padding:0}}</style></head><body><p style="font-size:12px;margin:0 0 6px">' + (pn ? pn + ' · ' : '') + d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + '</p>' + cl.outerHTML + '</body></html>'); dd.close();
+    dd.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + title.replace(/\s*\(.*$/, '').replace(/</g, '') + '</title><style>' + css + '\nbody{background:#fff!important;color:#000;padding:16px;margin:0}section{display:block!important;box-shadow:none!important;border:0!important}input,select{border:0!important;background:transparent!important;color:#000!important;-webkit-appearance:none;appearance:none}@media print{body{padding:0}}</style></head><body><p style="font-size:12px;margin:0 0 6px">' + (pn ? pn + ' · ' : '') + d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + '</p>' + cl.outerHTML + '<script>try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { document.addEventListener('visibilitychange', function () { if (!document.hidden) r.update().catch(function () {}); }); }).catch(function () {}); } catch (e) {}</script>
+</body></html>'); dd.close();
     setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { try { window.print(); } catch (x) {} } setTimeout(function () { f.remove(); }, 8000); }, 400);
   }
 
@@ -3387,7 +3388,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 5.0</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 5.1</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -4471,7 +4472,18 @@ const Engine = (() => {
       if (!W || !H) { // 치수 객체가 없는 도면(PDF 변환본): 그림 위 숫자 글자 — 맨 윗줄 = 폭, 오른쪽 숫자 중 '높이 + 창대 = 머리높이' 짝의 위쪽 = 높이
         var NT = D.texts.filter(function (x) { var v = +x.s.replace(/[,\s]/g, ''); if (!/^\d{1,2},?\d{3}$|^\d{3}$/.test(x.s.replace(/\s/g, '')) || !(v >= 200 && v <= 4000) || !inR(r, x.x, x.y) || !inCell(t, x.x, x.y, true)) return false; return !inT.some(function (o) { return o !== t && o.y > t.y && inCell(o, x.x, x.y, true) && o.y < t.y + rowH; }); })
           .map(function (x) { return { v: +x.s.replace(/[,\s]/g, ''), x: x.x, y: x.y, h: x.h || t.h }; });
-        if (NT.length) {
+        // 창·문 레이어로 그린 그림이 있으면 그 크기에 가장 가까운 숫자를 폭·높이로
+        var WL = D.layers.map(function (n) { return /WIN|WINDOW|창호|창|DOOR|문|WID|SASH/i.test(n) && !/TEXT|DIM|HATCH|SYM|기호/i.test(n); }), fx0 = Infinity, fy0 = Infinity, fx1 = -Infinity, fy1 = -Infinity, A = D.seg;
+        for (var k = 0; k < D.n; k++) { if (!WL[D.lay[k]]) continue; var o = k * 4, mx = (A[o] + A[o + 2]) / 2, my = (A[o + 1] + A[o + 3]) / 2; if (!inR(r, mx, my) || !inCell(t, mx, my, true)) continue; if (inT.some(function (q) { return q !== t && q.y > t.y && q.y < t.y + rowH && inCell(q, mx, my, true); })) continue; fx0 = Math.min(fx0, A[o], A[o + 2]); fx1 = Math.max(fx1, A[o], A[o + 2]); fy0 = Math.min(fy0, A[o + 1], A[o + 3]); fy1 = Math.max(fy1, A[o + 1], A[o + 3]); }
+        var u0 = unitMM(), fw = (fx1 - fx0) * u0, fh = (fy1 - fy0) * u0;
+        if (NT.length && fw > 200 && fh > 200 && fw < 6000 && fh < 4000) {
+          // 폭은 그림 위쪽 숫자, 높이는 그림 왼쪽 숫자에서만 고르고, 맞는 게 없으면 비워 둬요(포켓 벽처럼 그림이 더 큰 경우)
+          var near = function (v, ok) { var b = 0, bd = Infinity; NT.forEach(function (n) { if (!ok(n)) return; var d = Math.abs(n.v - v); if (d < bd) { bd = d; b = n.v; } }); return bd <= Math.max(60, 0.06 * v) ? b : 0; };
+          var topOk = function (n) { return n.y > fy1 - 0.2 * (fy1 - fy0) && n.x > fx0 - 0.2 * (fx1 - fx0) && n.x < fx1 + 0.2 * (fx1 - fx0); };
+          if (!W) W = near(fw, topOk) || (NT.some(topOk) ? 0 : Math.round(fw / 10) * 10);
+          if (!H) H = near(fh, function (n) { return (n.x < fx0 + 0.2 * (fx1 - fx0) || n.x > fx1 - 0.2 * (fx1 - fx0)) && n.y > fy0 - n.h && n.y < fy1; }) || Math.round(fh / 10) * 10;
+        }
+        if (NT.length && !(W && H)) {
           var topY = Math.max.apply(null, NT.map(function (n) { return n.y; })), top = NT.filter(function (n) { return n.y > topY - 3.2 * n.h; }), rest = NT.filter(function (n) { return top.indexOf(n) < 0; });
           if (!W) W = Math.max.apply(null, top.map(function (n) { return n.v; }));
           if (!H && rest.length) {
@@ -4482,6 +4494,10 @@ const Engine = (() => {
       }
       var cnt = null, cd = Infinity; // 같은 칸의 'n개소'
       D.texts.forEach(function (x) { var m = /(\d+)\s*개소/.exec(x.s); if (!m || !inR(r, x.x, x.y) || !inCell(t, x.x, x.y, false)) return; var d = Math.abs(x.y - t.y) + Math.abs(x.x - t.x) * 0.2; if (d < cd) { cd = d; cnt = +m[1]; } });
+      if (cnt == null) { // '개 소' 글자 오른쪽 같은 줄의 숫자
+        var lab = D.texts.filter(function (x) { return inR(r, x.x, x.y) && /^개\s*소$/.test(x.s.trim()) && inCell(t, x.x, x.y, false); }).sort(function (a, b) { return Math.abs(a.y - t.y) - Math.abs(b.y - t.y); })[0];
+        if (lab) { var nn = D.texts.filter(function (x) { return inR(r, x.x, x.y) && /^\d{1,3}$/.test(x.s.trim()) && Math.abs(x.y - lab.y) < 0.8 * (lab.h || 100) && x.x > lab.x && x.x - lab.x < 12 * (lab.h || 100); }).sort(function (a, b) { return a.x - b.x; })[0]; if (nn) cnt = +nn.s.trim(); }
+      }
       var nPlan = planTags.filter(function (p) { return p.key === t.key; }).length;
       var name = '';
       D.texts.forEach(function (x) { if (!name && Math.abs(x.y - t.y) < 1.5 * t.h && x.x > t.x + 2 * t.h && x.x < t.x + 0.9 * cellW && /[가-힣]/.test(x.s) && inR(r, x.x, x.y)) name = x.s.replace(/\s+/g, ' ').trim(); });
@@ -4507,7 +4523,7 @@ const Engine = (() => {
       if (locE) name = locE.replace(/\s+/g, ' ').trim();
       var nmT = name + ' ' + rowT + ' ' + colT, locT = eaT ? (locE || colT) : cellT;
       var pdSlide = t.code === 'PD' && (!eaT || /거실|포치|데크|테라스|발코니|PATIO|LIFT|슬라이딩|미서기|시스템/i.test(colT));
-      var type = /중문|연동/.test(nmT) ? 'middle' : (/포켓|pocket/i.test(nmT) || (t.code === 'PD' && !pdSlide)) ? 'pocket' : (pdSlide || /lift|slide|슬라이딩|미서기|시스템\s*도어/i.test(nmT)) ? 'slide' : (isDoor && /현관|단열방화/.test(locT)) ? 'entrance' : slideT ? 'slide' : /현관/.test(name) ? 'entrance' : /중문/.test(name) ? 'middle' : /포켓|pocket/i.test(name) ? 'pocket' : /폴딩|접이|bifold/i.test(name) ? 'bifold' : (/^(SD|FD|AD|SSD)$/.test(t.code) || /철재|방화|스틸/.test(name)) ? 'fire' : 'abs';
+      var type = /중문|연동/.test(nmT) ? 'middle' : (/포켓|pocket/i.test(nmT) || (t.code === 'PD' && !pdSlide)) ? 'pocket' : (pdSlide || (/lift|slide|슬라이딩|미서기|시스템\s*도어/i.test(nmT) && !/여닫이/.test(nmT))) ? 'slide' : (isDoor && /현관|단열방화/.test(locT)) ? 'entrance' : slideT ? 'slide' : /현관/.test(name) ? 'entrance' : /중문/.test(name) ? 'middle' : /포켓|pocket/i.test(name) ? 'pocket' : /폴딩|접이|bifold/i.test(name) ? 'bifold' : (/^(SD|FD|AD|SSD|FSD)$/.test(t.code) || /철재|방화|스틸/.test(name + ' ' + rowT + ' ' + colT)) ? 'fire' : 'abs';
       return { key: t.key, code: t.code, num: t.num, x: t.x, y: t.y, name: name, kind: isDoor ? 'D' : 'W', type: type, w: Math.round(W), h: Math.round(H), qty: cnt != null ? cnt : nPlan, src: cnt != null ? '개소' : '평면', nPlan: nPlan, on: true };
     });
     items.sort(function (a, b) { return a.kind === b.kind ? (a.code < b.code ? -1 : a.code > b.code ? 1 : a.num - b.num) : (a.kind === 'D' ? -1 : 1); });
@@ -4542,8 +4558,8 @@ const Engine = (() => {
       else ws.push({ name: nm, widthMm: it.w || 1500, heightMm: it.h || 1200, qty: it.qty });
     });
     var hasD = sched.items.some(function (it) { return it.kind === 'D'; }), hasW = sched.items.some(function (it) { return it.kind === 'W'; });
-    var cD = {}, cW = {}; sched.items.forEach(function (it) { (it.kind === 'D' ? cD : cW)[it.code] = 1; });
-    var keep = function (list, cs) { return list.filter(function (d) { var m = /^\d{1,2}([A-Z]{1,4})\b/.exec(d.name || ''); return m && !cs[m[1]]; }); }; // 다른 표에서 넣은 부호(예: 창 표의 PD)는 남겨요
+    var cD = {}, cW = {}; sched.items.forEach(function (it) { (it.kind === 'D' ? cD : cW)[it.key] = 1; });
+    var keep = function (list, cs) { return list.filter(function (d) { var m = /^(\d{1,2}[A-Z]{1,4})\b/.exec(d.name || ''); return m && !cs[m[1]]; }); }; // 다른 표에서 넣은 부호(예: 창 표의 PD, 다른 장의 5AW)는 남겨요
     if (hasD) S.doors = keep(S.doors, cD).concat(ds); if (hasW) S.windows = keep(S.windows, cW).concat(ws); A.refresh(); // 문만 있는 표면 문만, 창만 있는 표면 창만 바꿔요 (표가 두 장일 때)
     var m = $('#dxfMsg'); if (m) m.textContent = '문·창 탭에 넣었어요: ' + (hasD ? '문 ' + ds.length + '종 ' + ds.reduce(function (a, d) { return a + d.qty; }, 0) + '개' : '') + (hasD && hasW ? ', ' : '') + (hasW ? '창 ' + ws.length + '종 ' + ws.reduce(function (a, d) { return a + d.qty; }, 0) + '개' : '') + '.' + (hasD && !hasW ? ' 창 목록은 그대로예요.' : !hasD && hasW ? ' 문 목록은 그대로예요.' : '');
     showResult();
@@ -4625,6 +4641,12 @@ const Engine = (() => {
         v = parseInt(mm[2].replace(/,/g, ''), 10) * (mm[1] === '-' ? -1 : 1); if (!(Math.abs(v) <= 30000)) return;
       }
       if (!EL.some(function (z) { return Math.abs(z - v) < 20; })) EL.push(v);
+    });
+    // 해발 높이로 쓴 레벨 '(+111.95)': 바로 위·옆에 'FL / SL / 처마 / 용마루' 같은 이름표가 있을 때만 (마당 높이 글자는 빼요)
+    D.texts.forEach(function (t) {
+      if (!inR(t.x, t.y)) return; var s = t.s.replace(/\s+/g, ''), m = /^\(?([+-])?(\d{2,3}\.\d{2,3})\)?$/.exec(s); if (!m) return;
+      var h = t.h || 100, lab = D.texts.some(function (q) { return q !== t && inR(q.x, q.y) && q.y >= t.y - 0.3 * h && q.y - t.y < 3 * h && Math.abs(q.x - t.x) < 8 * h && /FL|SL|F\.L|S\.L|처마|용마루|ROOF|EAVE|TOP|층/i.test(q.s) && !/GL|G\.L/i.test(q.s); });
+      if (!lab) return; var v = Math.round(parseFloat(m[2]) * 1000) * (m[1] === '-' ? -1 : 1); if (!EL.some(function (z) { return Math.abs(z - v) < 20; })) EL.push(v);
     });
     EL.sort(function (a, b) { return a - b; });
     var ELp = EL.filter(function (v) { return v > 50; });
@@ -5027,6 +5049,5 @@ const Engine = (() => {
 })();
 </script>
 
-<script>try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { document.addEventListener('visibilitychange', function () { if (!document.hidden) r.update().catch(function () {}); }); }).catch(function () {}); } catch (e) {}</script>
 </body>
 </html>
