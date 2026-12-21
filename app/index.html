@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 3.5</title>
+<title>목조주택·자재 산출 VER 3.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -431,7 +431,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 3.5</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 3.6</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -936,6 +936,15 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
     </div>
     <div id="ctB" hidden>
     <p class="sub" style="margin:4px 0 8px">고용노동부 건설일용근로자 표준근로계약서 양식이에요. 근로자마다 한 장씩 쓰고, 다음 사람은 “다음 근로자”를 누르면 근로자 칸과 서명만 비워져요.</p>
+    <div class="floor-title">사업주 (우리 회사)</div>
+    <p class="sub" style="margin:2px 0 6px">도급계약서의 수급인 칸과 같은 내용이에요. 여기서 고치면 양쪽에 다 바뀌어요.</p>
+    <div class="grid">
+      <label class="field"><span>사업체명</span><input type="text" data-ct="builder.name"></label>
+      <label class="field"><span>대표자</span><input type="text" data-ct="builder.ceo"></label>
+      <label class="field"><span>주소</span><input type="text" data-ct="builder.addr"></label>
+      <label class="field"><span>전화</span><input type="text" data-ct="builder.tel"></label>
+      <label class="field"><span>사업자등록번호</span><input type="text" data-ct="builder.bizNo"></label>
+    </div>
     <div class="floor-title">근로자</div>
     <div class="actions noprint" style="align-items:center;flex-wrap:wrap"><label class="field" style="flex:1 1 220px;margin:0"><span>저장된 근로자 불러오기</span><select id="lbPick"></select></label><button type="button" id="lbSave">이 근로자 저장</button><button type="button" id="lbDelW">명단에서 지우기</button></div>
     <p class="sub" id="lbWMsg" style="margin:2px 0 6px"></p>
@@ -1657,7 +1666,7 @@ const Engine = (() => {
   }
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t || !t.dataset) return; var C;
-    if (t.dataset.ct) { C = ctS(); var p = t.dataset.ct.split('.'), v = t.type === 'checkbox' ? t.checked : (t.type === 'number' || /^(amount|labor)$/.test(p[0]) ? num(t.value) : t.value); if (p.length > 1) { C[p[0]] = C[p[0]] || {}; C[p[0]][p[1]] = v; } else C[p[0]] = v; save(); renderContract(); }
+    if (t.dataset.ct) { C = ctS(); var p = t.dataset.ct.split('.'), v = t.type === 'checkbox' ? t.checked : (t.type === 'number' || /^(amount|labor)$/.test(p[0]) ? num(t.value) : t.value); if (p.length > 1) { C[p[0]] = C[p[0]] || {}; C[p[0]][p[1]] = v; } else C[p[0]] = v; save(); renderContract(); renderLabor(); }
     else if (t.dataset.ctp) { C = ctS(); var a = t.dataset.ctp.split(':'), r = C.pay[+a[0]]; if (r) { r[a[1]] = a[1] === 'pct' ? num(t.value) : t.value; save(); renderContract(); } }
     else if (t.dataset.ctd) { C = ctS(); var b = t.dataset.ctd.split(':'), q = C.defects[+b[0]]; if (q) { q[b[1]] = b[1] === 'y' ? num(t.value) : t.value; save(); renderContract(); } }
   });
@@ -3359,7 +3368,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.5</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.6</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
