@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 5.4</title>
+<title>목조주택·자재 산출 VER 5.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -434,7 +434,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 5.4</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 5.5</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -3387,7 +3387,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 5.4</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 5.5</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -4486,7 +4486,16 @@ const Engine = (() => {
       for (var k = 0; k < D.n; k++) { if (!WL[D.lay[k]]) continue; var o = k * 4, mx = (A[o] + A[o + 2]) / 2, my = (A[o + 1] + A[o + 3]) / 2; if (!inR(r, mx, my) || !inCell(t, mx, my, true)) continue; if (inT.some(function (q) { return q !== t && SG * (q.y - t.y) > 0 && SG * (q.y - t.y) < rowH && inCell(q, mx, my, true); })) continue; fx0 = Math.min(fx0, A[o], A[o + 2]); fx1 = Math.max(fx1, A[o], A[o + 2]); fy0 = Math.min(fy0, A[o + 1], A[o + 3]); fy1 = Math.max(fy1, A[o + 1], A[o + 3]); }
       if (fx1 <= fx0) return null; var u0 = unitMM(); return { fw: (fx1 - fx0) * u0, fh: (fy1 - fy0) * u0 };
     }
-    function inCell(t, x, y, up) { return x >= t.x - 0.15 * cellW && x <= t.x + 0.9 * cellW && (up ? (SG * (y - t.y) > 0 && SG * (y - t.y) < rowH * 0.98) : Math.abs(y - t.y) < rowH * 0.6); }
+    // 칸의 좌우 경계: 부호 양옆에서 가장 가까운 긴 세로줄(표 칸막이). 부호를 지나는 중심선은 빼요. 없으면 예전처럼 부호 왼쪽 기준
+    var VL = []; (function () { var A = D.seg; for (var k = 0; k < D.n; k++) { var o = k * 4; if (Math.abs(A[o] - A[o + 2]) > 1e-6 * Math.abs(A[o + 1] - A[o + 3]) + 0.5) continue; var y0 = Math.min(A[o + 1], A[o + 3]), y1 = Math.max(A[o + 1], A[o + 3]); if (y1 - y0 < 0.6 * rowH) continue; var x = A[o]; if (x < r.x0 || x > r.x1 || y1 < r.y0 || y0 > r.y1) continue; if (inT.some(function (t) { return Math.abs(t.x - x) < 4 * (t.h || 100); })) continue; VL.push([x, y0, y1]); } })();
+    var CX = {}; function cellX(t) {
+      if (CX[t.key]) return CX[t.key];
+      var yl = t.y - SG * 0.5 * rowH, L = -Infinity, R = Infinity;
+      VL.forEach(function (v) { if (v[1] > Math.max(t.y, yl) || v[2] < Math.min(t.y, yl)) return; if (v[0] < t.x && v[0] > L) L = v[0]; if (v[0] > t.x && v[0] < R) R = v[0]; });
+      var res = (L > -Infinity && R < Infinity && R - L > 0.5 * cellW && R - L < 1.6 * cellW && t.x - L > 0.25 * (R - L)) ? [L, R] : [t.x - 0.15 * cellW, t.x + 0.9 * cellW]; // 부호가 칸 가운데쯤 있을 때만 칸막이를 써요
+      return (CX[t.key] = res);
+    }
+    function inCell(t, x, y, up) { var cx = cellX(t); return x >= cx[0] && x <= cx[1] && (up ? (SG * (y - t.y) > 0 && SG * (y - t.y) < rowH * 0.98) : Math.abs(y - t.y) < rowH * 0.6); }
     var items = inT.map(function (t) {
       // 부호 위쪽 칸(형상 그림)의 치수: 가장 긴 가로 = 폭, 가장 긴 세로 = 높이
       var W = 0, H = 0;
