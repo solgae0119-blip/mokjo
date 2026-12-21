@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 3.1</title>
+<title>목조주택·자재 산출 VER 3.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -429,7 +429,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 3.1</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 3.2</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -461,7 +461,6 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
       <label class="field"><span>오버행(mm)</span><input type="number" inputmode="decimal" data-rf="overhangMm"></label>
       <label class="field"><span>용마루 한 장(ft)</span><input type="number" inputmode="decimal" data-rf="ridgeLenFt"></label>
       <label class="field"><span>처마판 한 장(ft)</span><input type="number" inputmode="decimal" data-rf="fasciaLenFt"></label>
-      <label class="field"><span>서까래 이음 덧판(mm, 20ft 넘을 때)</span><input type="number" inputmode="decimal" data-rf="scabMm"></label>
       <label class="field"><span>지붕 입력 방식</span><select data-rfsel="mode"><option value="gable">박공지붕</option><option value="hip">모임지붕</option><option value="shed">외쪽지붕(쉐드)</option><option value="rows">여러 모양(면마다)</option><option value="plan">복잡(평면 면적)</option></select></label>
     </div>
     <div class="mrow"><b>서까래 규격</b><div data-rcg="rafterSpec" data-o='["2x8x","2x10x","2x12x"]'></div></div>
@@ -1093,11 +1092,8 @@ const Engine = (() => {
     return { rows, mats, areaFt2, m2, pyeong: m2 / 3.3058, tgSheets: (areaFt2 / 32) * waste };
   }
   function roofBoardLen(o) { return o <= 0 ? 0 : o >= 18 ? 20 : o >= 16 ? 18 : o >= 14 ? 16 : o >= 12 ? 14 : 12; }
-  // 서까래 한 개에 드는 판재: 20ft 안 되면 한 장, 20ft 넘으면 두 장 맞대어 잇고 덧판 (두 장 합이 서까래보다 길고, 가장 덜 남는 조합)
-  function lapFtOf(R) { return 0; } // 겹치지 않고 맞대어 이어요
-  function scabFtOf(R) { return (R.scabMm != null && R.scabMm !== '' ? +R.scabMm || 0 : 1200) / 304.8; }
-  function scabNeed(P, o, R) { return P.length > 1 && (P[0] + P[1] - o) < scabFtOf(R) ? 1 : 0; } // 남은 토막이 덧판 길이보다 짧으면 덧판 자재를 따로
-  function pushScab(mats, mk, R, n, label) { var f = scabFtOf(R); if (n > 0 && f > 0) mats.push(mk(R.rafterSpec, 12, n * f / 12, R.rafterSpec.replace(/x$/, '') + ' 이음 덧판 (' + Math.round(n) + '곳 × ' + Math.round(f * 304.8) + 'mm, 12ft에서 재단)' + (label || ''))); }
+  // 서까래 한 개에 드는 판재: 20ft 안 되면 한 장, 20ft 넘으면 두 장을 중도리 위에서 맞대어 이어요 (두 장 합이 서까래보다 길고, 가장 덜 남는 조합). 겹침·덧판 없음
+  function lapFtOf(R) { return 0; }
   function roofBoards(o, lapFt) {
     if (!(o > 0)) return []; if (o < 20) return [roofBoardLen(o)];
     var L = [8, 10, 12, 14, 16, 18, 20], need = o + (lapFt || 0), best = null;
@@ -1117,7 +1113,7 @@ const Engine = (() => {
       const gableFt2 = (g ? W0 * W0 * tn / 2 : W0 * W0 * tn) / 92903.04;
       const mk = (spec, len, qty, label) => ({ spec, label, boardLenFt: len, piecesPerBoard: 1, qty, unitPriceWon: (prices[spec] || 0) * len, amountWon: (prices[spec] || 0) * len * qty });
       const pcs = ok ? (g ? 2 : 1) * (Math.ceil(Lp / sp - 1e-9) + 1) : 0, rq = pcs * w, rgN = ok && R.ridgeLenFt > 0 ? (ridgeFt / R.ridgeLenFt) * w : 0;
-      const mats = []; if (Q > 0) { pushBoards(mats, mk, R.rafterSpec, P, rq, R.rafterSpec.replace(/x$/, '') + ' 서까래'); pushScab(mats, mk, R, rq * scabNeed(P, S / 304.8, R)); }
+      const mats = []; if (Q > 0) pushBoards(mats, mk, R.rafterSpec, P, rq, R.rafterSpec.replace(/x$/, '') + ' 서까래');
       mats.push(mk(R.ridgeSpec, R.ridgeLenFt, rgN)); mats.push(mk(R.fasciaSpec, R.fasciaLenFt, ok && R.fasciaLenFt > 0 ? (perimFt / R.fasciaLenFt) * w : 0));
       mats.push(mk('2x2x', 12, rq + rgN, '2x2x12 방부목상'));
       return { rows: [], mats, areaFt2: ok ? areaFt2 : 0, m2: ok ? areaFt2 / 10.7639 : 0, pyeong: ok ? areaFt2 / 35.5 : 0, ceilFt2: ok ? ceilFt2 : 0, fasciaFt: ok ? perimFt : 0, gableFt2: ok ? gableFt2 : 0, rafters: rq, ridge: rgN, osbSheets: ok ? (areaFt2 / 32) * w : 0, sheetRolls: ok ? ((areaFt2 + (R.floorAdd ? floorAreaFt2 || 0 : 0)) / 97.0025) * w : 0 };
@@ -1135,7 +1131,6 @@ const Engine = (() => {
       if (Qs > 0 && Ps.length === 1) mats.push(mk(R.rafterSpec, Qs, rq, R.rafterSpec.replace(/x$/, '') + ' 서까래 (일반+짧은)'));
       else if (Qs > 0) { pushBoards(mats, mk, R.rafterSpec, Ps, commonN * w, R.rafterSpec.replace(/x$/, '') + ' 일반 서까래'); mats.push(mk(R.rafterSpec, 20, jackBoards * w, R.rafterSpec.replace(/x$/, '') + ' 짧은 서까래')); }
       if (Qh > 0) pushBoards(mats, mk, R.rafterSpec, Ph, hq, R.rafterSpec.replace(/x$/, '') + ' 추녀');
-      pushScab(mats, mk, R, commonN * w * scabNeed(Ps, S / 304.8, R) + hq * scabNeed(Ph, H / 304.8, R));
       mats.push(mk(R.ridgeSpec, R.ridgeLenFt, rgN)); mats.push(mk(R.fasciaSpec, R.fasciaLenFt, R.fasciaLenFt > 0 ? (perimFt / R.fasciaLenFt) * w : 0));
       mats.push(mk('2x2x', 12, rq + hq + rgN, '2x2x12 방부목상'));
       return { rows: [], mats, areaFt2, m2: areaFt2 / 10.7639, pyeong: areaFt2 / 35.5, ceilFt2, fasciaFt: perimFt, gableFt2: 0, rafters: rq + hq, ridge: rgN, osbSheets: (areaFt2 / 32) * w, sheetRolls: ((areaFt2 + (R.floorAdd ? floorAreaFt2 || 0 : 0)) / 97.0025) * w };
@@ -1143,15 +1138,15 @@ const Engine = (() => {
     if (R.mode === 'plan') {
       const w = wasteFactor(wastePct), c = Math.cos(rad(R.angleDeg)), aFt2 = (R.planAreaM2 * 10.7639) / c;
       const len = R.rafterLenFt > 0 ? R.rafterLenFt : 16, sp = R.spacingIn > 0 ? R.spacingIn : 16;
-      const boards = (aFt2 / (sp / 12) / len) * (1 + (R.hipExtraPct || 0) / 100), nSplice = R.rafterRealFt > 20 && len <= 20 ? (aFt2 / (sp / 12) / R.rafterRealFt) * (1 + (R.hipExtraPct || 0) / 100) * w : 0; // 20ft 넘는 서까래: 이음마다 덧판
+      const boards = (aFt2 / (sp / 12) / len) * (1 + (R.hipExtraPct || 0) / 100); // 20ft 넘는 서까래는 20ft 판재를 맞대어 이어서 총길이로
       const mk0 = (spec, l, qty, label) => ({ spec, label, boardLenFt: l, piecesPerBoard: 1, qty, unitPriceWon: (prices[spec] || 0) * l, amountWon: (prices[spec] || 0) * l * qty });
       const rq0 = boards * w, rg = R.ridgeLenFt > 0 ? ((R.ridgeFt || 0) / R.ridgeLenFt) * w : 0;
-      const mats0 = [mk0(R.rafterSpec, len, rq0)]; pushScab(mats0, mk0, R, nSplice); mats0.push(mk0(R.ridgeSpec, R.ridgeLenFt, rg), mk0(R.fasciaSpec, R.fasciaLenFt, R.fasciaLenFt > 0 ? ((R.perimeterFt || 0) / R.fasciaLenFt) * w : 0), mk0('2x2x', 12, rq0 + rg, '2x2x12 방부목상'));
+      const mats0 = [mk0(R.rafterSpec, len, rq0)]; mats0.push(mk0(R.ridgeSpec, R.ridgeLenFt, rg), mk0(R.fasciaSpec, R.fasciaLenFt, R.fasciaLenFt > 0 ? ((R.perimeterFt || 0) / R.fasciaLenFt) * w : 0), mk0('2x2x', 12, rq0 + rg, '2x2x12 방부목상'));
       return { rows: [], mats: mats0, areaFt2: aFt2, m2: aFt2 / 10.7639, pyeong: aFt2 / 35.5, ceilFt2: aFt2, fasciaFt: R.perimeterFt || 0, gableFt2: (R.gableM2 || 0) * 10.7639, rafters: rq0, ridge: rg, osbSheets: (aFt2 / 32) * w, sheetRolls: ((aFt2 + (R.floorAdd ? floorAreaFt2 || 0 : 0)) / 97.0025) * w };
     }
     const waste = wasteFactor(wastePct), cos = Math.cos(rad(R.angleDeg)), tan = Math.tan(rad(R.angleDeg));
     const s21 = R.overhangMm / cos / MM_PER_FT, rows = [], boards = new Map();
-    let rafterQty = 0, ridgeQty = 0, areaFt2 = 0, ceilFt2 = 0, fasciaFt = 0, gableFt2 = 0, scabN = 0;
+    let rafterQty = 0, ridgeQty = 0, areaFt2 = 0, ceilFt2 = 0, fasciaFt = 0, gableFt2 = 0;
     (R.rows || []).forEach((q, qi) => {
       if (!(q.runMm > 0) || !(q.qty > 0) || !(q.lengthMm > 0)) return;
       const hip = q.type === 'hip', K = q.type === 'gable' || hip ? (q.runMm / q.qty - 19) / MM_PER_INCH : q.runMm / MM_PER_INCH, M = K / INCH_PER_FT;
@@ -1161,13 +1156,12 @@ const Engine = (() => {
       const AE = Math.ceil(O * Y * q.qty * (hip ? (q.hipK > 0 ? q.hipK : 1) : 1) - 1e-9), AI = Math.ceil((M / cos) * Y * q.qty - 1e-9), AK = hip ? Y * q.qty + s21 * q.qty + M * q.qty + s21 * 2 : O * q.qty * 2 + Y * q.qty;
       rows.push({ idx: qi, rafterFt: O, boardFt: P.length > 1 ? P.join('+') : Q, rafters: AA, areaFt2: AE });
       rafterQty += AA; ridgeQty += R.ridgeLenFt > 0 ? Y / R.ridgeLenFt : 0; areaFt2 += AE; ceilFt2 += AI; fasciaFt += AK; gableFt2 += U;
-      scabN += AA * scabNeed(P, O, R);
       P.forEach((l) => { const key = R.rafterSpec + l; const g = boards.get(key) || { spec: R.rafterSpec, len: l, qty: 0, n: 0 }; g.qty += AA; boards.set(key, g); });
     });
     const mk = (spec, len, qty, label) => ({ spec, label, boardLenFt: len, piecesPerBoard: 1, qty, unitPriceWon: (prices[spec] || 0) * len, amountWon: (prices[spec] || 0) * len * qty });
     const mats = [];
     let rq = 0;
-    boards.forEach((g) => { if (g.len > 0) mats.push(mk(g.spec, g.len, g.qty * waste)); }); rq = rafterQty * waste; pushScab(mats, mk, R, scabN * waste); // 방부목상은 서까래 개수대로 (이음 판재 수 아님)
+    boards.forEach((g) => { if (g.len > 0) mats.push(mk(g.spec, g.len, g.qty * waste)); }); rq = rafterQty * waste; // 방부목상은 서까래 개수대로 (이음 판재 수 아님)
     const ridgeN = ridgeQty * waste; mats.push(mk(R.ridgeSpec, R.ridgeLenFt, ridgeN));
     mats.push(mk(R.fasciaSpec, R.fasciaLenFt, R.fasciaLenFt > 0 ? (fasciaFt / R.fasciaLenFt) * waste : 0));
     mats.push(mk('2x2x', 12, rq + ridgeN, '2x2x12 방부목상'));
@@ -1283,7 +1277,7 @@ const Engine = (() => {
       { spanMm: 3700, widthMm: 4000, mult: 1, spacingIn: 16, spec: '2x12x' },
       { spanMm: 2100, widthMm: 4000, mult: 1, spacingIn: 16, spec: '2x8x' }
     ], 3: [] };
-    d.roof = { gable: gableDefaults(), on: true, mode: 'plan', scabMm: 1200, planAreaM2: 166.5, hipExtraPct: 10, rafterLenFt: 16, ridgeFt: 200, perimeterFt: 256, angleDeg: 17, overhangMm: 600, spacingIn: 24, rafterSpec: '2x8x', ridgeSpec: '2x8x', ridgeLenFt: 16, fasciaSpec: '2x8x', fasciaLenFt: 16, floorAdd: false, rows: [] };
+    d.roof = { gable: gableDefaults(), on: true, mode: 'plan', planAreaM2: 166.5, hipExtraPct: 10, rafterLenFt: 16, ridgeFt: 200, perimeterFt: 256, angleDeg: 17, overhangMm: 600, spacingIn: 24, rafterSpec: '2x8x', ridgeSpec: '2x8x', ridgeLenFt: 16, fasciaSpec: '2x8x', fasciaLenFt: 16, floorAdd: false, rows: [] };
     d.custom = [
       { name: '리얼징크 지붕 마감 (m²)', auto: 'roofM2', qty: 0, price: 0 },
       { name: '바닥난방 단열 비드법보온판 THK30 (m²)', auto: 'floorM2', qty: 0, price: 0 },
@@ -1319,8 +1313,7 @@ const Engine = (() => {
   }
   window.__blankJSON = function () { return JSON.stringify(blankProject(S)); };
   var S = load();
-  if (S.roof && S.roof.scabMm == null) S.roof.scabMm = 1200; // 서까래 이음 덧판 기본 1,200mm
-  if (S.roof) delete S.roof.spliceMm;
+  if (S.roof) { delete S.roof.spliceMm; delete S.roof.scabMm; }
   if (S.roof && S.roof.hipL == null) { S.roof.hipL = 12000; S.roof.hipW = 8000; }
   if ([16, 18, 24].indexOf(+S.studIntervalIn) < 0) S.studIntervalIn = 16; if ([2, 3, 4].indexOf(+S.openingCornerOption) < 0) S.openingCornerOption = 2;
   if (S.custom) S.custom = S.custom.filter(function (c) { return !(/^치장벽돌/.test(c.name) && !c.qty && !c.price) && !(/^스카이텍 단열재 13mm/.test(c.name) && !c.qty && !c.price) && !(/^델타멤브레인/.test(c.name) && !c.qty && !c.price) && !(/^칼라강판/.test(c.name) && !c.qty && !c.price) && !(/^압출법 단열재/.test(c.name) && !c.qty && !c.price); });
@@ -3084,7 +3077,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.1</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.2</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
@@ -4091,7 +4084,7 @@ const Engine = (() => {
     var gs = gableSum(); R.gableM2 = Math.round(gs.m2 * 100) / 100; if (!R.gable) R.gable = {};
     if (gs.n) { R.gable.ends = gs.n; var hf = gs.h / 0.3048; if (!(R.gable.studLenFt > 0)) R.gable.studLenFt = hf <= 8 ? 8 : hf <= 10 ? 10 : hf <= 12 ? 12 : hf <= 14 ? 14 : 16; }
     A.refresh();
-    var m = $('#dxfMsg'); if (m) m.textContent = '지붕에 넣었어요: 평면 면적 ' + R.planAreaM2 + '㎡, 처마 둘레 ' + R.perimeterFt + 'ft, 용마루·추녀 ' + R.ridgeFt + 'ft, 지붕각 ' + R.angleDeg + '°, 서까래 한 장 ' + R.rafterLenFt + 'ft' + (R.rafterRealFt > 20 ? ' (서까래가 ' + R.rafterRealFt + 'ft라 두 장 맞대어 잇고 덧판으로 계산)' : '') + ', 박공 ' + gs.n + '개 ' + R.gableM2 + '㎡' + (gs.n ? ' (박공벽 스터드 한 장 ' + R.gable.studLenFt + 'ft)' : '') + '.';
+    var m = $('#dxfMsg'); if (m) m.textContent = '지붕에 넣었어요: 평면 면적 ' + R.planAreaM2 + '㎡, 처마 둘레 ' + R.perimeterFt + 'ft, 용마루·추녀 ' + R.ridgeFt + 'ft, 지붕각 ' + R.angleDeg + '°, 서까래 한 장 ' + R.rafterLenFt + 'ft' + (R.rafterRealFt > 20 ? ' (서까래가 ' + R.rafterRealFt + 'ft라 중도리 위에서 두 장 맞대어 잇는 걸로 계산)' : '') + ', 박공 ' + gs.n + '개 ' + R.gableM2 + '㎡' + (gs.n ? ' (박공벽 스터드 한 장 ' + R.gable.studLenFt + 'ft)' : '') + '.';
     showResult();
   }
 
