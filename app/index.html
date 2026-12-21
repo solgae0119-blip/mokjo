@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 3.6</title>
+<title>목조주택·자재 산출 VER 3.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -291,6 +291,8 @@ h2 { font-size: 19px; border-left: 6px solid var(--accent); padding-left: 10px; 
 .row { background: var(--soft); border: 1.5px solid var(--line); }
 input[type=number], input[type=text], select { background: var(--field); color: var(--ink); border: 1.5px solid var(--edge); font-size: 17px; min-height: 46px; }
 input[type=number]:focus, input[type=text]:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); outline: none; }
+input[type=date], input[type=time] { width: 100%; min-width: 0; max-width: 100%; min-height: 46px; padding: 8px; font: inherit; font-size: 17px; color: var(--ink); background: var(--field); border: 1.5px solid var(--edge); border-radius: 8px; box-sizing: border-box; }
+input[type=date]:focus, input[type=time]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); outline: none; }
 .field > span, .pcell span, #roofSec .mini > span, #jr2 .field > span, #jr3 .field > span, #beamSec .field > span { color: var(--muted); font-size: 14px; font-weight: 500; }
 .pcell { font-size: 14px; } .pcell span { min-height: 0; -webkit-line-clamp: 3; }
 .pcell input { font-size: 16px; min-height: 40px; padding: 4px 6px; background: var(--field); border: 1.5px solid var(--edge); }
@@ -431,7 +433,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 3.6</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 3.8</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -979,7 +981,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
     <div class="floor-title">사회보험</div>
     <div class="actions noprint" style="align-items:center;flex-wrap:wrap"><label class="sw"><input type="checkbox" data-lb="ins.emp"> 고용보험</label><label class="sw"><input type="checkbox" data-lb="ins.ind"> 산재보험</label><label class="sw"><input type="checkbox" data-lb="ins.pen"> 국민연금</label><label class="sw"><input type="checkbox" data-lb="ins.hea"> 건강보험</label></div>
     <label class="field"><span>기타 (더 적을 내용)</span><textarea data-lb="etc" rows="2" style="width:100%;font-size:16px;padding:8px;border-radius:8px"></textarea></label>
-    <div class="grid"><label class="field"><span>계약일</span><input type="date" data-lb="date"></label></div>
+    <div class="grid"><label class="field"><span>계약일 (비우면 오늘)</span><input type="date" data-lb="date"></label></div>
     <div class="floor-title">서명</div>
     <div class="ctsigs">
       <div><b>사업주 (대표자)</b> <span id="mySigSt2"></span><div class="actions"><button type="button" class="primary" data-sigfor="my">내 서명 하기</button><button type="button" data-sigfor="my" data-sigclr="1">지우기</button></div><span class="sub">한 번 해 두면 저장돼서 다른 계약서에도 들어가요.</span></div>
@@ -1689,6 +1691,7 @@ const Engine = (() => {
   function lbS() { if (!S.labor) S.labor = lbDefaults(); var d = lbDefaults(), L = S.labor; Object.keys(d).forEach(function (k) { if (L[k] == null) L[k] = d[k]; }); return L; }
   function hm(v) { var m = /^(\d{1,2}):(\d{2})$/.exec(v || ''); return m ? (+m[1]) + '시 ' + m[2] + '분' : '&nbsp;&nbsp;시&nbsp;&nbsp;분'; }
   function sigImg(src, alt) { return src ? '<img src="' + src + '" alt="' + alt + '" style="height:42px;max-width:150px;vertical-align:middle;margin-left:6px">' : ''; }
+  function lbToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function lbHtml() {
     var L = lbS(), C = ctS(), B = C.builder || {}, e = qEsc, ck = function (b) { return b ? '☑' : '☐'; }, cash = L.payMethod !== 'bank';
     var h = '<h3 class="qt">건설일용근로자 표준근로계약서</h3>';
@@ -1707,14 +1710,14 @@ const Engine = (() => {
       li(9, '근로계약서 교부', '“사업주”는 근로계약을 체결함과 동시에 본 계약서를 사본하여 “근로자”의 교부요구와 관계없이 “근로자”에게 교부함 (근로기준법 제17조 이행)') +
       li(10, '성실한 이행의무', '사업주와 근로자는 각자가 근로계약, 취업규칙, 단체협약을 지키고 성실하게 이행하여야 함') +
       li(11, '기 타', '이 계약에 정함이 없는 사항은 근로기준법령에 의함' + (L.etc ? '<br>' + e(L.etc).replace(/\n/g, '<br>') : '')) + '</table>';
-    h += '<div class="ctd">' + ctDate(L.date) + '</div>';
+    h += '<div class="ctd">' + ctDate(L.date || lbToday()) + '</div>';
     h += '<div class="ctsg"><div><div style="text-align:center;font-weight:700;margin-bottom:4px">사 업 주</div><b>사업체명</b> ' + (e(B.name) || '') + '<br><b>전화</b> ' + (e(B.tel) || '') + '<br><b>주소</b> ' + (e(B.addr) || '') + '<br><b>대표자</b> ' + (e(B.ceo) || '') + ' <span style="float:right">(서명)' + sigImg(S.mySig, '사업주 서명') + '</span></div>' +
       '<div><div style="text-align:center;font-weight:700;margin-bottom:4px">근 로 자</div><b>주소</b> ' + (e(L.worker.addr) || '') + '<br><b>연락처</b> ' + (e(L.worker.tel) || '') + '<br><b>생년월일</b> ' + (e(L.worker.birth) || '') + '<br><b>성명</b> ' + (e(L.worker.name) || '') + ' <span style="float:right">(서명)' + sigImg(L.sig, '근로자 서명') + '</span></div></div>';
     return h;
   }
   function renderLabor() {
     var L = lbS(), box = document.getElementById('lbDoc'); if (!box) return;
-    document.querySelectorAll('[data-lb]').forEach(function (i) { if (document.activeElement === i) return; var p = i.dataset.lb.split('.'), v = p.length > 1 ? (L[p[0]] || {})[p[1]] : L[p[0]]; if (i.type === 'checkbox') i.checked = !!v; else if (i.type === 'radio') i.checked = i.value === v; else i.value = v == null ? '' : v; });
+    document.querySelectorAll('[data-lb]').forEach(function (i) { if (document.activeElement === i) return; var p = i.dataset.lb.split('.'), v = p.length > 1 ? (L[p[0]] || {})[p[1]] : L[p[0]]; if (p[0] === 'date' && !v) v = lbToday(); if (i.type === 'checkbox') i.checked = !!v; else if (i.type === 'radio') i.checked = i.value === v; else i.value = v == null ? '' : v; });
     var k = S.ctView === 'labor'; document.getElementById('ctA').hidden = k; document.getElementById('ctB').hidden = !k;
     document.querySelectorAll('[data-ctk]').forEach(function (b) { b.classList.toggle('on', (b.dataset.ctk === 'labor') === k); });
     [['mySigSt', S.mySig], ['mySigSt2', S.mySig], ['ownerSigSt', ctS().ownerSig], ['lbSigSt', L.sig]].forEach(function (q) { var el = document.getElementById(q[0]), v = q[1]; if (el) el.innerHTML = v ? '<img src="' + v + '" alt="" style="height:36px;vertical-align:middle;background:#fff;border:1px solid #ccc;border-radius:4px"> 서명했어요' : '아직 서명 안 했어요'; });
@@ -1776,7 +1779,7 @@ const Engine = (() => {
       if (clear) { put(''); return; }
       sigPad(f === 'my' ? '대표자 서명 (' + (ctS().builder.ceo || '사업주') + ')' : f === 'owner' ? '도급인(건축주) 서명' : '근로자 서명' + (lbS().worker.name ? ' (' + lbS().worker.name + ')' : ''), put); return;
     }
-    if (el.id === 'lbNew') { var L = lbS(), keep = { place: L.place, job: L.job, from: L.from, to: L.to, ts: L.ts, te: L.te, bs: L.bs, be: L.be, days: L.days, holiday: L.holiday, wageType: L.wageType, wage: L.wage, bonus: L.bonus, allow: L.allow, payDay: L.payDay, payMethod: L.payMethod, ins: L.ins, etc: L.etc, date: L.date }; S.labor = Object.assign(lbDefaults(), keep); save(); renderLabor(); return; }
+    if (el.id === 'lbNew') { var L = lbS(), keep = { place: L.place, job: L.job, from: L.from, to: L.to, ts: L.ts, te: L.te, bs: L.bs, be: L.be, days: L.days, holiday: L.holiday, wageType: L.wageType, wage: L.wage, bonus: L.bonus, allow: L.allow, payDay: L.payDay, payMethod: L.payMethod, ins: L.ins, etc: L.etc }; S.labor = Object.assign(lbDefaults(), keep); save(); renderLabor(); return; }
     if (el.id === 'lbPrint') { var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr); var dd = fr.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>근로계약서</title><style>' + CTCSS + '</style>' + lbHtml()); dd.close(); setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (x) {} setTimeout(function () { fr.remove(); }, 4000); }, 300); return; }
     if (el.id === 'lbPdf') { savePdf([pdfBlock(CTCSS.replace(/^body\{/, '.pdfroot{').replace(/\.pg\{[^}]*\}/g, ''), lbHtml())], '근로계약서 ' + (lbS().worker.name || '')); return; }
   });
@@ -3368,7 +3371,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.6</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 3.8</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
