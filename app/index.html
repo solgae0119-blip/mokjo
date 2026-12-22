@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 5.5</title>
+<title>목조주택·자재 산출 VER 5.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -434,7 +434,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 5.5</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 5.6</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -1480,9 +1480,9 @@ const Engine = (() => {
     [].slice.call(cl.querySelectorAll('.noprint, button, script')).forEach(function (n) { n.remove(); });
     var h2 = sec.querySelector('h2'), title = (h2 ? h2.textContent : '결과'), pn = ((document.getElementById('pjName') || {}).value || ''), d = new Date();
     var css = [].slice.call(document.querySelectorAll('style')).map(function (x) { return x.textContent; }).join('\n');
-    var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+    var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0'; document.body.appendChild(f);
     var dd = f.contentWindow.document; dd.open();
-    dd.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + title.replace(/\s*\(.*$/, '').replace(/</g, '') + '</title><style>' + css + '\nbody{background:#fff!important;color:#000;padding:16px;margin:0}section{display:block!important;box-shadow:none!important;border:0!important}input,select{border:0!important;background:transparent!important;color:#000!important;-webkit-appearance:none;appearance:none}@media print{body{padding:0}}</style></head><body><p style="font-size:12px;margin:0 0 6px">' + (pn ? pn + ' · ' : '') + d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + '</p>' + cl.outerHTML + '</body></html>'); dd.close();
+    dd.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + title.replace(/\s*\(.*$/, '').replace(/</g, '') + '</title><style>' + css + '\n@page{size:A4;margin:12mm}body{background:#fff!important;color:#000;padding:0;margin:0 auto;max-width:186mm}section{display:block!important;box-shadow:none!important;border:0!important}input,select{border:0!important;background:transparent!important;color:#000!important;-webkit-appearance:none;appearance:none}@media print{body{padding:0}}</style></head><body><p style="font-size:12px;margin:0 0 6px">' + (pn ? pn + ' · ' : '') + d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate() + '</p>' + cl.outerHTML + '</body></html>'); dd.close();
     setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { try { window.print(); } catch (x) {} } setTimeout(function () { f.remove(); }, 8000); }, 400);
   }
 
@@ -1599,12 +1599,12 @@ const Engine = (() => {
       savePdf(bl, ({ 0: '자재 전체', 1: '골조 자재', 2: '내장 자재', 3: '외장 자재', 4: '문과 창호 자재' })[cat]);
     }
   });
-  var QCSS = "@font-face{font-family:DegSign;src:local(Roboto),local(Arial),local(Helvetica),local('Segoe UI'),local('DejaVu Sans');unicode-range:U+00B0}body{font-family:DegSign,'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;color:#000;margin:0;padding:24px 30px;font-size:12px}h3.qt{text-align:center;letter-spacing:8px;font-size:24px;margin:0 0 12px;border-bottom:3px double #000;padding-bottom:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:4px 7px}th{background:#e6eaf0}.qi td:nth-child(odd){background:#f0f0f0;font-weight:700;width:16%}.n{text-align:right}.np td{color:#8a5a00}.qtot td{font-weight:700;background:#f7f3e3}.qnote{margin-top:8px;font-size:11px;color:#333;line-height:1.6}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}";
+  var QCSS = "@font-face{font-family:DegSign;src:local(Roboto),local(Arial),local(Helvetica),local('Segoe UI'),local('DejaVu Sans');unicode-range:U+00B0}@page{size:A4;margin:10mm}body{font-family:DegSign,'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;color:#000;margin:0 auto;padding:0;max-width:190mm;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}h3.qt{text-align:center;letter-spacing:8px;font-size:24px;margin:0 0 12px;border-bottom:3px double #000;padding-bottom:8px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:4px 7px}th{background:#e6eaf0}.qi td:nth-child(odd){background:#f0f0f0;font-weight:700;width:16%}.n{text-align:right}.np td{color:#8a5a00}.qtot td{font-weight:700;background:#f7f3e3}.qnote{margin-top:8px;font-size:11px;color:#333;line-height:1.6}.pg{page-break-after:always}.pg:last-child{page-break-after:auto}";
   function qPrint(cats) {
     var css = QCSS;
 
     var body = cats.map(function (c) { return '<div class="pg">' + qSheetHtml(c) + '</div>'; }).join('');
-    var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+    var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0'; document.body.appendChild(f);
     var dd = f.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>' + (cats.length === 1 ? ({ 1: '골조', 2: '내장', 3: '외장', 4: '문과 창호', 0: '전체 요약' })[cats[0]] + ' 견적서' : '견적서 4장 전체') + '</title><style>' + css + '</style>' + body); dd.close();
     setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(function () { f.remove(); }, 4000); }, 300);
   }
@@ -1638,7 +1638,7 @@ const Engine = (() => {
   function ctMoney(n) { n = Math.round(+n || 0); return '일금 ' + korNum(n) + '원정 (₩' + n.toLocaleString('ko-KR') + ')'; }
   function ctTotals() { var C = ctS(), sup = Math.round(+C.amount || 0), vat = C.vatIn ? Math.round(sup * 0.1) : 0; return { sup: sup, vat: vat, tot: sup + vat }; }
   function ctDate(v) { if (!v) return '&nbsp;&nbsp;&nbsp;&nbsp;년&nbsp;&nbsp;&nbsp;&nbsp;월&nbsp;&nbsp;&nbsp;&nbsp;일'; var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? m[1] + '년 ' + (+m[2]) + '월 ' + (+m[3]) + '일' : qEsc(v); }
-  var CTCSS = QCSS + "h3.qt{letter-spacing:4px;margin-bottom:6px;padding-bottom:6px}td,th{padding:3px 6px}.ct td{vertical-align:top;line-height:1.4}.ct table td,.ct table th{padding:2px 6px}.ct td.k{width:24%;background:#f0f0f0;font-weight:700;white-space:nowrap}.ct .sm{font-size:11px;color:#333}.ctp{margin:8px 0 2px;line-height:1.6}.ctsg{display:flex;gap:14px;margin-top:6px}.ctsg>div{flex:1;border:1px solid #444;padding:6px 10px;line-height:1.7}.ctsg b{display:inline-block;min-width:64px}.ctd{text-align:center;font-size:14px;margin:8px 0 4px;letter-spacing:2px}";
+  var CTCSS = QCSS + "h3.qt{letter-spacing:4px;margin-bottom:6px;padding-bottom:5px;font-size:21px}td,th{padding:3px 6px}.ct td{vertical-align:top;line-height:1.35}.ct table td,.ct table th{padding:2px 6px}.ct td.k{width:24%;background:#f0f0f0;font-weight:700;white-space:nowrap}.ct .sm{font-size:11px;color:#333}.ctp{margin:8px 0 2px;line-height:1.6}.ctsg{display:flex;gap:14px;margin-top:6px}.ctsg>div{flex:1;border:1px solid #444;padding:6px 10px;line-height:1.7}.ctsg b{display:inline-block;min-width:64px}.ctd{text-align:center;font-size:14px;margin:8px 0 4px;letter-spacing:2px}";
   function ctHtml() {
     var C = ctS(), T = ctTotals(), e = qEsc, payTot = C.pay.reduce(function (a, p) { return a + (+p.pct || 0); }, 0);
     var row = function (k, v) { return '<tr><td class="k">' + k + '</td><td>' + v + '</td></tr>'; };
@@ -1685,7 +1685,7 @@ const Engine = (() => {
     if (el.id === 'ctAddPay') { C = ctS(); C.pay.push({ label: '', pct: 0 }); save(); renderContract(); return; }
     if (el.id === 'ctAddDef') { C = ctS(); C.defects.push({ w: '', y: 1 }); save(); renderContract(); return; }
     if (el.id === 'ctFromEst') { C = ctS(); C.amount = window.__last ? Math.round(window.__last[0]) : 0; save(); renderContract(); return; }
-    if (el.id === 'ctPrint') { var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f); var dd = f.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>도급계약서</title><style>' + CTCSS + '</style>' + ctHtml()); dd.close(); setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (x) {} setTimeout(function () { f.remove(); }, 4000); }, 300); return; }
+    if (el.id === 'ctPrint') { var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0'; document.body.appendChild(f); var dd = f.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>도급계약서</title><style>' + CTCSS + '</style>' + ctHtml()); dd.close(); setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (x) {} setTimeout(function () { f.remove(); }, 4000); }, 300); return; }
     if (el.id === 'ctPdf') { savePdf([pdfBlock(CTCSS.replace(/^body\{/, '.pdfroot{').replace(/\.pg\{[^}]*\}/g, ''), ctHtml())], pdfFileBase('도급계약서')); return; }
   });
   // ===== 계약서 탭: 건설일용근로자 표준근로계약서 (고용노동부 양식) + 화면 서명 =====
@@ -1786,7 +1786,7 @@ const Engine = (() => {
       sigPad(f === 'my' ? '대표자 서명 (' + (ctS().builder.ceo || '사업주') + ')' : f === 'owner' ? '도급인(건축주) 서명' : '근로자 서명' + (lbS().worker.name ? ' (' + lbS().worker.name + ')' : ''), put); return;
     }
     if (el.id === 'lbNew') { var L = lbS(), keep = { place: L.place, job: L.job, from: L.from, to: L.to, ts: L.ts, te: L.te, bs: L.bs, be: L.be, as1: L.as1, ae1: L.ae1, ps1: L.ps1, pe1: L.pe1, days: L.days, holiday: L.holiday, wageType: L.wageType, wage: L.wage, bonus: L.bonus, allow: L.allow, payDay: L.payDay, payMethod: L.payMethod, ins: L.ins, etc: L.etc }; S.labor = Object.assign(lbDefaults(), keep); save(); renderLabor(); return; }
-    if (el.id === 'lbPrint') { var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr); var dd = fr.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>근로계약서</title><style>' + CTCSS + '</style>' + lbHtml()); dd.close(); setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (x) {} setTimeout(function () { fr.remove(); }, 4000); }, 300); return; }
+    if (el.id === 'lbPrint') { var fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0'; document.body.appendChild(fr); var dd = fr.contentWindow.document; dd.open(); dd.write('<!doctype html><meta charset="utf-8"><title>근로계약서</title><style>' + CTCSS + '</style>' + lbHtml()); dd.close(); setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (x) {} setTimeout(function () { fr.remove(); }, 4000); }, 300); return; }
     if (el.id === 'lbPdf') { savePdf([pdfBlock(CTCSS.replace(/^body\{/, '.pdfroot{').replace(/\.pg\{[^}]*\}/g, ''), lbHtml())], '근로계약서 ' + (lbS().worker.name || '')); return; }
   });
   document.addEventListener('input', function (e) { var t = e.target; if (t && t.dataset && t.dataset.qf) { S.quote = S.quote || {}; S.quote[t.dataset.qf] = t.value; save(); renderQuote(); } });
@@ -2254,9 +2254,9 @@ const Engine = (() => {
     if (e.target.id === 'listPrint1' || e.target.id === 'listPrintAll') {
       var LT = { 0: '자재 전체', 1: '골조 자재', 2: '내장 자재', 3: '외장 자재', 4: '문과 창호 자재' }, all = e.target.id === 'listPrintAll', cat = all ? 0 : (+S.listCat || 0), pn = ((document.getElementById('pjName') || {}).value || '');
       var ids = cat ? ['secL' + cat] : ['secL1', 'secL2', 'secL3', 'secL4'], bl = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean).map(sectionBlock);
-      var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+      var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0'; document.body.appendChild(f);
       var dd = f.contentWindow.document; dd.open();
-      dd.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + LT[cat].replace(/</g, '') + '</title><style>@page{margin:10mm}body{margin:0;background:#fff}.pdfroot{width:auto!important;padding:0!important}</style></head><body>' + bl.map(function (b, k) { return '<div style="' + (k < bl.length - 1 ? 'page-break-after:always' : '') + '">' + b.outerHTML + '</div>'; }).join('') + '</body></html>'); dd.close();
+      dd.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>' + LT[cat].replace(/</g, '') + '</title><style>@page{size:A4;margin:10mm}body{margin:0 auto;max-width:190mm;background:#fff}.pdfroot{width:auto!important;padding:0!important}</style></head><body>' + bl.map(function (b, k) { return '<div style="' + (k < bl.length - 1 ? 'page-break-after:always' : '') + '">' + b.outerHTML + '</div>'; }).join('') + '</body></html>'); dd.close();
       setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (x) { try { window.print(); } catch (y) {} } setTimeout(function () { f.remove(); }, 8000); }, 400);
       return;
     }
@@ -3387,7 +3387,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 5.5</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 5.6</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
