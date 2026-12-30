@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 6.2</title>
+<title>목조주택·자재 산출 VER 6.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -434,7 +434,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 6.2</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 6.3</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -2111,17 +2111,61 @@ const Engine = (() => {
       [[1, '긴 변이 처마선과 나란히'], [2, '긴 변이 경사 방향(처마→용마루)']].map(function (x) { return '<button type="button" class="chip' + (+P.dir === x[0] ? ' on' : '') + '" data-pnc="dir|' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
     renderPanelOut();
   }
+  // 지붕면을 똑바로 마주 보고 그린 패널 배치 그림. val: 골(밸리) 쪽, 아니면 힙 쪽
+  function panelLaySvg(o, P, val) {
+    var f = cutFmt, w = +P.wMm, l = +P.lMm, c = Math.cos(o.th * Math.PI / 180), d2 = +P.dir === 2, st = o.step, L = Math.max(l, st + 0.25 * w), s = L - st, ok = o.shortE > 0, pl, nx, ln, view;
+    if (!d2) {
+      if (!val) { pl = [[-L, 0], [0, 0], [-st, w], [-L, w]]; nx = [[-L, w], [-st, w], [-2 * st, 2 * w], [-L, 2 * w]]; ln = [[0, 0], [-2.15 * st, 2.15 * w]]; view = [-L, 0]; if (2 * st > L) nx = [[-L, w], [-st, w], [-L, L / c]]; }
+      else { pl = [[-s, 0], [0, 0], [st, w], [-s, w]]; nx = [[-s, w], [st, w], [2 * st, 2 * w], [-s, 2 * w]]; ln = [[0, 0], [2.15 * st, 2.15 * w]]; view = [-s, 2.15 * st]; }
+    } else {
+      var a = s * c;
+      if (!val) { pl = [[-a - w, 0], [-a, 0], [-a, s], [-a - w, L]]; nx = [[-a, 0], [0, 0], [-a, s]]; ln = [[0, 0], [-(L + 0.12 * w) * c, L + 0.12 * w]]; view = [-a - w, 0]; }
+      else { pl = [[0, 0], [w, st], [w, L], [0, L]]; nx = [[-w, 0], [0, 0], [0, L], [-w, L]]; ln = [[0, 0], [(st + 0.25 * w) * c, st + 0.25 * w]]; view = [-w, (st + 0.25 * w) * c]; }
+    }
+    var top = Math.max.apply(null, pl.concat(nx, ln).map(function (q) { return q[1]; })), x0 = Math.min.apply(null, [view[0]].concat(ln.map(function (q) { return q[0]; }))), x1 = Math.max(view[1], ln[1][0]);
+    var k = Math.min(230 / (x1 - x0), 210 / top), pad = 46, W = (x1 - x0) * k + pad + 84, H = top * k + 72;
+    var X = function (x) { return +(pad + (x - x0) * k).toFixed(1); }, Y = function (y) { return +(24 + (top - y) * k).toFixed(1); }, pt = function (A) { return A.map(function (q) { return X(q[0]) + ',' + Y(q[1]); }).join(' '); };
+    var tx = function (x, y, t, an, rot) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (an || 'middle') + '"' + (rot ? ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"' : '') + '>' + t + '</text>'; };
+    var lab = '', LT = f(o.longE, 0), ST = f(o.shortE, 0), SP = f(st, 0), lf = val && !d2 ? 0.66 : 0.36, dm;
+    if (!d2) dm = ['M' + X(val ? st : -st) + ' ' + Y(w) + 'V' + Y(0), tx(X((val ? st : -st) * 0.55), Y(0) - 7, SP)];
+    else if (!val) dm = ['M' + X(-s * c) + ' ' + Y(s) + 'H' + X(-s * c - w), tx(X(-s * c - w) - 7, Y((s + L) / 2), SP, 'middle', -90)];
+    else dm = ['M' + X(0) + ' ' + Y(st) + 'H' + X(w), tx(X(0) - 7, Y(st / 2), SP, 'middle', -90)];
+    if (ok) {
+      if (!d2) lab = val ? tx(X((st - s) / 2), Y(w) + 16, LT) + tx(X(-s / 2), Y(0) + 18, ST) : tx(X(-L / 2 - (st > 0.7 * L ? L * 0.2 : 0)), Y(0) + 18, LT) + tx(X((-L - st) / 2), Y(w) + 16, ST);
+      else { var xl = val ? 0 : -s * c - w, xr = xl + w, m1 = val ? (st > s ? st * 0.68 : (st + L) / 2) : (st > s ? s + st * 0.3 : s / 2), m2 = val ? (st + L) / 2 : s / 2; lab = tx(X(xl) + 15, Y(m1), LT, 'middle', -90) + tx(X(xr) - 7, Y(m2), ST, 'middle', -90); }
+    }
+    return '<svg viewBox="0 0 ' + W.toFixed(0) + ' ' + H.toFixed(0) + '" width="' + W.toFixed(0) + '" style="max-width:100%;height:auto" role="img" aria-label="' + (val ? '골' : '힙') + ' 쪽 패널 배치 그림">' +
+      '<polygon points="' + pt(pl) + '" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<polygon points="' + pt(nx) + '" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"/>' +
+      '<path d="M' + X(ln[0][0]) + ' ' + Y(ln[0][1]) + 'L' + X(ln[1][0]) + ' ' + Y(ln[1][1]) + '" stroke="#d9480f" stroke-width="3.5" fill="none"/><path d="' + dm[0] + '" stroke="#d9480f" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>' +
+      '<path d="M' + X(x0) + ' ' + Y(0) + 'H' + X(x1) + '" stroke="currentColor" stroke-width="3.5"/>' +
+      '<g fill="currentColor" font-size="13" font-weight="700">' + lab + tx(X((x0 + x1) / 2), Y(0) + 36, '처마') + '</g><g fill="#d9480f" font-size="13" font-weight="700">' + tx(X(ln[1][0] * lf) + 10, Y(ln[1][1] * lf) + (val ? 14 : 0), val ? '골(밸리) 선' : '힙 선', 'start') + dm[1] + '</g></svg>';
+  }
+  // 힙·골 단면: 두 패널이 맞닿는 자리와 톱날 기울기
+  function panelSecSvg(o, val) {
+    var b = o.bevel * Math.PI / 180, c = Math.cos(b), n = Math.sin(b), T = 30, L = 125, g = val ? -1 : 1, x0 = 150, up = val ? L * n + 8 : 26, V = T / c;
+    var H = up + (val ? V + 30 : L * n + T * c + 24), P = function (m) { return [[0, 0], [L * c, g * L * n], [L * c - g * T * n, g * L * n + T * c], [0, V]].map(function (q) { return (x0 + m * q[0]).toFixed(1) + ',' + (up + q[1]).toFixed(1); }).join(' '); };
+    var tx = function (x, y, t, col) { return '<text x="' + x + '" y="' + y.toFixed(1) + '" text-anchor="middle"' + (col ? ' fill="' + col + '"' : '') + '>' + t + '</text>'; };
+    var edge = val ? '<path d="M' + (x0 - L * c - T * n).toFixed(1) + ' ' + (up - L * n + T * c).toFixed(1) + 'L' + x0 + ' ' + (up + V).toFixed(1) + 'L' + (x0 + L * c + T * n).toFixed(1) + ' ' + (up - L * n + T * c).toFixed(1) + '"' : '<path d="M' + (x0 - L * c).toFixed(1) + ' ' + (up + L * n).toFixed(1) + 'L' + x0 + ' ' + up + 'L' + (x0 + L * c).toFixed(1) + ' ' + (up + L * n).toFixed(1) + '"';
+    return '<svg viewBox="0 0 300 ' + H.toFixed(0) + '" width="300" style="max-width:100%;height:auto" role="img" aria-label="' + (val ? '골' : '힙') + ' 단면 그림"><g fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="' + P(-1) + '"/><polygon points="' + P(1) + '"/></g>' +
+      edge + ' fill="none" stroke="#d9480f" stroke-width="4" stroke-linejoin="round"/><g fill="currentColor" font-size="13" font-weight="700">' + tx(x0, val ? up + V + 20 : 16, val ? '아랫면이 길어요' : '윗면이 길어요', '#d9480f') + '</g></svg>';
+  }
+  function panelFig(t, svg) { return '<div><div class="sub" style="margin:0 0 4px"><b>' + t + '</b></div>' + svg + '</div>'; }
   function renderPanelOut() {
     var el = $('#panelOut'); if (!el || !S.panel) return; var o = panelCalc(S.panel), f = cutFmt;
     if (!o) { el.innerHTML = '<p class="sub">지붕각을 넣으면 나와요.</p>'; return; }
     var card = function (v, u, lab) { return '<div class="cc"><b>' + v + (u === '°' ? '<span class="deg">°</span>' : '<small>' + u + '</small>') + '</b><span>' + lab + '</span></div>'; };
     var eave = +S.panel.dir !== 2, ref = eave ? o.miterEave : o.miterSlope;
-    var h = '<div class="floor-title" style="margin-top:14px">톱 각도 (패널을 눕혀 놓고 수직으로 자를 때)</div><div class="cutcards">' +
+    var h = '';
+    if (+S.panel.wMm > 0 && +S.panel.lMm > 0) h += '<div class="floor-title" style="margin-top:14px">패널 까는 그림 (지붕면을 똑바로 마주 본 모습)</div><div class="cutfig" style="align-items:flex-end;gap:24px">' + panelFig('힙 쪽: 위로 갈수록 좁아져요', panelLaySvg(o, S.panel, false)) + panelFig('골(밸리) 쪽: 위로 갈수록 넓어져요', panelLaySvg(o, S.panel, true)) + '</div>' +
+      '<p class="sub">색칠한 것이 패널 한 장이에요. 주황 선을 따라 잘라요. ' + (eave ? '<b>긴 변이 처마와 나란히</b> 눕혀 깔 때: 한 줄 올라갈 때마다 옆으로 <b>' + f(o.step, 0) + 'mm</b>씩 옮겨 가요.' : '<b>긴 변을 처마에서 용마루 쪽으로</b> 세워 깔 때: 패널 한 장 옆으로 갈 때마다 위로 <b>' + f(o.step, 0) + 'mm</b>씩 올라가요.') + ' 검은 숫자는 자른 뒤 긴 변과 짧은 변, 주황 숫자는 밀리는 길이(mm)예요.' + (o.shortE > 0 ? '' : ' 지금은 한 장으로 모자라서 이음 조각이 필요해요.') + '</p>';
+    h += '<div class="floor-title" style="margin-top:14px">톱 각도 (패널을 눕혀 놓고 수직으로 자를 때)</div><div class="cutcards">' +
       card(f(o.bevel, 2), '°', '베벨 각 (톱날 기울기)') + card(f(ref, 2), '°', '마이터 각 (긴 변을 가이드에 댈 때)') + card(f(o.hipSlope, 2), '°', '힙·골 경사각 (수평 기준)') + '</div>' +
       '<div class="floor-title" style="margin-top:14px">그 밖의 각도</div><div class="cutcards">' +
       card(f(o.faceEave, 2), '°', '지붕면 위 힙 선 (처마선 기준)') + card(f(o.faceSlope, 2), '°', '지붕면 위 힙 선 (경사선 기준)') + card(f(o.dihedral, 2), '°', '두 지붕면 사이 각') + card('45', '°', '위에서 본 힙 각도') + '</div>' +
       '<div class="floor-title" style="margin-top:14px">두께 ' + f(+S.panel.thkMm, 0) + 'mm 보정</div><div class="cutcards">' +
       card(f(eave ? o.diffEave : o.diffSlope, 1), 'mm', (eave ? '처마선 방향' : '경사 방향') + ' 길이 차이') + card(f(o.diffPerp, 1), 'mm', '절단선에 직각 방향 차이') + card(f(o.vert, 1), 'mm', '수직 두께') + '</div>' +
+      '<div class="cutfig" style="align-items:flex-end;gap:24px">' + panelFig('힙 단면 — 톱날 ' + f(o.bevel, 1) + '°', panelSecSvg(o, false)) + panelFig('골(밸리) 단면 — 톱날 ' + f(o.bevel, 1) + '°', panelSecSvg(o, true)) + '</div>' +
       '<p class="sub">골(밸리, 오목)은 패널 아랫면이 윗면보다 위 값만큼 길게, 힙(볼록)은 반대로 윗면이 길게 잘려요. 합판만 자를 때는 두께에 11.1을 넣으세요. 두 쪽 패널은 값이 같고 기울이는 방향만 반대예요.</p>';
     if (+S.panel.wMm > 0 && +S.panel.lMm > 0) {
       h += '<div class="floor-title" style="margin-top:14px">패널 한 장 모양 (' + f(+S.panel.wMm, 0) + ' × ' + f(+S.panel.lMm, 0) + ')</div><div class="cutcards">' +
@@ -3445,7 +3489,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 6.2</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 6.3</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
