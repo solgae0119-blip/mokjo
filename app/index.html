@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 6.4</title>
+<title>목조주택·자재 산출 VER 6.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -434,7 +434,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 6.4</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 6.5</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -1004,6 +1004,8 @@ const Engine = (() => {
   const MM_PER_INCH = 25.4, INCH_PER_FT = 12, MM_PER_FT = 304.8, FT2_PER_PYEONG = 35.583;
   const JOIST_MM = { 0: 0, 1: 286, 2: 235, 3: 184, 4: 140 };
   const wasteFactor = (pct) => (100 + Math.max(0, +pct || 0)) / 100;
+  // 간격 나누기 공통 규칙: 길이 ÷ 간격을 올림(칸 수) + 1 (끝에 서는 것까지)
+  const spacedCount = (mm, spMm) => (mm > 0 && spMm > 0 ? Math.ceil(mm / spMm - 1e-9) + 1 : 0);
 
   const isOn = (i, f) => !(i.floorOn && i.floorOn[f] === false);
   function plateHeaderMm(i, f) {
@@ -1019,7 +1021,7 @@ const Engine = (() => {
     if (!isOn(i, r.floor)) return { inch: 0, feet: 0, stud: 0, areaFt2: 0, insulFt2: 0, pyeong: 0 };
     const inch = r.lengthMm / MM_PER_INCH;
     const feet = inch / INCH_PER_FT;
-    const stud = inch / i.studIntervalIn + (r.openings + r.corners) * i.openingCornerOption;
+    const stud = spacedCount(r.lengthMm, i.studIntervalIn * MM_PER_INCH) + (r.openings + r.corners) * i.openingCornerOption;
     const hf = compat === 'excel' ? 1 : r.floor;
     const areaFt2 = (studLengthFt(i, hf) + plateHeaderMm(i, hf) / MM_PER_FT) * feet;
     const insulFt2 = studLengthFt(i, r.floor) * feet;
@@ -1192,8 +1194,8 @@ const Engine = (() => {
     add('HDG83mmx3"', ((o.floorPyeong || 0) / 4) * waste);
     add('HDG64mmx2"', (((osb + m716 + roofOsb + osb516 + m516 + tg) * 80) / 2000) * waste);
     add('아연도금피스_300mm', man('아연도금피스_300mm'));
-    const anchorMm = compat === 'excel' ? [1, 2, 3].reduce((a, f) => a + (on(f) ? r.rows.filter((x) => x.input.floor === f).reduce((s, x) => s + x.input.lengthMm, 0) : 0), 0) : (on(1) ? r.rows.filter((x) => x.input.floor === 1).reduce((s, x) => s + x.input.lengthMm, 0) : 0);
-    const anchors = anchorMm / (o.anchorSpacingMm || 700);
+    const anchorMm = compat === 'excel' ? [1, 2, 3].reduce((a, f) => a + (on(f) ? r.rows.filter((x) => x.input.floor === f).reduce((s, x) => s + x.input.lengthMm, 0) : 0), 0) : 0, asp = o.anchorSpacingMm || 700;
+    const anchors = compat === 'excel' ? anchorMm / asp : (on(1) ? r.rows.filter((x) => x.input.floor === 1).reduce((s, x) => s + spacedCount(x.input.lengthMm, asp), 0) : 0);
     add('세트앙카볼트5"', anchors);
     add('세트앙카볼트와셔50mm', anchors);
     ex.filter((e) => e.spec).forEach((e) => out.push({ spec: e.spec, boardLenFt: e.len, piecesPerBoard: 1, qty: e.qty || 0, unitPriceWon: (prices[e.spec] || 0) * e.len, amountWon: (prices[e.spec] || 0) * e.len * (e.qty || 0) }));
@@ -1208,7 +1210,7 @@ const Engine = (() => {
       if (!(q.spanMm > 0) || !(q.widthMm > 0)) return;
       const I = Math.ceil(q.spanMm / MM_PER_INCH / INCH_PER_FT - 1e-9), K = joistBoardLen(I);
       const sp = q.spacingIn > 0 ? q.spacingIn : 16;
-      const count = ((q.widthMm / MM_PER_INCH / sp + 1) * (q.mult > 0 ? q.mult : 1)) * (I > 10 ? 1 : 0.5);
+      const count = (spacedCount(q.widthMm, sp * MM_PER_INCH) * (q.mult > 0 ? q.mult : 1)) * (I > 10 ? 1 : 0.5);
       const a = I * (q.widthMm / MM_PER_FT);
       areaFt2 += a; m2 += (q.spanMm * q.widthMm) / 1e6;
       rows.push({ I, K, count, areaFt2: a });
@@ -1278,7 +1280,7 @@ const Engine = (() => {
       const hip = q.type === 'hip', K = q.type === 'gable' || hip ? (q.runMm / q.qty - 19) / MM_PER_INCH : q.runMm / MM_PER_INCH, M = K / INCH_PER_FT;
       const O = M / cos + s21, P = roofBoards(O, lapFtOf(R)), Q = P.length ? P[0] : 0, S = M * tan, U = hip ? 0 : (M * S) / 2 * q.qty;
       const W = q.lengthMm / MM_PER_INCH, Y = W / INCH_PER_FT, sp = R.spacingIn > 0 ? R.spacingIn : 16;
-      const AA = hip ? (W / sp + 1) / 2 * q.qty : O < 10 ? (W / sp + 1) / 2 : (W / sp + 1) * q.qty;
+      const nn = spacedCount(q.lengthMm, sp * MM_PER_INCH), AA = hip ? nn / 2 * q.qty : O < 10 ? nn / 2 : nn * q.qty;
       const AE = Math.ceil(O * Y * q.qty * (hip ? (q.hipK > 0 ? q.hipK : 1) : 1) - 1e-9), AI = Math.ceil((M / cos) * Y * q.qty - 1e-9), AK = hip ? Y * q.qty + s21 * q.qty + M * q.qty + s21 * 2 : O * q.qty * 2 + Y * q.qty;
       rows.push({ idx: qi, rafterFt: O, boardFt: P.length > 1 ? P.join('+') : Q, rafters: AA, areaFt2: AE });
       rafterQty += AA; ridgeQty += R.ridgeLenFt > 0 ? Y / R.ridgeLenFt : 0; areaFt2 += AE; ceilFt2 += AI; fasciaFt += AK; gableFt2 += U;
@@ -1294,7 +1296,7 @@ const Engine = (() => {
     const sheetArea = areaFt2 + (R.floorAdd ? floorAreaFt2 || 0 : 0);
     return { rows, mats, areaFt2, m2: areaFt2 / 10.7639, pyeong: areaFt2 / 35.5, ceilFt2, fasciaFt, gableFt2, rafters: rafterQty * waste, ridge: ridgeN, osbSheets: (areaFt2 / 32) * waste, sheetRolls: (sheetArea / 97.0025) * waste };
   }
-  return { roofCalc, JOIST_SPEC, floorJoists, extraMaterials, ptMaterials, atticHeight, computeWalls, wasteFactor, studMaterials, groupMaterials, DEFAULT_PRICE, DOOR_TYPES, doorRow, windowRow, openingTotals, openingMaterials, trimLengths };
+  return { spacedCount, roofCalc, JOIST_SPEC, floorJoists, extraMaterials, ptMaterials, atticHeight, computeWalls, wasteFactor, studMaterials, groupMaterials, DEFAULT_PRICE, DOOR_TYPES, doorRow, windowRow, openingTotals, openingMaterials, trimLengths };
 })();
 
 </script>
@@ -1970,7 +1972,7 @@ const Engine = (() => {
       var H = st.riseMm > 0 ? st.riseMm : (S.floorHeightMm[st.from] || 0) + ST_FLOOR_MM; if (!(H > 0)) return;
       var tr = Math.min(st.targetRiseMm > 0 ? st.targetRiseMm : 180, 180), T = st.treadMm > 0 ? st.treadMm : 260;
       var n = Math.max(2, Math.ceil(H / tr - 1e-9)), R = H / n, treads = n - 1, run = treads * T, len = Math.sqrt(H * H + run * run), lenFt = len / 304.8;
-      var strs = Math.floor(W / ST_SPACING_MM) + 1, pcs = Math.ceil(lenFt / 20 - 1e-9), L = pcs > 1 ? 20 : bl(lenFt);
+      var strs = Engine.spacedCount(W - 38, ST_SPACING_MM), pcs = Math.ceil(lenFt / 20 - 1e-9), L = pcs > 1 ? 20 : bl(lenFt);
       push('2x12x', '계단 스트링어 2x12 ×' + L + 'ft', L, strs * pcs * n0 * w);
       var Lt = 16, per = Math.max(1, Math.floor(Lt * 304.8 / W));
       push('2x6x', '계단 디딤판 2x6 ×' + Lt + 'ft', Lt, Math.ceil(treads * 2 * n0 / per) * w);
@@ -2014,7 +2016,7 @@ const Engine = (() => {
     var C = S.ceilJ, sp = C.spacingIn > 0 ? C.spacingIn : 16, area = 0;
     C.rows.forEach(function (q) {
       if (!(q.spanMm > 0) || !(q.widthMm > 0)) return;
-      var I = q.spanMm / 304.8, K = I >= 19 ? 20 : I >= 17 ? 18 : 16, cnt = q.widthMm / 25.4 / sp + 1;
+      var I = q.spanMm / 304.8, K = I >= 19 ? 20 : I >= 17 ? 18 : 16, cnt = Engine.spacedCount(q.widthMm, sp * 25.4);
       mats.push({ spec: C.spec, boardLenFt: K, piecesPerBoard: 1, qty: cnt * w, unitPriceWon: (S.prices[C.spec] || 0) * K, amountWon: (S.prices[C.spec] || 0) * K * cnt * w });
       area += I * q.widthMm / 304.8; txt.push((q.floor || 1) + '층 천정 장선 ' + C.spec.replace(/x$/, '') + ' <b>' + fmt(cnt, 1) + '</b>개 (' + K + 'ft)');
     });
@@ -2378,7 +2380,7 @@ const Engine = (() => {
     var half = w <= 1800 ? 1 : (w <= 2400 ? 2 : 3), hdrLen = w + half * 2 * 38 + (+C.clearMm || 0);
     var layers = +S.opt.headerLayers || 1, hn = +(String(S.opt.headerSpec).match(/2x(\d+)/) || [0, 10])[1], hd = hn * 25.4 - (hn <= 6 ? 12.7 : 19.05);
     var top = (win ? (+C.sillMm || 0) + h : h) + (+C.hClearMm || 0), stud = +C.studMm || Math.round((window.__studMms || {})[+C.floor || 1] || 0), o = { hdrLen: hdrLen, half: half, jacks: half * 2, jackLen: top, hd: hd, layers: layers };
-    o.crip = stud > 0 ? Math.max(0, stud - top - hd) : null; o.cripN = Math.floor(w / 406.4) + 1;
+    o.crip = stud > 0 ? Math.max(0, stud - top - hd) : null; o.cripN = Engine.spacedCount(w - 38, 406.4);
     o.sill = win ? Math.max(0, (+C.sillMm || 0) - 38) : null;
     return o;
   }
@@ -3492,7 +3494,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 6.4</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 6.5</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
