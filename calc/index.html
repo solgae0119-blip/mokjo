@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 1.9</title>
+<title>목조 계산기 VER 2.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 1.9</small></h1>
+  <h1>목조 계산기<small>VER 2.0</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -136,6 +136,10 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <ul><li><b>2700 mm Stair</b>: 층 높이로 단수 → 챌판 높이 → 디딤판 수 → 디딤판 너비 → 수평 길이 → 옆판(스트링어) 길이 → 각도</li>
 <li><b>Circ</b>: 지름을 넣고 누르면 원둘레 → 면적. <b>2nd Circ (Arc)</b>: 각도를 넣으면 그 지름의 호 길이 → 현 길이</li>
 <li><b>Stud</b>: 벽 길이를 넣으면 스터드 개수 (양 끝 포함)</li></ul>
+<h3>호의 반지름 (호폭 · 호높이)</h3>
+<ul><li>호 양 끝을 이은 직선 길이가 <b>폭</b>, 그 절반 지점에서 호까지가 <b>높이</b>예요.</li>
+<li><b>2400 mm 2nd Run</b>(호폭), <b>300 mm 2nd Rise</b>(호높이) → 반지름 2,550 mm</li>
+<li>이어서 <b>=</b>를 누르면 호 길이 → 호 각도가 차례로 나와요.</li></ul>
 <h3>삼각함수 (sin · cos · tan)</h3>
 <ul><li><b>설정 → 길이·너비·높이 버튼</b>에서 sin · cos · tan을 고르면 그 세 버튼이 바뀌어요.</li>
 <li>각도(°)를 먼저 넣고 눌러요: <b>30 sin</b> = 0.5, <b>3600 mm × 30 tan =</b> → 2,078.5 mm</li>
@@ -305,6 +309,22 @@ function trig(f,inv){
   S.lab=inv?f+'⁻¹ '+nf(x.v,6):f+' '+nf(x.v,4)+'°';
   S.x=y;S.mode='result';S.cyc={k:null,i:0};log(S.lab+' =',fs(y));
 }
+/* 호: 폭(현)과 가운데 높이 → 반지름 */
+function seg(w){
+  const e=inputVal(),V=S.vars;
+  if(e){
+    const x=lenOf(e);if(!(x.v>0))throw '0보다 큰 길이를 넣어 주세요';
+    if(w==='c'){if(V.sc&&V.sh)V.sh=null;V.sc=x}else V.sh=x;
+    S.cyc={k:null,i:0};
+    if(!V.sc||!V.sh){setFn(x,w==='c'?'호 폭 저장 → 호높이':'호 높이 저장 → 호폭');return}
+    log('호 폭 '+fs(V.sc)+' · 높이',fs(V.sh));
+  }
+  if(!V.sc)throw '호 폭을 넣고 2nd Run';
+  if(!V.sh)throw '호 높이를 넣고 2nd Rise';
+  const C=V.sc.v,H=V.sh.v,R=C*C/(8*H)+H/2,A=4*Math.atan2(2*H,C);
+  S.gl=[{l:'호 반지름',x:{v:R,d:1}},{l:'호 길이',x:{v:R*A,d:1}},{l:'호 각도',x:{v:A/RAD,d:0,ang:true}}];
+  cycle('seg',S.gl);
+}
 function inputVal(){return (S.mode==='entry'||S.mode==='result')?commit():null}
 
 const F={
@@ -361,6 +381,7 @@ function press(id){
     const fresh=S.mode!=='op';const b=commit();
     if(S.op&&fresh){const r=chk(arith(S.acc,S.op,b));S.acc=r;S.x=r}else if(fresh||S.acc===null){S.acc={...b,ang:undefined}}
     S.op=id;S.mode='op';S.lab='';S.cyc={k:null,i:0};return}
+  if(id==='='&&S.op===null&&S.mode==='fn'&&S.cyc.k==='seg'){cycle('seg',S.gl);return}
   if(id==='='){if(S.op===null){commit();S.mode='result';return}
     const b=S.mode==='op'?S.acc:commit();const a=S.acc;const r=chk(arith(a,S.op,b));
     log(`${fs(a)} ${OPS[S.op]} ${fs(b)} =`,fs(r));S.x=r;S.acc=null;S.op=null;S.mode='result';S.lab='';return}
@@ -379,6 +400,7 @@ function press(id){
   }
   if(id==='L'&&sh){unitKey('py');return}
   if(id==='W'&&sh){unitKey('jae');return}
+  if(sh&&(id==='run'||id==='rise')){seg(id==='run'?'c':'h');return}
   if(['pitch','rise','run','diag'].includes(id)){tri(id,sh);return}
   if(id==='circ'&&sh){F.arc();return}
   F[id==='hipv'?'hip':id]();
@@ -388,7 +410,7 @@ function press(id){
 
 /* ---------- keypad ---------- */
 const K=[
- ['pitch','Pitch','물매','f'],['rise','Rise','','f'],['run','Run','','f'],['diag','Diag','','f'],['hipv','Hip/V','','f'],
+ ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','','f'],['hipv','Hip/V','','f'],
  ['2nd','2nd','','s'],['stair','Stair','','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
  ['L','Length','평','f'],['W','Width','재','f'],['H','Height','','f'],['%','%','√x','o'],['bk','⌫','x²','o'],
  ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','','u'],
