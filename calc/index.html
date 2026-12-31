@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 2.5</title>
+<title>목조 계산기 VER 2.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 2.5</small></h1>
+  <h1>목조 계산기<small>VER 2.6</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -175,6 +175,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <h3>계단 상세 (2nd Stair)</h3>
 <ul><li><b>Total Rise</b>(총 높이, 마감~마감), <b>Stair Width</b>(계단 폭), <b>Total Run</b>(계단실 길이), 계단실 폭을 넣으면 <b>들어가는지</b>를 맨 위에 보여줘요. 안 들어가면 계단참을 나누거나 디딤을 줄여서 다시 맞춰 봐요.</li>
 <li>숫자 칸에는 계산식도 돼요: <b>2400+300+45</b>, <b>8ft6in</b>(mm로 바뀜). 답은 칸 아래에 바로 보여요.</li>
+<li>자리가 남으면 디딤을 280까지 넓히고, 그래도 남으면 단을 늘려 한 단 높이를 낮춰요. <b>더 고치기</b>에서 디딤을 직접 넣으면 그 값 그대로 계산해요.</li>
 <li>참 나누기 목록에서 하나를 누르면 그 배치의 그림과 치수를 볼 수 있어요. 다시 누르면 자동으로 돌아가요.</li>
 <li>안쪽 디딤은 부채꼴로 나눈 참의 안쪽 모서리에서 300 mm 떨어진 곳의 너비예요.</li></ul>
 <h3>힙·밸리 각 (힙각)</h3>
@@ -672,7 +673,7 @@ const ST0={type:'auto',H:2700,L:0,B:0,W:900,T:0,maxR:180,D:0,tThk:19,lThk:57,sla
 let ST={...ST0},stSel=null;
 try{const v=JSON.parse(localStorage.getItem(SKEY+'-stair')||'{}');for(const k in ST0)if(typeof v[k]===typeof ST0[k])ST[k]=v[k]}catch(e){}
 const TN={straight:'일자',L:'ㄱ자',U:'U자'};
-function stRun(type,split,T){return SE.stair({type,split,cross:-1,span:0,H:ST.H,W:ST.W,T,maxR:ST.maxR,D:ST.D,Lmax:ST.L,Bmax:ST.B,tThk:ST.tThk,lThk:ST.lThk,slab:ST.slab,headStep:0,headMin:ST.headMin})}
+function stRun(type,split,T,o){return SE.stair({type,split,cross:-1,span:0,H:ST.H,W:ST.W,T,maxR:ST.maxR,D:ST.D,Lmax:ST.L,Bmax:ST.B,tThk:ST.tThk,lThk:ST.lThk,slab:ST.slab,headStep:0,headMin:ST.headMin,...o})}
 function stRows(T){
   const out=[];
   for(const ty of ST.type==='auto'?['straight','L','U']:[ST.type])for(const s of ty==='straight'?[0]:ty==='L'?[1,2,3,4]:[1,2,3,4,5,6]){
@@ -682,6 +683,14 @@ function stRows(T){
       name:TN[ty]+(ty==='straight'?(pl.s?' · 참 '+pl.s+'개':''):s===1?' · 참 1개':' · 참 '+s+'개로 나눔')+(pl.j?' + 사이 '+pl.j+'단':'')});
   }
   return out;
+}
+/* 자리가 남으면: 디딤을 280까지 넓히고, 그래도 남으면 단을 늘려 한 단을 낮춤(160까지). 디딤을 직접 넣었으면 그대로 */
+function stGrow(x){
+  if(ST.T>0||!(ST.L>0)||!x.pl.fit)return x;
+  const s=+x.id.replace(/\D/g,''),a=q=>Math.round((q.plan.len-ST.W)/q.T),same=q=>q&&(x.ty!=='L'||ST.B>0||a(q)>=a(x.r))&&!q.err&&q.plan.fit&&q.plan.s===x.pl.s&&q.plan.j===x.pl.j,Tm=Math.max(280,x.r.T);let b=x.r;
+  for(let t=Tm;t>x.r.T;t--){const q=stRun(x.ty,s,t);if(same(q)&&q.n===x.r.n){b=q;break}}
+  if(b.T>=Tm-1e-6)for(let n=b.n+1;ST.H/n>=160-1e-9;n++){const q=stRun(x.ty,s,Tm,{maxR:ST.H/n+1e-6});if(!same(q)||q.n!==n)break;b=q}
+  return b===x.r?x:{...x,r:b,pl:b.plan,dl:ST.L-b.plan.len,dw:ST.B>0?ST.B-b.plan.wid:null,was:x.r};
 }
 const stBest=rs=>rs.filter(x=>x.pl.fit).sort((a,b)=>(a.narrow-b.narrow)||(a.s-b.s))[0];
 const n0=x=>Math.round(x).toLocaleString('en-US');
@@ -701,16 +710,18 @@ function stCalc(){
   const sel=stSel&&rows.find(x=>x.id===stSel);if(sel)pick=sel;else stSel=null;
   let alt='';
   if(!sel&&!free&&pick.pl.fit&&pick.ty!=='straight'&&pick.s>1)for(let t=Math.ceil(T)-1;t>=250&&!alt;t--)for(const ty of ST.type==='auto'?['L','U']:[ST.type]){const q=stRun(ty,1,t);if(q&&!q.err&&q.plan.fit){alt='<br>디딤을 '+t+' mm로 줄이면 참을 안 나눠도 돼요'+(ST.type==='auto'?' ('+TN[ty]+')':'')+'.';break}}
+  if(T===T0)pick=stGrow(pick);
   const r=pick.r,pl=pick.pl,need='필요한 자리 '+n0(pl.len)+' × '+n0(pl.wid);
   const nar=pick.narrow?'<br>⚠ 안쪽 디딤이 '+n0(pick.inn)+' mm로 좁아요.':'';
+  const w=pick.was,grow=w?'자리가 남아서 '+[r.T>w.T?'디딤을 '+n0(w.T)+' → '+n0(r.T)+' mm로 넓혔':'',r.n>w.n?'단을 '+w.n+' → '+r.n+'단으로 늘려 한 단을 '+w.R.toFixed(1)+' → '+r.R.toFixed(1)+' mm로 낮췄':''].filter(Boolean).join('고, ')+'어요.<br>':'';
   const cut=T<T0?'디딤을 '+n0(T0)+' → '+n0(T)+' mm로 줄였어요. ':'';
   if(free)set('',need+' mm',pick.name+'<br>Total Run과 계단실 폭을 넣으면 들어가는지 알려 드려요.'+nar);
   else if(pl.fit){
     const left=[pick.dl!=null?'길이 '+n0(pick.dl):'',pick.dw!=null?'폭 '+n0(pick.dw):''].filter(Boolean).join(', ')+' mm 남음';
-    set(cut||pick.narrow?'mid':'ok',cut?'△ 디딤을 줄이면 들어가요':pick.ty!=='straight'&&pick.s>1?'✓ 참을 '+pick.s+'개로 나누면 들어가요':'✓ 들어가요',pick.name+' · '+need+'<br>'+cut+left+nar+alt);
+    set(cut||pick.narrow?'mid':'ok',cut?'△ 디딤을 줄이면 들어가요':pick.ty!=='straight'&&pick.s>1?'✓ 참을 '+pick.s+'개로 나누면 들어가요':'✓ 들어가요',pick.name+' · '+need+'<br>'+cut+grow+left+nar+alt);
   }else set('ng','✕ '+(sel&&auto?'이 배치는 ':'')+'안 들어가요',(short(pick)||'자리')+' mm 모자라요.<br>'+pick.name+' · '+need+(sel&&auto?'':'<br>단높이 '+n0(r.LAW_R)+' 이하, 디딤 250 이상으로 맞춰 본 결과예요.')+nar);
   const hyp=Math.hypot(r.T,r.R),left=ST.bw-r.T*r.R/hyp,k=Math.floor((ST.H-ST.slab-ST.headMin)/r.R+1e-9);
-  let h='<h3>참 나누기 비교 (디딤 '+n0(T)+')</h3>'+rows.map(x=>'<button class="str'+(x===pick?' on':'')+'" data-r="'+x.id+'"><span>'+x.name+'</span><small>'+n0(x.pl.len)+' × '+n0(x.pl.wid)+(x.inn?' · 안쪽 디딤 '+n0(x.inn)+(x.narrow?' 좁음':''):'')+'</small><em class="'+(free?'':x.pl.fit?'y':'n')+'">'+(free?'':x.pl.fit?'들어감':'✕ '+short(x).replace(', ','<br>'))+'</em></button>').join('');
+  let h='<h3>참 나누기 비교 (디딤 '+n0(T)+' 기준)</h3>'+rows.map(x=>'<button class="str'+(x.id===pick.id?' on':'')+'" data-r="'+x.id+'"><span>'+x.name+'</span><small>'+n0(x.pl.len)+' × '+n0(x.pl.wid)+(x.inn?' · 안쪽 디딤 '+n0(x.inn)+(x.narrow?' 좁음':''):'')+'</small><em class="'+(free?'':x.pl.fit?'y':'n')+'">'+(free?'':x.pl.fit?'들어감':'✕ '+short(x).replace(', ','<br>'))+'</em></button>').join('');
   h+='<h3>위에서 본 배치</h3>'+tlPlanSvg(r,{T:r.T,W:ST.W,D:ST.D})+'<p class="note">숫자는 디딤 순서, 노란 칸은 계단참과 마감 높이(mm)예요.</p>';
   h+='<h3>치수 (mm)</h3><table><tr><td>챌판</td><td>'+r.n+'단 × '+r.R.toFixed(1)+'</td></tr><tr><td>디딤</td><td>'+r.treads+'개 × '+n0(r.T)+'</td></tr><tr><td>경사</td><td>'+r.ang.toFixed(1)+'°</td></tr><tr><td>첫 단 옆판 밑 자르기</td><td>'+r.riserCut.toFixed(1)+'</td></tr><tr><td>옆판 따낸 뒤 남는 폭</td><td>'+n0(left)+'</td></tr></table>';
   if(r.flights.length)h+='<h3>옆판</h3><table><tr><th>구간</th><th>디딤</th><th>수평</th><th>높이</th><th>옆판 길이</th></tr>'+r.flights.map((g,i)=>'<tr><td>'+(g.kind==='c'?'참 사이':(i+1)+'구간')+'</td><td>'+g.n+'</td><td>'+n0(g.run)+'</td><td>'+n0(g.h0)+'→'+n0(g.h1)+'</td><td>'+n0(g.n*hyp)+'</td></tr>').join('')+'</table>';
