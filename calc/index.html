@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 2.9</title>
+<title>목조 계산기 VER 3.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 2.9</small></h1>
+  <h1>목조 계산기<small>VER 3.0</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -179,6 +179,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li>숫자 칸에는 계산식도 돼요: <b>2400+300+45</b>, <b>8ft6in</b>(mm로 바뀜). 답은 칸 아래에 바로 보여요.</li>
 <li>자리가 남으면 디딤을 280까지 넓히고, 그래도 남으면 단을 늘려 한 단 높이를 낮춰요. <b>더 고치기</b>에서 디딤을 직접 넣으면 그 값 그대로 계산해요.</li>
 <li><b>1층·2층 바닥 마감</b> 두께를 넣으면 Stringer의 첫 단과 마지막 단 높이를 맞춰 줘요. 총 높이를 골조에서 쟀으면 <b>골조 ~ 골조</b>를 고르세요.</li>
+<li>그림 위 버튼으로 U자는 <b>왼쪽·오른쪽 어디서 시작</b>할지, ㄱ자는 어느 쪽으로 꺾을지 고를 수 있어요.</li>
 <li>참 나누기 목록에서 하나를 누르면 그 배치의 그림과 치수를 볼 수 있어요. 다시 누르면 자동으로 돌아가요.</li>
 <li>안쪽 디딤은 부채꼴로 나눈 참의 안쪽 모서리에서 300 mm 떨어진 곳의 너비예요.</li></ul>
 <h3>힙·밸리 각 (힙각)</h3>
@@ -658,6 +659,7 @@ const SE=(function(){
       for (k = 0; k < pl.b; k++) put(box(gx, D + k * T, W, T), 'f');
     }
     var mx = 0, my = 0; sh.forEach(function (q) { q.p.forEach(function (v) { mx = Math.max(mx, v[0]); my = Math.max(my, v[1]); }); });
+    if (P.flip) sh.forEach(function (q) { q.p = q.p.map(function (v) { return [mx - v[0], v[1]]; }); }); // 좌우 바꾸기
     var pad = 60, fs = Math.max(70, Math.min(T, W) * 0.36);
     var body = sh.map(function (q) {
       var fill = q.k === 'L' ? 'var(--warn-bg)' : q.k === 'c' ? 'var(--soft)' : 'var(--surface)', lab = q.k === 'L' ? '참 ' + Math.round(q.i * R) : String(q.i);
@@ -672,7 +674,7 @@ const SE=(function(){
   }
 
 const KBM=window.matchMedia&&matchMedia('(pointer: coarse)').matches?'none':'decimal';
-const ST0={type:'auto',base:'fin',H:2700,f1:0,f2:0,L:0,B:0,W:900,T:0,maxR:180,D:0,tThk:19,lThk:57,slab:300,headMin:2100,bw:286};
+const ST0={type:'auto',side:'L',base:'fin',H:2700,f1:0,f2:0,L:0,B:0,W:900,T:0,maxR:180,D:0,tThk:19,lThk:57,slab:300,headMin:2100,bw:286};
 let ST={...ST0},stSel=null;
 try{const v=JSON.parse(localStorage.getItem(SKEY+'-stair')||'{}');for(const k in ST0)if(typeof v[k]===typeof ST0[k])ST[k]=v[k]}catch(e){}
 const TN={straight:'일자',L:'ㄱ자',U:'U자'};
@@ -728,7 +730,7 @@ function stCalc(){
   }else set('ng','✕ '+(sel&&auto?'이 배치는 ':'')+'안 들어가요',(short(pick)||'자리')+' mm 모자라요.<br>'+pick.name+' · '+need+(sel&&auto?'':'<br>단높이 '+n0(r.LAW_R)+' 이하, 디딤 250 이상으로 맞춰 본 결과예요.')+nar);
   const hyp=Math.hypot(r.T,r.R),left=ST.bw-r.T*r.R/hyp,k=Math.floor((stH()-ST.slab-ST.headMin)/r.R+1e-9);
   let h='<h3>참 나누기 비교 (디딤 '+n0(T)+' 기준)</h3>'+rows.map(x=>'<button class="str'+(x.id===pick.id?' on':'')+'" data-r="'+x.id+'"><span>'+x.name+'</span><small>'+n0(x.pl.len)+' × '+n0(x.pl.wid)+(x.inn?' · 안쪽 디딤 '+n0(x.inn)+(x.narrow?' 좁음':''):'')+'</small><em class="'+(free?'':x.pl.fit?'y':'n')+'">'+(free?'':x.pl.fit?'들어감':'✕ '+short(x).replace(', ','<br>'))+'</em></button>').join('');
-  h+='<h3>위에서 본 배치</h3>'+tlPlanSvg(r,{T:r.T,W:ST.W,D:ST.D})+'<p class="note">숫자는 디딤 순서, 노란 칸은 계단참과 마감 높이(mm)예요.</p>';
+  h+='<h3>위에서 본 배치</h3>'+(pick.ty==='straight'?'':'<div class="stc two">'+[['L',pick.ty==='U'?'왼쪽에서 시작':'오른쪽으로 꺾기'],['R',pick.ty==='U'?'오른쪽에서 시작':'왼쪽으로 꺾기']].map(([k,t])=>'<button data-side="'+k+'"'+(ST.side===k?' class="on"':'')+'>'+t+'</button>').join('')+'</div>')+tlPlanSvg(r,{T:r.T,W:ST.W,D:ST.D,flip:pick.ty!=='straight'&&ST.side==='R'})+'<p class="note">숫자는 디딤 순서, 노란 칸은 계단참과 마감 높이(mm)예요.</p>';
   h+='<h3>치수 (mm)</h3><table><tr><td>챌판</td><td>'+r.n+'단 × '+r.R.toFixed(1)+'</td></tr><tr><td>디딤</td><td>'+r.treads+'개 × '+n0(r.T)+'</td></tr><tr><td>경사</td><td>'+r.ang.toFixed(1)+'°</td></tr><tr><td>총 높이 (마감~마감)</td><td>'+n0(stH())+'</td></tr><tr><td>총 높이 (골조~골조)</td><td>'+n0(stH()+ST.f1-ST.f2)+'</td></tr><tr><td>Stringer 남는 부분</td><td>'+n0(left)+'</td></tr></table>';
   const cuts=r.flights.map((g,i)=>{const a=i?ST.lThk:ST.f1,b=i<r.flights.length-1||g.h1<stH()-1?ST.lThk:ST.f2;return {n:g.n,kind:g.kind,first:r.R-ST.tThk+a,last:r.R+ST.tThk-b}});
   if(cuts.length)h+='<h3>Stringer 단 높이 (골조에서)</h3><table class="cut"><tr><th>구간</th><th>첫 단</th><th>가운데 단</th><th>마지막 단</th></tr>'+cuts.map((c,i)=>'<tr><td>'+(c.kind==='c'?'참 사이':(i+1)+'구간')+'</td><td><b>'+n1(c.first)+'</b></td><td>'+(c.n>1?n1(r.R):'–')+'</td><td><b>'+n1(c.last)+'</b></td></tr>').join('')+'</table><p class="note">첫 단은 골조 바닥에서 첫 디딤판 밑까지, 마지막 단은 맨 위 디딤판 밑에서 위쪽 골조 바닥까지예요. 이렇게 자르면 마감한 뒤 모든 단이 '+n1(r.R)+'로 같아져요.'+(ST.f1||ST.f2?'':' 지금은 바닥 마감이 0이에요. 위에 1층·2층 바닥 마감을 넣어 주세요.')+'</p>';
@@ -753,7 +755,8 @@ function openStair(){
 }
 const stSave=()=>{try{localStorage.setItem(SKEY+'-stair',JSON.stringify(ST))}catch(e){}};
 $('shStair').addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;const v=e.target.value===''&&!e.target.dataset.on?0:evx(e.target.value);if(isNaN(v))return;ST[k]=v>0?v:0;if(k==='H')delete S.vars.stair;stSel=null;stSave();stCalc()});
-$('shStair').addEventListener('click',e=>{const bs=e.target.closest('[data-b]');if(bs){ST.base=bs.dataset.b;stSave();stDraw();return}
+$('shStair').addEventListener('click',e=>{const sd=e.target.closest('[data-side]');if(sd){ST.side=sd.dataset.side;stSave();stCalc();return}
+  const bs=e.target.closest('[data-b]');if(bs){ST.base=bs.dataset.b;stSave();stDraw();return}
   const t=e.target.closest('[data-t]'),r=e.target.closest('[data-r]');
   if(t){ST.type=t.dataset.t;stSel=null;stSave();stDraw()}
   else if(r){stSel=stSel===r.dataset.r?null:r.dataset.r;stCalc()}});
