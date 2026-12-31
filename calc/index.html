@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 4.0</title>
+<title>목조 계산기 VER 4.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 4.0</small></h1>
+  <h1>목조 계산기<small>VER 4.1</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -183,7 +183,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <h3>계단 · 원 · 스터드</h3>
 <ul><li><b>2700 mm Stair</b>: 층 높이로 단수 → 챌판 높이 → 디딤판 수 → 디딤판 너비 → 수평 길이 → Stringer 길이 → 각도</li>
 <li><b>Circ</b>: 지름을 넣고 누르면 원둘레 → 면적. <b>2nd Circ (Arc)</b>: 각도를 넣으면 그 지름의 호 길이 → 현 길이</li>
-<li><b>Stud</b>: 벽 길이를 넣으면 스터드 개수 (양 끝 포함)</li></ul>
+<li><b>Stud</b>: 벽 길이를 넣으면 스터드 개수 (양 끝 포함). 한 번 더 누르면 간격대로 나누고 남는 나머지 길이</li></ul>
 <h3>계단 상세 (2nd Stair)</h3>
 <ul><li><b>Total Rise</b>(총 높이), <b>Stair Width</b>(계단 폭), <b>Total Run</b>(계단실 길이), 계단실 폭을 넣으면 <b>들어가는지</b>를 맨 위에 보여줘요. 안 들어가면 계단참을 나누거나 디딤을 줄여서 다시 맞춰 봐요.</li>
 <li>숫자 칸에는 계산식도 돼요: <b>2400+300+45</b>, <b>8ft6in</b>(mm로 바뀜). 답은 칸 아래에 바로 보여요.</li>
@@ -417,9 +417,14 @@ const F={
     if(e)S.cyc={k:null,i:0};cycle('circ',[{l:'원둘레 (지름 '+fs(S.vars.dia)+')',x:{v:Math.PI*D,d:1}},{l:'원 면적',x:{v:Math.PI*D*D/4,d:2}}])},
   arc(){const e=inputVal();if(!S.vars.dia)throw '먼저 지름을 넣고 Circ';if(e)S.vars.arc=e.v;if(S.vars.arc==null)throw '각도를 넣고 Arc';const D=S.vars.dia.v,a=S.vars.arc;
     if(e)S.cyc={k:null,i:0};cycle('arc',[{l:'호 길이 '+nf(a,2)+'°',x:{v:Math.PI*D*a/360,d:1}},{l:'현 길이 '+nf(a,2)+'°',x:{v:D*Math.sin(a*RAD/2),d:1}}])},
-  stud(){if(S.mode==='fn'&&S.lab.startsWith('스터드 개수'))return;
+  stud(){const T=S.st;
+    if(T&&S.mode==='fn'&&S.x===T.x){                    // 다시 누르면 개수 ↔ 나머지
+      T.i=1-T.i;const full=Math.floor(T.L/cfg.oc+1e-9),rem=Math.max(0,T.L-full*cfg.oc);
+      if(T.i){T.x={v:rem<.05?0:rem,d:1};setFn(T.x,rem<.05?`나머지 없음 · ${full}칸 딱 맞음`:`나머지 · ${nf(cfg.oc,1)} × ${full}칸 빼고`);if(!T.g){T.g=1;log('스터드 나머지 '+fs({v:T.L,d:1}),fs(T.x))}}
+      else{T.x={v:T.n,d:0};setFn(T.x,T.lab)}
+      return}
     const e=inputVal()||(S.mode==='fn'&&S.x.d===1?S.x:null);S.want='stud';let L;if(e)L=lenOf(e).v;else if(S.vars.L)L=S.vars.L.v;else throw '벽 길이를 넣고 = 를 누르세요';
-    const n=Math.ceil(L/cfg.oc-1e-9)+1;setFn({v:n,d:0},'스터드 개수 @'+nf(cfg.oc,0)+' · 벽 '+fs({v:L,d:1}));log('스터드 '+fs({v:L,d:1}),n+' 개')},
+    const n=Math.ceil(L/cfg.oc-1e-9)+1;S.st={L,n,i:0,x:{v:n,d:0},lab:'스터드 개수 @'+nf(cfg.oc,0)+' · 벽 '+fs({v:L,d:1})};setFn(S.st.x,S.st.lab);log('스터드 '+fs({v:L,d:1}),n+' 개')},
   L(){const e=inputVal();if(e)return store('L',lenOf(e),'LENGTH 길이');if(!S.vars.L)throw '길이를 넣고 Length';setFn(S.vars.L,'LENGTH 길이')},
   W(){const e=inputVal();if(e)return store('W',lenOf(e),'WIDTH 너비');const L=S.vars.L,W=S.vars.W;if(!L||!W)throw 'Length와 Width를 넣어 주세요';
     cycle('W',[{l:'바닥 면적 L×W',x:{v:L.v*W.v,d:2}},{l:'둘레 2(L+W)',x:{v:2*(L.v+W.v),d:1}}])},
