@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 3.6</title>
+<title>목조 계산기 VER 3.7</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 3.6</small></h1>
+  <h1>목조 계산기<small>VER 3.7</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -883,11 +883,11 @@ function rfMouth(o,d,wall,drop){
   const y0=y(-L,-o.hap)-fs,y1=Math.max(y(Rr,bt),d*.75)+fs*.6,x1=Rr+fs*6.2;
   const tx=(x,yy,s,an)=>'<text x="'+x+'" y="'+yy+'" font-size="'+fs+'" font-weight="700" fill="var(--ink)" text-anchor="'+(an||'start')+'">'+s+'</text>';
   return '<svg viewBox="'+(-L)+' '+y0+' '+(x1+L)+' '+(y1-y0)+'" style="width:100%;max-height:430px" role="img" aria-label="버드마우스 따기">'+
-    '<rect x="'+(-wall)+'" y="0" width="'+wall+'" height="38" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/><rect x="'+(-wall)+'" y="38" width="'+wall+'" height="38" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/><rect x="'+(-wall)+'" y="76" width="'+wall+'" height="'+Math.max(10,y1-76)+'" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>'+
+    '<rect x="'+(-wall)+'" y="0" width="'+wall+'" height="38" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/><rect x="'+(-wall)+'" y="38" width="'+wall+'" height="38" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/><rect x="'+(-wall)+'" y="76" width="'+wall+'" height="'+Math.max(10,y1-76-fs*1.1)+'" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>'+
     '<polygon points="'+P.map(v=>v.map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="var(--warn-bg)" stroke="var(--ink)" stroke-width="2"/>'+
-    (g?'<rect x="0" y="0" width="'+g+'" height="'+y1+'" fill="#7fe3ff" fill-opacity=".45"/>':'')+
+    (g?'<rect x="0" y="0" width="'+g+'" height="'+(y1-fs*1.1)+'" fill="none" stroke="#7fe3ff" stroke-width="2.5"/><path d="M0 '+(y1-fs*.6)+'H'+g+'M0 '+(y1-fs*.95)+'v'+fs*.7+'M'+g+' '+(y1-fs*.95)+'v'+fs*.7+'" stroke="#7fe3ff" stroke-width="2.5" fill="none"/>':'')+
     '<path d="M'+g+' '+(-o.hapC)+'V0" stroke="var(--accent)" stroke-width="3"/><path d="M'+g+' 0V'+o.heel+'" stroke="#ff7a59" stroke-width="4"/><path d="M'+(-o.seat)+' 0H0" stroke="#7fe3ff" stroke-width="4"/>'+
-    tx(g+fs*.35,-o.hapC*.38,'HAP '+n0(o.hapC))+tx(-o.seat/2,fs*1.15,'앉는 폭 '+n0(o.seat),'middle')+tx(Rr+fs*.4,Math.max(o.heel*.6,fs),'뒤꿈치 '+n0(o.heel))+'<path d="M'+(Rr+fs*.3)+' '+(Math.max(o.heel*.6,fs)-fs*.3)+'L'+(g+4)+' '+o.heel*.5+'" stroke="#ff7a59" stroke-width="1.5"/>'+(g?tx(g+fs*.4,y1-fs*.35,'합판 자리 '+n1(g)):'')+(drop?'<path d="M'+(-L)+' '+(y(-L,-o.hap)-drop)+'L'+Rr+' '+(y(Rr,-o.hap)-drop)+'" stroke="#7fe0a8" stroke-width="2.5" stroke-dasharray="10 6"/>'+'<text x="'+(Rr+fs*.4)+'" y="'+(y(Rr,-o.hap)-drop)+'" font-size="'+fs+'" font-weight="700" fill="#7fe0a8">지붕면</text>':'')+'</svg>';
+    tx(g+fs*.35,-o.hapC*.38,'HAP '+n0(o.hapC))+tx(-fs*.3,fs*1.15,'앉는 폭 '+n0(o.seat),'end')+tx(Rr+fs*.4,Math.max(o.heel*.6,fs),'뒤꿈치 '+n0(o.heel))+'<path d="M'+(Rr+fs*.3)+' '+(Math.max(o.heel*.6,fs)-fs*.3)+'L'+(g+4)+' '+o.heel*.5+'" stroke="#ff7a59" stroke-width="1.5"/>'+(g?tx(g+fs*.4,y1-fs*.25,'합판 자리 '+n1(g)).replace('var(--ink)','#7fe3ff'):'')+(drop?'<path d="M'+(-L)+' '+(y(-L,-o.hap)-drop)+'L'+Rr+' '+(y(Rr,-o.hap)-drop)+'" stroke="#7fe0a8" stroke-width="2.5" stroke-dasharray="10 6"/>'+'<text x="'+(Rr+fs*.4)+'" y="'+(y(Rr,-o.hap)-drop)+'" font-size="'+fs+'" font-weight="700" fill="#7fe0a8">지붕면</text>':'')+'</svg>';
 }
 function rfDraw(){
   const bt=(id,a,k,cur)=>$(id).innerHTML=a.map(([v,t])=>'<button data-rk="'+k+'" data-rv="'+v+'"'+(String(cur)===String(v)?' class="on"':'')+'>'+t+'</button>').join('');
