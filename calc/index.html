@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 2.3</title>
+<title>목조 계산기 VER 2.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 2.3</small></h1>
+  <h1>목조 계산기<small>VER 2.4</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -86,7 +86,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <style>
 .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.on{display:flex}
-.pan{background:#26231f;width:100%;max-width:560px;max-height:calc(92dvh / var(--z,1));overflow:auto;border-radius:18px 18px 0 0;zoom:var(--z,1);padding:16px 18px calc(18px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text}
+.pan{background:#26231f;width:100%;max-width:560px;max-height:calc((92dvh - var(--kph,0px)) / var(--z,1));overflow:auto;border-radius:18px 18px 0 0;zoom:var(--z,1);padding:16px 18px calc(18px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text}
 .pan h2{margin:0 0 10px;font-size:23px;display:flex;justify-content:space-between;align-items:center}
 .pan h3{font-size:19px;color:var(--sec);margin:16px 0 4px}
 .pan p,.pan li{font-size:18px;line-height:1.55;color:#e4dccd}
@@ -104,8 +104,8 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <div class="sheet" id="shSet"><div class="pan"><h2>설정 <button class="x" data-close>닫기</button></h2>
   <label for="sOc">스터드·서까래 간격 (Stud, Jack)</label>
   <select id="sOc"><option value="406.4">16인치 (406 mm)</option><option value="457.2">18인치 (457 mm)</option><option value="609.6">24인치 (610 mm)</option><option value="303">303 mm (1자)</option><option value="455">455 mm</option><option value="600">600 mm</option></select>
-  <label for="sRis">계단 목표 챌판 높이 (mm)</label><input id="sRis" type="number" inputmode="decimal">
-  <label for="sTr">계단 디딤판 너비 (mm)</label><input id="sTr" type="number" inputmode="decimal">
+  <label for="sRis">계단 목표 챌판 높이 (mm)</label><input id="sRis" data-num type="text" autocomplete="off">
+  <label for="sTr">계단 디딤판 너비 (mm)</label><input id="sTr" data-num type="text" autocomplete="off">
   <label for="sFr">인치 분수 정밀도</label>
   <select id="sFr"><option value="8">1/8"</option><option value="16">1/16"</option><option value="32">1/32"</option></select>
   <label for="sFont">글씨체</label>
@@ -144,6 +144,16 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <details><summary>더 고치기</summary><div class="stg" id="stM"></div></details>
 <div id="stO"></div>
 </div></div>
+<div id="kpad" hidden></div>
+<style>
+#kpad{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1c1a18;border-top:1px solid #5a5249;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(5px*var(--z,1));padding:calc(7px*var(--z,1)) calc(8px*var(--z,1)) calc(7px*var(--z,1) + env(safe-area-inset-bottom))}
+#kpad[hidden]{display:none}
+#kpad button{height:calc(48px*var(--z,1));border:0;border-radius:calc(9px*var(--z,1));background:#4a4541;color:#f3ede4;font-size:calc(19px*var(--z,1));font-weight:700;padding:0;white-space:nowrap}
+#kpad button.n{background:#6b645d;font-size:calc(24px*var(--z,1))}#kpad button.d{background:#ffc14d;color:#1c1a18}
+#kpad button:active{filter:brightness(1.25)}
+.sheet{padding-bottom:var(--kph,0px)}
+.exh{display:block;margin-top:3px;color:#ffc14d;font-weight:700;font-size:15px}
+</style>
 <div class="sheet" id="shHelp"><div class="pan"><h2>사용법 <button class="x" data-close>닫기</button></h2>
 <h3>길이 넣기</h3>
 <ul><li>숫자 뒤에 단위 버튼: <b>1200 mm</b>, <b>3.6 m</b>, <b>5 Feet 6 Inch 1 / 2</b> (= 5' 6½")</li>
@@ -163,6 +173,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li><b>Stud</b>: 벽 길이를 넣으면 스터드 개수 (양 끝 포함)</li></ul>
 <h3>계단 상세 (2nd Stair)</h3>
 <ul><li>층 높이와 계단실 크기를 넣으면 <b>들어가는지</b>를 맨 위에 보여줘요. 안 들어가면 계단참을 나누거나 디딤을 줄여서 다시 맞춰 봐요.</li>
+<li>숫자 칸에는 계산식도 돼요: <b>2400+300+45</b>, <b>8ft6in</b>(mm로 바뀜). 답은 칸 아래에 바로 보여요.</li>
 <li>참 나누기 목록에서 하나를 누르면 그 배치의 그림과 치수를 볼 수 있어요. 다시 누르면 자동으로 돌아가요.</li>
 <li>안쪽 디딤은 부채꼴로 나눈 참의 안쪽 모서리에서 300 mm 떨어진 곳의 너비예요.</li></ul>
 <h3>힙·밸리 각 (힙각)</h3>
@@ -655,6 +666,7 @@ const SE=(function(){
     return '<svg viewBox="' + (-pad) + ' ' + (-pad) + ' ' + (mx + pad * 2) + ' ' + (my + pad * 2 + fs * 1.6) + '" style="width:100%;max-width:460px;max-height:420px;color:var(--ink)" role="img" aria-label="계단 평면 배치">' + body + up + '</svg>';
   }
 
+const KBM=window.matchMedia&&matchMedia('(pointer: coarse)').matches?'none':'decimal';
 const ST0={type:'auto',H:2700,L:0,B:0,W:900,T:0,maxR:180,D:0,tThk:19,lThk:57,slab:300,headMin:2100,bw:286};
 let ST={...ST0},stSel=null;
 try{const v=JSON.parse(localStorage.getItem(SKEY+'-stair')||'{}');for(const k in ST0)if(typeof v[k]===typeof ST0[k])ST[k]=v[k]}catch(e){}
@@ -708,7 +720,7 @@ function stCalc(){
 }
 function stDraw(){
   $('stT').innerHTML=[['auto','자동'],['straight','일자'],['L','ㄱ자'],['U','U자']].map(([k,t])=>'<button data-t="'+k+'"'+(ST.type===k?' class="on"':'')+'>'+t+'</button>').join('');
-  const f=([k,t])=>'<div><label for="st_'+k+'">'+t+'</label><input id="st_'+k+'" data-s="'+k+'" type="number" inputmode="decimal" placeholder="'+(k==='T'?cfg.tr:0)+'" value="'+(ST[k]||'')+'"></div>';
+  const f=([k,t])=>'<div><label for="st_'+k+'">'+t+'</label><input id="st_'+k+'" data-s="'+k+'" data-num type="text" autocomplete="off" inputmode="'+KBM+'" placeholder="'+(k==='T'?cfg.tr:0)+'" value="'+(ST[k]||'')+'"></div>';
   $('stI').innerHTML=[['H','층 높이 (마감~마감)'],['W','계단 폭 (한 줄)'],['L','계단실 길이'],['B','계단실 폭']].map(f).join('');
   $('stM').innerHTML=[['T','디딤 (250 이상)'],['maxR','단높이 최대 (180 이하)'],['D','참 깊이 (0=계단 폭)'],['tThk','디딤판 두께'],['lThk','참 마감 두께'],['bw','옆판 나무 폭'],['slab','위층 바닥 두께'],['headMin','머리 높이 기준']].map(f).join('');
   stCalc();
@@ -719,16 +731,60 @@ function openStair(){
   stSel=null;stDraw();$('shStair').classList.add('on');$('shStair').firstElementChild.scrollTop=0;
 }
 const stSave=()=>{try{localStorage.setItem(SKEY+'-stair',JSON.stringify(ST))}catch(e){}};
-$('shStair').addEventListener('input',e=>{const k=e.target.dataset.s;if(!k||(e.target.value===''&&e.target.dataset.prev!=null))return;const v=parseFloat(e.target.value);ST[k]=v>0?v:0;if(k==='H')delete S.vars.stair;stSel=null;stSave();stCalc()});
+$('shStair').addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;const v=e.target.value===''&&!e.target.dataset.on?0:evx(e.target.value);if(isNaN(v))return;ST[k]=v>0?v:0;if(k==='H')delete S.vars.stair;stSel=null;stSave();stCalc()});
 $('shStair').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),r=e.target.closest('[data-r]');
   if(t){ST.type=t.dataset.t;stSel=null;stSave();stDraw()}
   else if(r){stSel=stSel===r.dataset.r?null:r.dataset.r;stCalc()}});
-/* 숫자 칸을 누르면 비우고, 아무것도 안 넣고 나가면 원래 값으로 (자재 앱과 같은 방식) */
-document.addEventListener('focusin',e=>{const i=e.target;if(i.tagName!=='INPUT'||i.type!=='number'||i.dataset.prev!=null||i.value==='')return;
-  i.dataset.prev=i.value;i.dataset.ph=i.placeholder;i.placeholder=i.value;i.value=''});
-const numBack=i=>{if(i.dataset.prev==null)return;const v=i.dataset.prev;i.placeholder=i.dataset.ph;delete i.dataset.prev;delete i.dataset.ph;if(i.value===''){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}};
-document.addEventListener('focusout',e=>{const i=e.target;if(i.tagName!=='INPUT'||document.hidden||!document.hasFocus()||document.activeElement===i)return;numBack(i)});
-document.addEventListener('focusin',e=>document.querySelectorAll('input[data-prev]').forEach(i=>{if(i!==e.target)numBack(i)}));
+/* 숫자 칸: 누르면 비우고, 안 넣고 나가면 원래 값. 계산식도 넣을 수 있고 ft·in은 mm로 바뀜 */
+function evx(t){
+  t=String(t).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s|,/g,'');
+  if(!t||!/^(?:\d+\.?\d*|\.\d+|ft|in|[-+*/^%()])+$/.test(t))return NaN;
+  const k=t.match(/\d+\.?\d*|\.\d+|ft|in|[-+*/^%()]/g);let p=0,bad=false;
+  const eat=c=>k[p]===c&&(p++,true),isN=x=>x!=null&&/^[\d.]/.test(x);
+  const add=()=>{let l=mul();for(;;){if(eat('+'))l+=mul();else if(eat('-'))l-=mul();else return l}};
+  const mul=()=>{let l=un();for(;;){if(eat('*'))l*=un();else if(eat('/'))l/=un();else return l}};
+  const un=()=>eat('-')?-un():eat('+')?un():pow();
+  const pow=()=>{const l=post();return eat('^')?Math.pow(l,un()):l};
+  const post=()=>{let v=prim();for(;;){if(eat('%'))v/=100;else if(eat('ft')){v*=304.8;if(isN(k[p])){const w=parseFloat(k[p++]);if(eat('in'))v+=w*25.4;else bad=true}}else if(eat('in'))v*=25.4;else return v}};
+  const prim=()=>{if(isN(k[p]))return parseFloat(k[p++]);if(eat('(')){const v=add();if(!eat(')'))bad=true;return v}bad=true;return NaN};
+  const v=add();return bad||p<k.length||!isFinite(v)?NaN:v;
+}
+const plain=t=>/^(\d+\.?\d*|\.\d+)?$/.test(t);
+function exHint(i){let h=i.nextElementSibling;if(!(h&&h.className==='exh'))h=null;const t=i.value.trim();
+  if(plain(t)){if(h)h.remove();return}
+  if(!h){h=document.createElement('small');h.className='exh';i.after(h)}
+  const v=evx(t);h.textContent=isNaN(v)?'식을 끝까지 넣어 주세요':'= '+(Math.round(v*10)/10).toLocaleString('en-US')+' mm'}
+const isNum=i=>i&&i.tagName==='INPUT'&&i.dataset.num!=null;
+document.addEventListener('focusin',e=>{const i=e.target;
+  document.querySelectorAll('input[data-num]').forEach(o=>{if(o!==i&&o.dataset.on)numEnd(o)});
+  if(!isNum(i)){kpShow(null);return}
+  if(!i.dataset.on){i.dataset.on='1';i.dataset.prev=i.value;i.dataset.ph=i.placeholder;if(i.value!==''){i.placeholder=i.value;i.value=''}}
+  kpShow(i)});
+function numEnd(i){if(!i.dataset.on)return;const v=evx(i.value),b=i.dataset.prev;i.placeholder=i.dataset.ph;delete i.dataset.on;delete i.dataset.prev;delete i.dataset.ph;
+  i.value=isNaN(v)||v<0?b:String(Math.round(v*10)/10);exHint(i);
+  i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}
+document.addEventListener('focusout',e=>{const i=e.target;if(!isNum(i)||document.hidden||!document.hasFocus()||document.activeElement===i)return;
+  numEnd(i);setTimeout(()=>{if(!isNum(document.activeElement))kpShow(null)},80)});
+document.addEventListener('input',e=>{if(isNum(e.target))exHint(e.target)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&isNum(e.target))e.target.blur()});
+/* 계산식 자판 (손가락으로 쓰는 기기에서만) */
+const KP=[['7','7'],['8','8'],['9','9'],['÷','÷'],['⌫','bs'],['4','4'],['5','5'],['6','6'],['×','×'],['지움','clr'],['1','1'],['2','2'],['3','3'],['−','−'],['(','('],['0','0'],['.','.'],['%','%'],['+','+'],[')',')'],['ft','ft'],['in','in'],['^','^'],['다음 칸','next'],['완료','done']];
+$('kpad').innerHTML=KP.map(([t,k])=>'<button type="button" data-kp="'+k+'" class="'+(k==='done'?'d':/^[0-9.]$/.test(k)?'n':'')+'">'+t+'</button>').join('');
+let kpI=null;
+function kpShow(i){const on=!!(i&&KBM==='none');kpI=on?i:null;$('kpad').hidden=!on;
+  document.documentElement.style.setProperty('--kph',on?$('kpad').offsetHeight+'px':'0px');
+  if(on)setTimeout(()=>{if(kpI===i)i.scrollIntoView({block:'center'})},60)}
+for(const ev of ['pointerdown','mousedown'])$('kpad').addEventListener(ev,e=>e.preventDefault());
+$('kpad').addEventListener('click',e=>{const b=e.target.closest('button'),i=kpI;if(!b||!i)return;const k=b.dataset.kp;
+  if(k==='done'){i.blur();kpShow(null);return}
+  if(k==='next'){const a=[...i.closest('.pan').querySelectorAll('input[data-num]')].filter(x=>x.offsetParent),n=a[a.indexOf(i)+1];if(n)n.focus();else{i.blur();kpShow(null)}return}
+  let v=i.value,s=i.selectionStart??v.length,t=i.selectionEnd??v.length;
+  if(k==='clr'){v='';s=0}
+  else if(k==='bs'){if(s!==t)v=v.slice(0,s)+v.slice(t);else if(s>0){const c=/(ft|in)$/.test(v.slice(0,s))?2:1;v=v.slice(0,s-c)+v.slice(s);s-=c}}
+  else{v=v.slice(0,s)+k+v.slice(t);s+=k.length}
+  i.value=v;try{i.setSelectionRange(s,s)}catch(e){}
+  i.dispatchEvent(new Event('input',{bubbles:true}))});
+document.querySelectorAll('input[data-num]').forEach(i=>i.inputMode=KBM);
 const zoomPan=()=>document.documentElement.style.setProperty('--z',Math.max(1,Math.min(innerWidth/430,innerHeight/850)).toFixed(3));
 addEventListener('resize',zoomPan);zoomPan();
 
