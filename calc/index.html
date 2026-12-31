@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 2.8</title>
+<title>목조 계산기 VER 2.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 2.8</small></h1>
+  <h1>목조 계산기<small>VER 2.9</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -729,7 +729,7 @@ function stCalc(){
   const hyp=Math.hypot(r.T,r.R),left=ST.bw-r.T*r.R/hyp,k=Math.floor((stH()-ST.slab-ST.headMin)/r.R+1e-9);
   let h='<h3>참 나누기 비교 (디딤 '+n0(T)+' 기준)</h3>'+rows.map(x=>'<button class="str'+(x.id===pick.id?' on':'')+'" data-r="'+x.id+'"><span>'+x.name+'</span><small>'+n0(x.pl.len)+' × '+n0(x.pl.wid)+(x.inn?' · 안쪽 디딤 '+n0(x.inn)+(x.narrow?' 좁음':''):'')+'</small><em class="'+(free?'':x.pl.fit?'y':'n')+'">'+(free?'':x.pl.fit?'들어감':'✕ '+short(x).replace(', ','<br>'))+'</em></button>').join('');
   h+='<h3>위에서 본 배치</h3>'+tlPlanSvg(r,{T:r.T,W:ST.W,D:ST.D})+'<p class="note">숫자는 디딤 순서, 노란 칸은 계단참과 마감 높이(mm)예요.</p>';
-  h+='<h3>치수 (mm)</h3><table><tr><td>챌판</td><td>'+r.n+'단 × '+r.R.toFixed(1)+'</td></tr><tr><td>디딤</td><td>'+r.treads+'개 × '+n0(r.T)+'</td></tr><tr><td>경사</td><td>'+r.ang.toFixed(1)+'°</td></tr><tr><td>총 높이 (마감~마감)</td><td>'+n0(stH())+'</td></tr><tr><td>총 높이 (골조~골조)</td><td>'+n0(stH()+ST.f1-ST.f2)+'</td></tr><tr><td>Stringer 따낸 뒤 남는 폭</td><td>'+n0(left)+'</td></tr></table>';
+  h+='<h3>치수 (mm)</h3><table><tr><td>챌판</td><td>'+r.n+'단 × '+r.R.toFixed(1)+'</td></tr><tr><td>디딤</td><td>'+r.treads+'개 × '+n0(r.T)+'</td></tr><tr><td>경사</td><td>'+r.ang.toFixed(1)+'°</td></tr><tr><td>총 높이 (마감~마감)</td><td>'+n0(stH())+'</td></tr><tr><td>총 높이 (골조~골조)</td><td>'+n0(stH()+ST.f1-ST.f2)+'</td></tr><tr><td>Stringer 남는 부분</td><td>'+n0(left)+'</td></tr></table>';
   const cuts=r.flights.map((g,i)=>{const a=i?ST.lThk:ST.f1,b=i<r.flights.length-1||g.h1<stH()-1?ST.lThk:ST.f2;return {n:g.n,kind:g.kind,first:r.R-ST.tThk+a,last:r.R+ST.tThk-b}});
   if(cuts.length)h+='<h3>Stringer 단 높이 (골조에서)</h3><table class="cut"><tr><th>구간</th><th>첫 단</th><th>가운데 단</th><th>마지막 단</th></tr>'+cuts.map((c,i)=>'<tr><td>'+(c.kind==='c'?'참 사이':(i+1)+'구간')+'</td><td><b>'+n1(c.first)+'</b></td><td>'+(c.n>1?n1(r.R):'–')+'</td><td><b>'+n1(c.last)+'</b></td></tr>').join('')+'</table><p class="note">첫 단은 골조 바닥에서 첫 디딤판 밑까지, 마지막 단은 맨 위 디딤판 밑에서 위쪽 골조 바닥까지예요. 이렇게 자르면 마감한 뒤 모든 단이 '+n1(r.R)+'로 같아져요.'+(ST.f1||ST.f2?'':' 지금은 바닥 마감이 0이에요. 위에 1층·2층 바닥 마감을 넣어 주세요.')+'</p>';
   if(r.flights.length)h+='<h3>Stringer</h3><table><tr><th>구간</th><th>디딤</th><th>수평</th><th>높이</th><th>길이</th></tr>'+r.flights.map((g,i)=>'<tr><td>'+(g.kind==='c'?'참 사이':(i+1)+'구간')+'</td><td>'+g.n+'</td><td>'+n0(g.run)+'</td><td>'+n0(g.h0)+'→'+n0(g.h1)+'</td><td>'+n0(g.n*hyp+(cuts[i].first-r.R)*r.R/hyp)+'</td></tr>').join('')+'</table>';
