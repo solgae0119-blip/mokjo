@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 4.1</title>
+<title>목조 계산기 VER 4.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -55,9 +55,11 @@ header h1 small{font-size:.65em;color:var(--au);margin-left:6px;font-weight:700}
 header h1,.hb,#top,#sub,#pend{font-family:var(--kf);font-weight:700}
 .k:active,.k.pr{transform:translateY(2px);box-shadow:0 1px 0 #0008;filter:brightness(1.2)}
 .k i{position:absolute;top:3px;right:6px;text-shadow:0 1px 1px #0005;font-style:normal;font-size:clamp(13px,min(4.1vw,1.95vh),48px);font-weight:700;color:var(--sl,var(--sec))}
+.kx{display:inline-block;flex:none;letter-spacing:-.02em}
 .k.n{background:var(--n);color:var(--nt);font-size:clamp(28px,min(10.5vw,4.8vh),140px)}
 .k.o{background:var(--op);color:var(--ot);font-size:clamp(27px,min(9.5vw,4.4vh),130px)}
 .k.f{background:var(--fn);color:var(--ft)}
+.k[data-k=rcl],.k[data-k=mp]{font-size:clamp(18px,min(7.1vw,3.45vh),97px)}
 .k.u{background:var(--unit);color:var(--ut)}
 .k.s{background:var(--sec);color:var(--st)}
 .k.c{background:var(--red);color:#fff}
@@ -68,7 +70,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 4.1</small></h1>
+  <h1>목조 계산기<small>VER 4.2</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -506,7 +508,8 @@ const K=[
  ['mp','M+','M−','o'],['1','1','','n'],['2','2','','n'],['3','3','','n'],['-','−','±','o'],
  ['ac','AC','전체','c'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
 const TK={L:['sin','sin<sup>-1</sup>'],W:['cos','cos<sup>-1</sup>'],H:['tan','tan<sup>-1</sup>'],mm:['mm','평'],ft:['Feet','재']};
-function drawKeys(){$('keys').innerHTML=K.map(([id,t,s,c])=>{if(cfg.lwh==='trig'&&TK[id])[t,s]=TK[id];return `<button class="k ${c}${s?' has2':''}" data-k="${id}">${s?`<i>${s}</i>`:''}${t}</button>`}).join('')}
+const FK={L:1,W:1,H:1,conv:1.13};   // 긴 글자: 키우고 폭만 살짝 좁힘 (숫자는 기본 크기의 배수)
+function drawKeys(){$('keys').innerHTML=K.map(([id,t,s,c])=>{if(cfg.lwh==='trig'&&TK[id])[t,s]=TK[id];return `<button class="k ${c}${s?' has2':''}" data-k="${id}">${s?`<i>${s}</i>`:''}${FK[id]?`<span class="kx">${t}</span>`:t}</button>`}).join('')}
 drawKeys();
 $('keys').addEventListener('click',ev=>{const b=ev.target.closest('.k');if(!b)return;
   try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
@@ -528,7 +531,12 @@ function render(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 new ResizeObserver(fit).observe($('lcd'));
-function fitKeys(){for(const k of document.querySelectorAll('.k')){k.style.fontSize='';let f=parseFloat(getComputedStyle(k).fontSize);while(k.scrollWidth>k.clientWidth+1&&f>12){f-=1;k.style.fontSize=f+'px'}}}
+function fitKeys(){
+  const fx=[...document.querySelectorAll('.kx')].map(e=>{const k=e.parentNode;k.style.fontSize='';e.style.transform='';const b=parseFloat(getComputedStyle(k).fontSize),m=FK[k.dataset.k];
+    k.style.fontSize=b*m+'px';const w=e.offsetWidth,av=k.clientWidth-10;return {k,e,b,m,w,av,f:b*Math.min(m,m*av/w/.8)}});
+  const lw=fx.filter(o=>o.m===1),same=Math.min(...lw.map(o=>o.f));   // Length·Width·Height는 같은 크기로
+  for(const o of fx){const f=o.m===1?same:o.f,w=o.w*f/(o.b*o.m);o.k.style.fontSize=f+'px';o.e.style.transform=w>o.av?`scaleX(${(o.av/w).toFixed(3)})`:''}
+  for(const k of document.querySelectorAll('.k')){if(k.querySelector('.kx'))continue;k.style.fontSize='';let f=parseFloat(getComputedStyle(k).fontSize);while(k.scrollWidth>k.clientWidth+1&&f>12){f-=1;k.style.fontSize=f+'px'}}}
 new ResizeObserver(fitKeys).observe($('keys'));
 
 /* ---------- 계단 상세: 계산과 평면 그림은 목조 자재 앱의 계단 계산과 같은 식 ---------- */
