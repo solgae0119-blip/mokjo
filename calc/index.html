@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 2.2</title>
+<title>목조 계산기 VER 2.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 2.2</small></h1>
+  <h1>목조 계산기<small>VER 2.3</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -719,10 +719,16 @@ function openStair(){
   stSel=null;stDraw();$('shStair').classList.add('on');$('shStair').firstElementChild.scrollTop=0;
 }
 const stSave=()=>{try{localStorage.setItem(SKEY+'-stair',JSON.stringify(ST))}catch(e){}};
-$('shStair').addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;const v=parseFloat(e.target.value);ST[k]=v>0?v:0;if(k==='H')delete S.vars.stair;stSel=null;stSave();stCalc()});
+$('shStair').addEventListener('input',e=>{const k=e.target.dataset.s;if(!k||(e.target.value===''&&e.target.dataset.prev!=null))return;const v=parseFloat(e.target.value);ST[k]=v>0?v:0;if(k==='H')delete S.vars.stair;stSel=null;stSave();stCalc()});
 $('shStair').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),r=e.target.closest('[data-r]');
   if(t){ST.type=t.dataset.t;stSel=null;stSave();stDraw()}
   else if(r){stSel=stSel===r.dataset.r?null:r.dataset.r;stCalc()}});
+/* 숫자 칸을 누르면 비우고, 아무것도 안 넣고 나가면 원래 값으로 (자재 앱과 같은 방식) */
+document.addEventListener('focusin',e=>{const i=e.target;if(i.tagName!=='INPUT'||i.type!=='number'||i.dataset.prev!=null||i.value==='')return;
+  i.dataset.prev=i.value;i.dataset.ph=i.placeholder;i.placeholder=i.value;i.value=''});
+const numBack=i=>{if(i.dataset.prev==null)return;const v=i.dataset.prev;i.placeholder=i.dataset.ph;delete i.dataset.prev;delete i.dataset.ph;if(i.value===''){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}};
+document.addEventListener('focusout',e=>{const i=e.target;if(i.tagName!=='INPUT'||document.hidden||!document.hasFocus()||document.activeElement===i)return;numBack(i)});
+document.addEventListener('focusin',e=>document.querySelectorAll('input[data-prev]').forEach(i=>{if(i!==e.target)numBack(i)}));
 const zoomPan=()=>document.documentElement.style.setProperty('--z',Math.max(1,Math.min(innerWidth/430,innerHeight/850)).toFixed(3));
 addEventListener('resize',zoomPan);zoomPan();
 
@@ -749,7 +755,7 @@ applyFont();
 applyCol();
 
 /* keyboard */
-document.addEventListener('keydown',e=>{const m={Enter:'=','=':'=','+':'+','-':'-','*':'*',Backspace:'bk',Escape:'ac','.':'.','%':'%'};
+document.addEventListener('keydown',e=>{if(document.querySelector('.sheet.on'))return;const m={Enter:'=','=':'=','+':'+','-':'-','*':'*',Backspace:'bk',Escape:'ac','.':'.','%':'%'};
   if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='/'){e.preventDefault();press('/')}else if(m[e.key]){e.preventDefault();press(m[e.key])}});
 
 window.__calc={press,S,ST,stRows};
