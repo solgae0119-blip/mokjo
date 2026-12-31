@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 4.3</title>
+<title>목조 계산기 VER 4.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -69,7 +69,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 4.3</small></h1>
+  <h1>목조 계산기<small>VER 4.4</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -514,7 +514,7 @@ $('keys').addEventListener('click',ev=>{const b=ev.target.closest('.k');if(!b)re
   press(b.dataset.k)});
 
 /* ---------- render ---------- */
-function fit(){const m=$('main'),w=m.parentElement.clientWidth-28;let s=Math.min(260,$('lcd').clientHeight*.45);m.style.fontSize=s+'px';while(m.scrollWidth>w&&s>18){s-=2;m.style.fontSize=s+'px'}}
+function fit(){const m=$('main'),w=m.parentElement.clientWidth-28;let s=Math.min(260,$('lcd').clientHeight*.45,w*.172);m.style.fontSize=s+'px';while(m.scrollWidth>w&&s>18){s-=2;m.style.fontSize=s+'px'}}
 function render(){
   document.body.classList.toggle('sh',S.sh);
   $('i2').classList.toggle('on',S.sh);$('iM').classList.toggle('on',!!S.mem);
