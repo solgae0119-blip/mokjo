@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 6.7</title>
+<title>목조주택·자재 산출 VER 6.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -434,7 +434,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 6.7</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 6.8</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -655,7 +655,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
       </div>
     </div>
     <div class="floor-title" style="margin-top:12px">박공·모임 자재</div>
-    <p class="sub" style="margin:2px 0 6px">박공벽 전체 면적(끝벽 모두 합친 값)으로 계산해요. 끝벽 수는 깔도리·룩아웃과 줄 입력 방식의 박공 면적에 곱해요. 길이를 0으로 두면 계산하지 않아요.</p>
+    <p class="sub" style="margin:2px 0 6px">박공벽 전체 면적(끝벽 모두 합친 값)으로 계산해요. 끝벽 수는 깔도리·룩아웃과 줄 입력 방식의 박공 면적에 곱해요. 깔도리는 끝벽마다 아래 한 겹과 경사 한 겹이에요. 길이를 0으로 두면 계산하지 않아요.</p>
     <div class="grid three">
       <label class="field"><span>박공 끝벽 수</span><input type="number" inputmode="decimal" data-rg="ends"></label>
       <label class="sw" style="align-self:end"><input type="checkbox" data-rgc="osb"> 박공벽 OSB 7/16</label>
@@ -695,6 +695,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
     <div class="bchips"><div class="field"><span>장선 규격</span><div id="ceilSpec"></div></div>
     <div class="field"><span>장선 간격</span><div id="ceilSp"></div></div></div>
     <div id="ceilRows"></div>
+    <label class="sw" style="margin-top:8px"><input type="checkbox" id="ceilOsb"> 천정 OSB 5/16 넣기 (천정 칸 면적만큼)</label>
     <div class="actions"><button class="primary" id="addCeil" type="button">천정 칸 추가</button></div>
     <div class="note" id="beamOut"></div>
   </section>
@@ -783,6 +784,9 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
     </div>
     <div class="floor-title">직접 넣는 수량</div>
     <div id="extraRows"></div>
+    <div class="floor-title" style="margin-top:12px">철물 (세어서 넣기)</div>
+    <p class="sub" style="margin:2px 0 6px">행거는 장선이 빔에 매달리는 곳만 세어 넣어요. 단가는 단가표 골조에 있어요.</p>
+    <div id="hwRows"></div>
     <div class="floor-title" style="margin-top:12px">추가 목재 (규격·길이를 골라서)</div>
     <p class="sub" style="margin:2px 0 6px">자동으로 안 나오는 목재만 넣어요. 가새, 서까래·헤더 추가분 등.</p>
     <div id="lumRows"></div>
@@ -1192,7 +1196,7 @@ const Engine = (() => {
     add('방수시트1000', roofSheet);
     add('Staple50', ((roofSheet * 1000) / 5000) * waste);
     add('HDG83mmx3"', ((o.floorPyeong || 0) / 4) * waste);
-    add('HDG64mmx2"', (((osb + m716 + roofOsb + osb516 + m516 + tg) * 80) / 2000) * waste);
+    add('HDG64mmx2"', (((osb + m716 + roofOsb + osb516 + m516 + tg + (o.moreOsb || 0)) * 80) / 2000) * waste);
     add('아연도금피스_300mm', man('아연도금피스_300mm'));
     const anchorMm = compat === 'excel' ? [1, 2, 3].reduce((a, f) => a + (on(f) ? r.rows.filter((x) => x.input.floor === f).reduce((s, x) => s + x.input.lengthMm, 0) : 0), 0) : 0, asp = o.anchorSpacingMm || 700;
     const anchors = compat === 'excel' ? anchorMm / asp : (on(1) ? r.rows.filter((x) => x.input.floor === 1).reduce((s, x) => s + spacedCount(x.input.lengthMm, asp), 0) : 0);
@@ -1269,7 +1273,7 @@ const Engine = (() => {
       const w = wasteFactor(wastePct), c = Math.cos(rad(R.angleDeg)), tn = Math.tan(rad(R.angleDeg)), o = R.overhangMm || 0, g = R.mode === 'gable';
       const L0 = R.hipL || 0, W0 = R.hipW || 0, Lp = L0 + 2 * o, Wp = W0 + 2 * o, S = (g ? Wp / 2 : Wp) / c, sp = (R.spacingIn > 0 ? R.spacingIn : 16) * 25.4;
       const ok = L0 > 0 && W0 > 0, P = roofBoards(S / 304.8, lapFtOf(R)), Q = P.length ? P[0] : 0;
-      const areaFt2 = (Lp * Wp / c) / 92903.04, ceilFt2 = (L0 * W0 / c) / 92903.04, ridgeFt = Lp / 304.8, perimFt = (g ? 2 * Lp + 4 * S : Lp + 2 * S) / 304.8;
+      const areaFt2 = (Lp * Wp / c) / 92903.04, ceilFt2 = (L0 * W0 / c) / 92903.04, ridgeFt = Lp / 304.8, perimFt = (2 * Lp + (g ? 4 : 2) * S) / 304.8;
       const gableFt2 = (g ? W0 * W0 * tn / 2 : W0 * W0 * tn) / 92903.04;
       const mk = (spec, len, qty, label) => ({ spec, label, boardLenFt: len, piecesPerBoard: 1, qty, unitPriceWon: (prices[spec] || 0) * len, amountWon: (prices[spec] || 0) * len * qty });
       const pcs = ok ? (g ? 2 : 1) * (Math.ceil(Lp / sp - 1e-9) + 1) : 0, rq = pcs * w, rgN = ok && R.ridgeLenFt > 0 ? (ridgeFt / R.ridgeLenFt) * w : 0;
@@ -1991,7 +1995,7 @@ const Engine = (() => {
     }).join('') || '<p class="sub">빔이 없어요. 필요하면 추가하세요.</p>';
     var C = S.ceilJ, ch = function (key, opts, cur) { return '<div class="chips">' + opts.map(function (o) { return '<button type="button" class="chip' + (String(o) === String(cur) ? ' on' : '') + '" data-cj="' + key + '" data-v="' + o + '">' + String(o).replace(/x$/, '') + '</button>'; }).join('') + '</div>'; };
     $('#ceilSpec').innerHTML = ch('spec', ['2x6x', '2x8x', '2x10x'], C.spec); $('#ceilSp').innerHTML = ch('spacingIn', [16, 24], C.spacingIn);
-    $('#ceilRows').innerHTML = C.rows.map(function (q, i) {
+    $('#ceilOsb').checked = C.osb !== false; $('#ceilRows').innerHTML = C.rows.map(function (q, i) {
       return '<div class="row"><div class="row-top"><label class="field"><span>층</span><div class="chips">' + [1, 2, 3].map(function (f) { return '<button type="button" class="chip' + (q.floor === f ? ' on' : '') + '" data-cj="row|' + i + '|floor" data-v="' + f + '">' + f + '층</button>'; }).join('') + '</div></label><label class="field"><span>장선 방향 길이(mm)</span><input type="number" inputmode="decimal" data-cji="' + i + '|spanMm" value="' + q.spanMm + '"></label><label class="field"><span>폭(mm)</span><input type="number" inputmode="decimal" data-cji="' + i + '|widthMm" value="' + q.widthMm + '"></label><button class="del" type="button" data-cjdel="' + i + '">삭제</button></div></div>';
     }).join('');
   }
@@ -2023,7 +2027,12 @@ const Engine = (() => {
     (S.lumber || []).forEach(function (q) { var n = +q.qty || 0, L = q.len > 0 ? q.len : 12; if (n <= 0 || !q.spec) return; var pr = (S.prices[q.spec] || 0) * L, qq = n * w; mats.push({ spec: q.spec, label: (q.name ? q.name + ' ' : '') + q.spec.replace(/x$/, '') + ' ×' + L + 'ft', boardLenFt: L, piecesPerBoard: 1, qty: qq, unitPriceWon: pr, amountWon: pr * qq }); });
     return { mats: mats };
   }
+  var HW_LIST = [['조이스트 행거 1겹용', '개'], ['조이스트 행거 2겹용', '개'], ['조이스트 행거 3겹용', '개'], ['빔 행거 HUS616', '개'], ['허리케인타이 H3', '개'], ['홀다운 HTT5', '개'], ['합판클립', '봉'], ['행거못 38mm', 'Box'], ['행거못 64mm', 'Box'], ['루핑 코일네일', 'Box']];
+  function hwInit() { if (!Array.isArray(S.hw)) S.hw = []; HW_LIST.forEach(function (h, i) { if (!S.hw[i]) S.hw[i] = { qty: 0, price: h[0] === '합판클립' ? 8300 : 0 }; }); return S.hw; }
+  function hwMats() { return hwInit().map(function (q, i) { return { spec: 'hw:' + i, label: HW_LIST[i][0] + ' (' + HW_LIST[i][1] + ')', boardLenFt: 1, piecesPerBoard: 1, qty: +q.qty || 0, unitPriceWon: +q.price || 0, amountWon: (+q.price || 0) * (+q.qty || 0) }; }).filter(function (m) { return m.qty > 0; }); }
+  function renderHw() { var H = hwInit(); $('#hwRows').innerHTML = '<div class="pgrid">' + HW_LIST.map(function (h, i) { return '<label class="pcell"><span>' + h[0] + ' (' + h[1] + ')</span><input type="number" inputmode="decimal" data-hw="' + i + '" value="' + (H[i].qty || 0) + '"></label>'; }).join('') + '</div>'; }
   function renderLumber() {
+    renderHw();
     $('#lumRows').innerHTML = (S.lumber || []).map(function (q, i) {
       var opt = function (list, cur, f) { return list.map(function (k) { return '<option value="' + k + '"' + (String(k) === String(cur) ? ' selected' : '') + '>' + f(k) + '</option>'; }).join(''); };
       return '<div class="lmrow"><input type="text" class="lmname" data-lmi="' + i + '|name" value="' + String(q.name || '').replace(/"/g, '&quot;') + '" placeholder="용도" aria-label="용도"><select data-lms="' + i + '|spec" aria-label="규격">' + opt(LM_SPECS, q.spec, function (k) { return k.replace(/x$/, '').replace(/x/, '×'); }) + '</select><select data-lms="' + i + '|len" aria-label="길이">' + opt(LM_LENS, q.len, function (k) { return k + 'ft'; }) + '</select><div class="qstep"><button type="button" class="chip" data-lmq="' + i + '|-1" aria-label="하나 줄이기">−</button><input type="number" inputmode="decimal" data-lmi="' + i + '|qty" value="' + (q.qty || 0) + '" aria-label="수량"><button type="button" class="chip" data-lmq="' + i + '|1" aria-label="하나 늘리기">＋</button></div><button class="del" type="button" data-lmdel="' + i + '" aria-label="삭제">✕</button></div>';
@@ -2042,9 +2051,9 @@ const Engine = (() => {
     var w = Engine.wasteFactor(S.wastePct), mats = [], txt = [];
     S.beams.forEach(function (b, i) {
       var I = Math.ceil((b.lenMm || 0) / 304.8 - 1e-9), L = b.boardLenFt > 0 ? b.boardLenFt : 16; if (I <= 0) return;
-      var q = b.mat === 1 ? I / L * (b.plies === 3 ? 3 : 2) * w : I / L * w, price = b.mat === 1 ? (S.prices[b.spec] || 0) * L : (S.beamPrice[b.spec] || 0);
+      var Lx = (b.lenMm || 0) / 304.8, per = Math.floor(L / Lx + 1e-9), nb = per > 0 ? 1 / per : Lx / L, q = b.mat === 1 ? nb * (b.plies === 3 ? 3 : 2) * w : nb, /* 빔은 중간에서 이을 수 없어서 한 장에서 통으로 나오는 개수로 나눠요 */ price = b.mat === 1 ? (S.prices[b.spec] || 0) * L : (S.beamPrice[b.spec] || 0);
       mats.push({ spec: b.spec, label: b.mat === 1 ? undefined : specLabel(b.spec) + ' ×' + L + 'ft', boardLenFt: L, piecesPerBoard: 1, qty: q, unitPriceWon: price, amountWon: price * q });
-      txt.push((b.name || 'BM-' + (i + 1)) + ' ' + specLabel(b.spec) + ' <b>' + fmt(q, 1) + '</b>개');
+      txt.push((b.name || 'BM-' + (i + 1)) + ' ' + specLabel(b.spec) + ' <b>' + fmt(q, 1) + '</b>개' + (per < 1 ? ' <span class="err">빔이 자재 길이(' + L + 'ft)보다 길어요</span>' : ''));
     });
     var C = S.ceilJ, sp = C.spacingIn > 0 ? C.spacingIn : 16, area = 0;
     C.rows.forEach(function (q) {
@@ -2053,18 +2062,22 @@ const Engine = (() => {
       KS.forEach(function (k) { mats.push({ spec: C.spec, boardLenFt: k, piecesPerBoard: 1, qty: cnt * w, unitPriceWon: (S.prices[C.spec] || 0) * k, amountWon: (S.prices[C.spec] || 0) * k * cnt * w }); });
       area += I * q.widthMm / 304.8; txt.push((q.floor || 1) + '층 천정 장선 ' + C.spec.replace(/x$/, '') + ' <b>' + fmt(n0, 1) + '</b>개 (' + K + 'ft' + (Ic <= 10 ? ' 한 장에서 2개' : '') + ')');
     });
-    return { mats: mats, txt: txt.join('<br>') };
+    var cOsb = C.osb !== false && area > 0 ? area / 32 * w : 0;
+    if (cOsb > 0) { mats.push({ spec: "OSB 4x8'x5/16", label: "OSB 4x8'x5/16", boardLenFt: 1, piecesPerBoard: 1, qty: cOsb, unitPriceWon: S.prices["OSB 4x8'x5/16"] || 0, amountWon: (S.prices["OSB 4x8'x5/16"] || 0) * cOsb }); txt.push('천정 OSB 5/16 <b>' + fmt(cOsb, 1) + '</b>장'); }
+    return { mats: mats, txt: txt.join('<br>'), osb: cOsb };
   }
   function gableDefaults() { return { ends: 2, osb: true, studLenFt: 0, plateLenFt: 0, lookLenFt: 0, hvQty: 0, hvLenFt: 16, hvSpec: '2x12x' }; }
   function gableMats(roofRes) {
     var R = S.roof, G = R.gable, w = Engine.wasteFactor(S.wastePct), out = [], ends = G.ends > 0 ? G.ends : 2;
     var mk = function (spec, len, qty, label) { if (qty > 0) out.push({ spec: spec, label: label || spec, boardLenFt: len, piecesPerBoard: 1, qty: qty, unitPriceWon: (S.prices[spec] || 0) * len, amountWon: (S.prices[spec] || 0) * len * qty }); };
-    var ft2 = roofRes.gableFt2 || 0, spanFt = (R.rows || []).filter(function (q) { return q.type === 'gable'; }).reduce(function (a, q) { return a + (q.runMm || 0) / 304.8; }, 0);
-    var rafFt = (roofRes.rows || []).reduce(function (a, x) { return a + (x.rafterFt || 0); }, 0);
+    var ft2 = roofRes.gableFt2 || 0, cs = Math.cos((R.angleDeg || 0) * Math.PI / 180), md = R.mode, shp = md === 'gable' || md === 'shed', oh = (R.overhangMm || 0) / 304.8;
+    // 끝벽 하나: 아래 깔도리(폭) + 경사 깔도리(폭 ÷ cos). 룩아웃은 경사선 길이(처마 포함) × 1.5 (16인치마다 2ft)
+    var spanFt = shp ? (R.hipW || 0) / 304.8 : md === 'hip' || md === 'plan' ? 0 : (R.rows || []).filter(function (q) { return q.type !== 'hip' && q.qty > 0 && q.lengthMm > 0; }).reduce(function (a, q) { return a + (q.runMm || 0) / 304.8; }, 0);
+    var rakeFt = shp ? (spanFt + 2 * oh) / cs : md === 'hip' || md === 'plan' ? 0 : (roofRes.rows || []).reduce(function (a, x) { var q = R.rows[x.idx] || {}; return a + (q.type === 'hip' ? 0 : x.rafterFt * (q.type === 'gable' ? 2 : 1)); }, 0);
     if (G.osb && ft2 > 0) { var oq = ft2 / 32 * w; out.push({ spec: "OSB 4x8'x7/16", label: "OSB 4x8'x7/16", boardLenFt: 1, piecesPerBoard: 1, qty: oq, unitPriceWon: S.prices["OSB 4x8'x7/16"] || 0, amountWon: (S.prices["OSB 4x8'x7/16"] || 0) * oq }); }
     if (G.studLenFt > 0 && ft2 > 0) mk('2x6x', G.studLenFt, ft2 / ((S.studIntervalIn > 0 ? S.studIntervalIn : 16) / 12) / G.studLenFt * w);
-    if (G.plateLenFt > 0 && spanFt > 0) mk('2x6x', G.plateLenFt, spanFt * ends / G.plateLenFt * w);
-    if (G.lookLenFt > 0 && rafFt > 0) mk('2x6x', G.lookLenFt, rafFt * 3 / G.lookLenFt * ends * w);
+    if (G.plateLenFt > 0 && spanFt > 0) mk('2x6x', G.plateLenFt, (spanFt + spanFt / cs) * ends / G.plateLenFt * w);
+    if (G.lookLenFt > 0 && rakeFt > 0) mk('2x6x', G.lookLenFt, rakeFt * 1.5 / G.lookLenFt * ends * w);
     if (G.hvQty > 0) mk(G.hvSpec, G.hvLenFt, G.hvQty * w);
     return out;
   }
@@ -2613,11 +2626,14 @@ const Engine = (() => {
     var ext = r.outer.areaFt2, inn = r.inner.areaFt2;
     var fl2 = jres[2].areaFt2 + (S.floorOn[3] !== false ? jres[3].areaFt2 : 0), c1 = I.c1m2 * 10.7639 + ceilArea(), c2 = (I.c2m2 + (I.c3m2 || 0)) * 10.7639, ceil = fl2 + c1 + c2;
     var wetFt2 = I.wet.reduce(function (a, q) { return a + ((q.w + q.d) * 2 / 304.8) * (r.studLengthFt[q.floor] || 0); }, 0);
+    var ngLeft = (I.noGyp || []).filter(function (q) { var f = ngFlags(q); return f.on && f.wall; }).map(function (q) { return q.floor + '|' + Math.min(q.w, q.d) + '|' + Math.max(q.w, q.d); });
+    var wetCut = I.wet.reduce(function (a, q) { var k = ngLeft.indexOf(q.floor + '|' + Math.min(q.w, q.d) + '|' + Math.max(q.w, q.d)); if (k >= 0) { ngLeft.splice(k, 1); return a; } return a + ((q.w + q.d) * 2 / 304.8) * (r.studLengthFt[q.floor] || 0); }, 0); // 방수석고가 일반 석고 한 겹을 대신해요 (석고 뺄 방에 이미 있으면 두 번 빼지 않아요)
     var ngFt2 = 0, ngCeil = 0, ngCf = { 1: 0, 2: 0, 3: 0 }; (I.noGyp || []).forEach(function (q) { var f = ngFlags(q); if (!f.on) return; if (f.wall) ngFt2 += ((q.w + q.d) * 2 / 304.8) * (r.studLengthFt[q.floor] || 0); [1, 2, 3].forEach(function (k) { if (f.c[k]) { var a2 = q.w * q.d / 92903.04; ngCeil += a2; ngCf[k] += a2; } }); }); ceil = Math.max(0, ceil - ngCeil);
-    var extNet = Math.max(0, ext + roofRes.gableFt2 + bandFt2(r) - (tot.ext.areaFt2 + tot.win.areaFt2)), innNet = Math.max(0, inn - tot.int.areaFt2), qw = Math.max(0, extNet + innNet * 2 - ngFt2) * I.gw.ply / (I.gw.sheet || 32) * w, qc = ceil * I.gc.ply / (I.gc.sheet || 32) * w, qr = roofRes.ceilFt2 * I.gr.ply / (I.gr.sheet || 32) * w, qwet = wetFt2 / (I.gwet.sheet || 32) * w;
+    var extNet = Math.max(0, ext + roofRes.gableFt2 + bandFt2(r) - (tot.ext.areaFt2 + tot.win.areaFt2)), innNet = Math.max(0, inn - tot.int.areaFt2), qw = Math.max(0, Math.max(0, extNet + innNet * 2 - ngFt2) * I.gw.ply - wetCut) / (I.gw.sheet || 32) * w, qc = ceil * I.gc.ply / (I.gc.sheet || 32) * w, qr = roofRes.ceilFt2 * I.gr.ply / (I.gr.sheet || 32) * w, qwet = wetFt2 / (I.gwet.sheet || 32) * w;
     var gpv = function (q, wet) { return I.gprice[(wet ? 'w' : '') + q.t + 'x' + q.sheet] || 0; }, pr = function (q) { return gpv(q, false); };
     add('gw' + I.gw.t + 'x' + I.gw.sheet, 'Dry Wall 벽체용 ' + I.gw.t + 'T ' + sz(I.gw.sheet), qw, pr(I.gw)); add('gc' + I.gc.t + 'x' + I.gc.sheet, 'Dry Wall 천정용 ' + I.gc.t + 'T ' + sz(I.gc.sheet), qc, pr(I.gc)); add('gr' + I.gr.t + 'x' + I.gr.sheet, 'Dry Wall 지붕용 ' + I.gr.t + 'T ' + sz(I.gr.sheet), qr, pr(I.gr)); add('gwet' + I.gwet.t + 'x' + I.gwet.sheet, '방수석고보드 ' + I.gwet.t + 'T ' + sz(I.gwet.sheet), qwet, gpv(I.gwet, true));
-    txt.push('벽 석고 <b>' + fmt(qw, 1) + '</b>장 (외벽 순면적 ' + fmt(extNet, 0) + ' + 내벽 순면적 ' + fmt(innNet, 0) + '×2 ft², 문·창 제외' + (ngFt2 > 0 ? ', 석고 뺄 방 -' + fmt(ngFt2, 0) + ' ft²' : '') + '), 천장 석고 <b>' + fmt(qc, 1) + '</b>장 (' + fmt(ceil, 0) + ' ft²), 지붕 석고 <b>' + fmt(qr, 1) + '</b>장 (' + fmt(roofRes.ceilFt2, 0) + ' ft²), 방수석고 <b>' + fmt(qwet, 1) + '</b>장');
+    txt.push('벽 석고 <b>' + fmt(qw, 1) + '</b>장 (외벽 순면적 ' + fmt(extNet, 0) + ' + 내벽 순면적 ' + fmt(innNet, 0) + '×2 ft², 문·창 제외' + (ngFt2 > 0 ? ', 석고 뺄 방 -' + fmt(ngFt2, 0) + ' ft²' : '') + (wetCut > 0 ? ', 방수석고 자리 -' + fmt(wetCut, 0) + ' ft²' : '') + '), 천장 석고 <b>' + fmt(qc, 1) + '</b>장 (' + fmt(ceil, 0) + ' ft²), 지붕 석고 <b>' + fmt(qr, 1) + '</b>장 (' + fmt(roofRes.ceilFt2, 0) + ' ft²), 방수석고 <b>' + fmt(qwet, 1) + '</b>장');
+    var pcs = (qw * (I.gw.sheet || 32) + qc * (I.gc.sheet || 32) + qr * (I.gr.sheet || 32) + qwet * (I.gwet.sheet || 32)) / 1000; add('gscrew', '석고 피스 38mm (1000개 Box)', pcs, I.screwPrice == null ? 2500 : I.screwPrice); if (pcs > 0) txt.push('석고 피스 38mm <b>' + fmt(pcs, 1) + '</b>박스 (석고 1ft²에 1개)');
     if (ngCeil > 0) txt.push('천장 석고에서 뺀 면적: ' + [1, 2, 3].filter(function (f) { return ngCf[f] > 0; }).map(function (f) { return f + '층 천장 -' + fmt(ngCf[f], 0) + ' ft²'; }).join(', '));
     if (I.xps.on) { var xm2 = fl2 / 10.7639, xb = xm2 / (I.xps.wMm * I.xps.lMm / 1000000) * w; add('xps', '스티로폼 단열재 ' + I.xps.th + 'T ' + I.xps.wMm + 'x' + I.xps.lMm + ' (2·3층 바닥, 장)', xb, I.xps.price[I.xps.th] || 0); }
     var areas;
@@ -2741,8 +2757,10 @@ const Engine = (() => {
     MORE_KEYS.forEach(function (s) { pk('부자재', s, PR_UNIT[s] === 'ft' ? '원/ft' : '원/' + (PR_UNIT[s] || '개')); });
     [['9.5x18', '일반 석고 9.5T 3x6'], ['9.5x24', '일반 석고 9.5T 3x8'], ['12.5x32', '일반 석고 12.5T 4x8'], ['w9.5x18', '방수석고 9.5T 3x6'], ['w9.5x24', '방수석고 9.5T 3x8'], ['w12.5x32', '방수석고 12.5T 4x8']].forEach(function (g) { P('내장', g[1], '원/장', function () { return S.interior.gprice[g[0]] || 0; }, function (v) { S.interior.gprice[g[0]] = v; }); });
     [['9', '9.5T'], ['12', '12.5T'], ['18', '18T']].forEach(function (m) { P('내장', 'MDF ' + m[1] + ' (원/장)', '원/장', function () { return S.interior.mdf['p' + m[0]]; }, function (v) { S.interior.mdf['p' + m[0]] = v; }); });
+    P('내장', '석고 피스 38mm (원/Box)', '원/Box', function () { return S.interior.screwPrice == null ? 2500 : S.interior.screwPrice; }, function (v) { S.interior.screwPrice = v; });
     P('내장', '케이싱 (원/개)', '원/개', function () { return S.interior.casing.price; }, function (v) { S.interior.casing.price = v; }); P('내장', '천장 몰딩 (원/개)', '원/개', function () { return S.interior.molding.price; }, function (v) { S.interior.molding.price = v; }); P('내장', '걸레받이 (원/개)', '원/개', function () { return S.interior.base.price; }, function (v) { S.interior.base.price = v; }); P('내장', '래프트벤트 (원/개)', '원/개', function () { return S.interior.vent.price; }, function (v) { S.interior.vent.price = v; });
     Object.keys(S.beamPrice).forEach(function (k) { P('골조', specLabel(k) + ' 빔 (원/개)', '원/개', function () { return S.beamPrice[k]; }, function (v) { S.beamPrice[k] = v; }); });
+    HW_LIST.forEach(function (h, i) { P('골조', h[0] + ' (원/' + h[1] + ')', '원/' + h[1], function () { return hwInit()[i].price || 0; }, function (v) { hwInit()[i].price = v; }); });
     P('골조', '기초 레미콘 (원/㎥)', '원/㎥', function () { return S.rebar.concPrice; }, function (v) { S.rebar.concPrice = v; }); P('골조', '기초 거푸집 (원/㎡)', '원/㎡', function () { return S.rebar.formPrice; }, function (v) { S.rebar.formPrice = v; });
     P('골조', '철근 매트용 (원/톤)', '원/톤', function () { return S.rebar.priceMat; }, function (v) { S.rebar.priceMat = v; });
     (function () { var ts = FOAM_T.slice(), ct = +foamInit().th; if (ct > 0 && ts.indexOf(ct) < 0) ts.push(ct); ts.sort(function (a, b) { return a - b; }).forEach(function (t) { P('내장', '연질폼 단열재 ' + t + 'mm (원/㎡)', '원/㎡', function () { return foamPrice(t); }, function (v) { var F = foamInit(); if (!F.priceBy) F.priceBy = {}; F.priceBy[t] = v; }); }); })();
@@ -2882,6 +2900,7 @@ const Engine = (() => {
     else if (t.dataset && t.dataset.iosb) { S.more.innerOsb[t.dataset.iosb] = t.checked; update(); }
     else if (t.id === 'roofOn') { S.roof.on = t.checked; update(); }
     else if (t.id === 'pcols') { S.pcols = +t.value; applyCols(); update(); }
+    else if (t.id === 'ceilOsb') { S.ceilJ.osb = t.checked; update(); }
     else if (t.dataset && t.dataset.epc) { S.ext[t.dataset.epc] = t.checked; update(); }
     else if (t.id === 'extOn') { S.ext.on = t.checked; update(); }
     else if (t.dataset && t.dataset.ep === 'sidepick') { var pv = t.value; if (pv.indexOf('cem_') === 0) { S.ext.side = 'cement'; S.ext.cementType = pv.slice(4); var ct = CEM_TYPES.filter(function (x) { return x[0] === S.ext.cementType; })[0]; if (ct) { S.ext.lenMm = ct[2]; S.ext.cementExpMm = ct[3]; } } else { S.ext.side = pv; var SL = { ceramic: 3030, metal: 3000 }; if (SL[pv]) S.ext.lenMm = SL[pv]; } renderExt(); update(); }
@@ -2933,6 +2952,7 @@ const Engine = (() => {
     else if (t.dataset.cji) { var ci = t.dataset.cji.split('|'); S.ceilJ.rows[+ci[0]][ci[1]] = num(t.value); }
     else if (t.dataset.rg) S.roof.gable[t.dataset.rg] = num(t.value);
     else if (t.dataset.lms) { var sa = t.dataset.lms.split('|'); S.lumber[+sa[0]][sa[1]] = sa[1] === 'spec' ? t.value : +t.value; update(); }
+    else if (t.dataset.hw !== undefined) hwInit()[+t.dataset.hw].qty = num(t.value);
     else if (t.dataset.lmi) { var ma = t.dataset.lmi.split('|'); S.lumber[+ma[0]][ma[1]] = ma[1] === 'name' ? t.value : num(t.value); }
     else if (t.dataset.sti) { var xa = t.dataset.sti.split('|'); S.stairs[+xa[0]][xa[1]] = xa[1] === 'name' ? t.value : num(t.value); }
     else if (t.dataset.rbi) { var ra = t.dataset.rbi.split('|'); S.rebar.parts[+ra[0]][ra[1]] = ra[1] === 'name' ? t.value : num(t.value); }
@@ -3086,10 +3106,10 @@ const Engine = (() => {
     var ic = interiorCalc(r, tot, jres, roofRes); $('#intOut').innerHTML = ic.txt;
     document.querySelectorAll('[data-insarea]').forEach(function (n) { n.textContent = fmt(insCov(S.interior.ins[n.dataset.insarea]), 1); });
     var ec = extCalc(r, tot, roofRes); $('#extOut').innerHTML = ec.txt;
-    if (S.roof.on) roofRes.mats = roofRes.mats.concat(gableMats(roofRes));
-    var sc = stairCalc(); fillStairs(); var lm = lumCalc(); var bm = beamsCalc(); $('#beamOut').innerHTML = bm.txt; $('#beamOut').hidden = !bm.txt; roofRes.mats = roofRes.mats.concat(bm.mats).concat(sc.mats).concat(lm.mats);
+    var gm = S.roof.on ? gableMats(roofRes) : []; roofRes.mats = roofRes.mats.concat(gm);
+    var sc = stairCalc(); fillStairs(); var lm = lumCalc(); var bm = beamsCalc(); var moreOsb = bm.osb + gm.concat(sc.mats).filter(function (m) { return /^OSB/.test(m.spec); }).reduce(function (a, m) { return a + m.qty; }, 0); $('#beamOut').innerHTML = bm.txt; $('#beamOut').hidden = !bm.txt; roofRes.mats = roofRes.mats.concat(bm.mats).concat(sc.mats).concat(lm.mats).concat(hwMats());
     var rb = rebarCalc(); $('#rbOut').innerHTML = rb.txt; $('#rbOut').hidden = !rb.txt;
-    ms = ms.concat(rb.mats).concat(roofRes.mats).concat(om).concat(Engine.ptMaterials(r, S.pt, S.prices, S.wastePct, S.mode)).concat([2, 3].reduce(function (a, f) { return a.concat(jres[f].mats); }, [])).concat(Engine.rimMaterials(inp, r, S.joists, S.prices)).concat(S.more.on ? Engine.extraMaterials(r, { tgAuto: (jres[2].tgSheets + jres[3].tgSheets), roofOsb: roofRes.osbSheets, roofSheet: roofRes.sheetRolls, sealerRollM: S.more.sealerRollM, anchorSpacingMm: S.more.anchorSpacingMm, floorPyeong: floorPy, innerOsb: S.more.innerOsb, extra: S.extra }, S.prices, S.wastePct, S.mode) : []);
+    ms = ms.concat(rb.mats).concat(roofRes.mats).concat(om).concat(Engine.ptMaterials(r, S.pt, S.prices, S.wastePct, S.mode)).concat([2, 3].reduce(function (a, f) { return a.concat(jres[f].mats); }, [])).concat(Engine.rimMaterials(inp, r, S.joists, S.prices)).concat(S.more.on ? Engine.extraMaterials(r, { tgAuto: (jres[2].tgSheets + jres[3].tgSheets), roofOsb: roofRes.osbSheets, moreOsb: moreOsb, roofSheet: roofRes.sheetRolls, sealerRollM: S.more.sealerRollM, anchorSpacingMm: S.more.anchorSpacingMm, floorPyeong: floorPy, innerOsb: S.more.innerOsb, extra: S.extra }, S.prices, S.wastePct, S.mode) : []);
     S.windows.forEach(function (w, i) { var o = document.querySelector('[data-wout="' + i + '"]'); if (o) { var wr = Engine.windowRow(w); o.innerHTML = '폭 <b>' + wr.widthFt.toFixed(1) + '</b>ft × 높이 <b>' + wr.heightFt.toFixed(1) + '</b>ft, 면적 <b>' + fmt(wr.areaFt2, 1) + '</b> ft²'; } });
     var exposed = tot.ext.areaFt2 + tot.win.areaFt2;
     $('#openOut').innerHTML = (tot.ext.qty + tot.int.qty + tot.win.qty) ? '문 <b>' + (tot.ext.qty + tot.int.qty) + '</b>개, 창 <b>' + tot.win.qty + '</b>개<br>개구부 면적: 외벽 쪽(외부문+창) <b>' + fmt(exposed, 1) + '</b> ft², 내부문 <b>' + fmt(tot.int.areaFt2, 1) + '</b> ft²<br>순 단열 면적: 외벽 <b>' + fmt(r.outer.insulFt2 - exposed, 0) + '</b> ft², 내벽 <b>' + fmt(Math.max(0, r.inner.insulFt2 - tot.int.areaFt2), 0) + '</b> ft²' : '문·창을 추가하면 개구부 계산이 나와요.';
@@ -3530,7 +3550,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 6.7</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 6.8</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
