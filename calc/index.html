@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 3.0</title>
+<title>목조 계산기 VER 3.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 3.0</small></h1>
+  <h1>목조 계산기<small>VER 3.1</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -120,14 +120,14 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
   <p class="note" id="scr"></p>
 </div></div>
 <style>
-#shStair .pan{--warn-bg:#7a5a1e;--soft:#3d5a66;--surface:#38332d;--accent:#ffc14d;--ink:#f3ede4;color:var(--ink)}
-#stS{position:sticky;top:-16px;z-index:2;margin:0 -18px 6px;padding:12px 18px;background:#3a4650;font-size:16px;line-height:1.4}
-#stS b{display:block;font-size:25px;line-height:1.25}
-#stS.ok{background:#1f6b45}#stS.mid{background:#8a5a12}#stS.ng{background:#9c2f2f}
+#shStair .pan,#shRaf .pan{--warn-bg:#7a5a1e;--soft:#3d5a66;--surface:#38332d;--accent:#ffc14d;--ink:#f3ede4;color:var(--ink)}
+#stS,#rfS{position:sticky;top:-16px;z-index:2;margin:0 -18px 6px;padding:12px 18px;background:#3a4650;font-size:16px;line-height:1.4}
+#stS b,#rfS b{display:block;font-size:25px;line-height:1.25}
+#stS.ok,#rfS.ok{background:#1f6b45}#stS.mid,#rfS.mid{background:#8a5a12}#stS.ng,#rfS.ng{background:#9c2f2f}
 .stc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .stc button,.str{border:1px solid #5a5249;border-radius:10px;background:#1c1a18;color:var(--ink);font-size:18px;font-weight:700;min-height:48px}
 .stc button.on{background:#ffc14d;color:#1c1a18;border-color:#ffc14d}
-.stc.two{grid-template-columns:1fr 1fr;margin-top:4px}.pan .stl{margin:12px 0 0;font-size:16px}
+.stc.tri{grid-template-columns:repeat(3,1fr)}.stc.two{grid-template-columns:1fr 1fr;margin-top:4px}.pan .stl{margin:12px 0 0;font-size:16px}
 .stg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .pan .stg label{margin:8px 0 4px;font-size:16px}
 .pan .stg label{white-space:nowrap}.stg label b{color:var(--ink)}.stg label small{font-size:13px}
@@ -135,9 +135,9 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 .str small{font-size:15px;font-weight:400;color:#cfc4b2}
 .str em{grid-row:span 2;grid-column:2;grid-row-start:1;font-style:normal;font-size:16px;text-align:right}
 .str.on{border:2px solid #ffc14d}.str em.y{color:#7fe0a8}.str em.n{color:#ff9d8a}
-#stO table{width:100%;border-collapse:collapse;font-size:17px}#stO td,#stO th{padding:7px 3px;border-bottom:1px solid #4a443e;text-align:right}#stO th{font-size:14px;color:#cfc4b2;font-weight:400}#stO td:first-child,#stO th:first-child{text-align:left}
-#stO svg{display:block;margin:6px auto}
-#shStair summary{font-size:18px;padding:12px 0;color:var(--accent);cursor:pointer}
+#stO table,#rfO table{width:100%;border-collapse:collapse;font-size:17px}#stO td,#stO th,#rfO td,#rfO th{padding:7px 3px;border-bottom:1px solid #4a443e;text-align:right}#stO th,#rfO th{font-size:14px;color:#cfc4b2;font-weight:400}#stO td:first-child,#stO th:first-child,#rfO td:first-child,#rfO th:first-child{text-align:left}
+#stO svg,#rfO svg{display:block;margin:6px auto}
+#shStair summary,#shRaf summary{font-size:18px;padding:12px 0;color:var(--accent);cursor:pointer}
 </style>
 <div class="sheet" id="shStair"><div class="pan"><h2>계단 상세 <button class="x" data-close>닫기</button></h2>
 <div id="stS" aria-live="polite"></div>
@@ -146,6 +146,15 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <p class="stl">Total Rise를 잰 곳</p><div class="stc two" id="stB"></div>
 <details><summary>더 고치기</summary><div class="stg" id="stM"></div></details>
 <div id="stO"></div>
+</div></div>
+<div class="sheet" id="shRaf"><div class="pan"><h2>서까래 재단 <button class="x" data-close>닫기</button></h2>
+<div id="rfS" aria-live="polite"></div>
+<div class="stc tri" id="rfT"></div>
+<div class="stg" id="rfI"></div>
+<p class="stl">Pitch 단위</p><div class="stc tri" id="rfU"></div>
+<p class="stl">서까래 나무</p><div class="stc" id="rfD"></div>
+<details><summary>더 고치기</summary><div class="stg" id="rfM"></div></details>
+<div id="rfO"></div>
 </div></div>
 <div id="kpad" hidden></div>
 <style>
@@ -182,6 +191,10 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li>그림 위 버튼으로 U자는 <b>왼쪽·오른쪽 어디서 시작</b>할지, ㄱ자는 어느 쪽으로 꺾을지 고를 수 있어요.</li>
 <li>참 나누기 목록에서 하나를 누르면 그 배치의 그림과 치수를 볼 수 있어요. 다시 누르면 자동으로 돌아가요.</li>
 <li>안쪽 디딤은 부채꼴로 나눈 참의 안쪽 모서리에서 300 mm 떨어진 곳의 너비예요.</li></ul>
+<h3>서까래 재단 (2nd Diag)</h3>
+<ul><li><b>Gable · 모임 · Shed</b> 중에 고르고 Pitch, Span(벽 바깥~바깥), Overhang을 넣으면 자를 길이와 각도, 새부리 따는 치수가 나와요.</li>
+<li><b>7200 mm 2nd Diag</b>처럼 누르면 Span이 들어간 채로 열려요. Pitch와 Run을 넣어 두었으면 그 값을 가져와요.</li>
+<li><b>HAP</b>은 벽 바깥선에서 서까래 윗면부터 앉는 면까지 수직으로 잰 높이예요. 모든 서까래가 같아야 지붕이 평평해요.</li></ul>
 <h3>힙·밸리 각 (힙각)</h3>
 <ul><li><b>30 Pitch</b>, <b>2nd Hip/V</b> → 힙·밸리 경사각 22.21° (서까래 끝을 수직·수평으로 자를 때)</li>
 <li>이어서 <b>=</b>를 누르면 힙 등 따기 각 20.7° (서까래 윗면을 양쪽 지붕면에 맞게 깎는 각)</li>
@@ -459,6 +472,7 @@ function press(id){
   }
   if(id==='L'&&sh){unitKey('py');return}
   if(id==='W'&&sh){unitKey('jae');return}
+  if(id==='diag'&&sh){openRaf();return}
   if(sh&&(id==='run'||id==='rise')){seg(id==='run'?'c':'h');return}
   if(['pitch','rise','run','diag'].includes(id)){tri(id,sh);return}
   if(id==='hipv'&&sh){hipAng();return}
@@ -471,7 +485,7 @@ function press(id){
 
 /* ---------- keypad ---------- */
 const K=[
- ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','','f'],['hipv','Hip/V','힙각','f'],
+ ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','재단','f'],['hipv','Hip/V','힙각','f'],
  ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
  ['L','Length','평','f'],['W','Width','재','f'],['H','Height','','f'],['%','%','√x','o'],['bk','⌫','x²','o'],
  ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','','u'],
@@ -778,7 +792,7 @@ const plain=t=>/^(\d+\.?\d*|\.\d+)?$/.test(t);
 function exHint(i){let h=i.nextElementSibling;if(!(h&&h.className==='exh'))h=null;const t=i.value.trim();
   if(plain(t)){if(h)h.remove();return}
   if(!h){h=document.createElement('small');h.className='exh';i.after(h)}
-  const v=evx(t);h.textContent=isNaN(v)?'식을 끝까지 넣어 주세요':'= '+(Math.round(v*10)/10).toLocaleString('en-US')+' mm'}
+  const v=evx(t);h.textContent=isNaN(v)?'식을 끝까지 넣어 주세요':'= '+(i.dataset.u!=null?Math.round(v*100)/100:Math.round(v*10)/10).toLocaleString('en-US',{maximumFractionDigits:2})+(i.dataset.u!=null?i.dataset.u:' mm')}
 const isNum=i=>i&&i.tagName==='INPUT'&&i.dataset.num!=null;
 document.addEventListener('focusin',e=>{const i=e.target;
   document.querySelectorAll('input[data-num]').forEach(o=>{if(o!==i&&o.dataset.on)numEnd(o)});
@@ -786,7 +800,7 @@ document.addEventListener('focusin',e=>{const i=e.target;
   if(!i.dataset.on){i.dataset.on='1';i.dataset.prev=i.value;i.dataset.ph=i.placeholder;if(i.value!==''){i.placeholder=i.value;i.value=''}}
   kpShow(i)});
 function numEnd(i){if(!i.dataset.on)return;const v=evx(i.value),b=i.dataset.prev;i.placeholder=i.dataset.ph;delete i.dataset.on;delete i.dataset.prev;delete i.dataset.ph;
-  i.value=isNaN(v)||v<0?b:String(Math.round(v*10)/10);exHint(i);
+  i.value=isNaN(v)||v<0?b:String(i.dataset.u!=null?Math.round(v*100)/100:Math.round(v*10)/10);exHint(i);
   i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}
 document.addEventListener('focusout',e=>{const i=e.target;if(!isNum(i)||document.hidden||!document.hasFocus()||document.activeElement===i)return;
   numEnd(i);setTimeout(()=>{if(!isNum(document.activeElement))kpShow(null)},80)});
@@ -810,6 +824,105 @@ $('kpad').addEventListener('click',e=>{const b=e.target.closest('button'),i=kpI;
   i.value=v;try{i.setSelectionRange(s,s)}catch(e){}
   i.dispatchEvent(new Event('input',{bubbles:true}))});
 document.querySelectorAll('input[data-num]').forEach(i=>i.inputMode=KBM);
+/* ---------- 서까래 재단 (Gable · 모임 · Shed) ---------- */
+const RF0={type:'gable',P:30,u:'deg',W:7200,O:450,OT:0,RT:38,d:184,wall:140,seat:0,t:38,dh:0,BL:0};
+let RF={...RF0},rfRun=null;
+try{const v=JSON.parse(localStorage.getItem(SKEY+'-rafter')||'{}');for(const k in RF0)if(typeof v[k]===typeof RF0[k])RF[k]=v[k]}catch(e){}
+const rfSave=()=>{try{localStorage.setItem(SKEY+'-rafter',JSON.stringify(RF))}catch(e){}};
+function rfCalc(q,oc){
+  const p=q.u==='deg'?q.P*RAD:Math.atan(q.P/(q.u==='12'?12:10)),R2=Math.SQRT2;
+  if(!(q.P>0&&p<80*RAD))return {err:'Pitch를 넣어 주세요'};
+  if(!(q.W>0))return {err:'Span을 넣어 주세요'};
+  const shed=q.type==='shed',run=shed?q.W:q.W/2,rt=shed?0:q.RT,c=Math.cos(p),s=Math.sin(p),tn=Math.tan(p);
+  if(run<=rt/2+q.wall)return {err:'Span이 너무 짧아요'};
+  const lim=q.d/3/s,seat=q.seat>0?q.seat:Math.max(38,Math.min(q.wall,Math.floor(lim))),plumb=q.d/c,heel=seat*tn,hap=plumb-heel;
+  if(hap<=0)return {err:'앉는 폭이 너무 넓어서 서까래가 끊어져요'};
+  const o={p,run,c,s,tn,seat,plumb,heel,hap,deep:seat*s,lim:q.d/3,tight:seat*s>q.d/3+.5,small:seat<Math.min(q.wall,38)-.1};
+  const k=shed?q.OT+run:run-rt/2;                       // 위 끝에서 (아래) 벽 바깥선까지 수평
+  o.wallAt=k/c;o.len=(k+q.O)/c;o.board=o.len+q.d*tn;
+  if(shed){o.wall2At=(q.OT+q.wall)/c;o.hiLo=(run-q.wall)*tn;o.top=hap+(k)*tn}
+  else o.top=hap+k*tn;
+  o.tail=hap-q.O*tn-plumb;                               // 처마 끝 밑면 (깔도리 윗면 기준)
+  if(q.type==='hip'){
+    const h=Math.atan(tn/R2),hc=Math.cos(h),dh=q.dh>0?q.dh:q.d,drop=q.t/2*Math.tan(h),hh=hap-drop,hp=dh/hc,hl=hp-hh;
+    o.hip={a:h,dh,wallAt:k*R2/hc,len:(k+q.O)*R2/hc,board:(k+q.O)*R2/hc+dh*Math.tan(h),drop,hap:hh,plumb:hp,heel:hl,seat:hl>0?hl/Math.tan(h):0,deep:hl*hc,back:Math.atan(Math.sin(h)),short:hp<plumb-.5};
+    o.jacks=[];for(let i=1;i<200;i++){const x=run-i*oc-q.t*R2/2;if(x<=0)break;o.jacks.push({i,wallAt:x/c,len:(x+q.O)/c,board:(x+q.O)/c+q.d*tn})}
+    o.step=oc/c;
+  }
+  if(q.BL>0){
+    if(q.type==='hip'){if(q.BL<q.W)o.cnt='긴 쪽 길이가 Span보다 짧아요';else{const m=(q.BL-q.W)/oc,nn=2*(Math.ceil(m-1e-9)+1)+2;o.cnt='일반 '+nn+'개 · 힙 4개 · 잭 '+o.jacks.length*8+'개';o.ridge=q.BL-q.W+rt}}
+    else{const nn=Math.ceil(q.BL/oc-1e-9)+1;o.cnt=(shed?nn:nn*2)+'개'+(shed?'':' (한쪽 '+nn+'개)')}
+  }
+  return o;
+}
+const ftOf=x=>{const f=[6,8,10,12,14,16,18,20,22,24].find(f=>f*304.8>=x);return f?f+'ft':'24ft 넘음'};
+/* 나무를 눕혀 놓고 긋는 그림 (길이 비율은 실제와 다름) */
+function rfBoard(a,marks,end,noTail){
+  const H=120,x0=50,xE=850,t=Math.tan(a),ln=Math.min(H*t,150),X=marks.length>1?[250,noTail?xE:660]:[noTail?xE:640];
+  const pts=[[x0,0],[xE,0]];if(!noTail)pts.push([xE+ln,H]);
+  for(let i=marks.length-1;i>=0;i--){const m=marks[i],f=Math.max(.2,Math.min(1,m.f)),x=X[i];
+    if(!(noTail&&i===marks.length-1))pts.push([x+ln,H]);
+    pts.push([x+f*ln,f*H],[Math.max(x0+ln+8,x+f*ln-Math.min((1-f)*H/t,170)),H])}
+  pts.push([x0+ln,H]);
+  const dim=(x,y,l)=>'<path d="M'+x0+' '+y+'H'+x+'M'+x0+' '+(y-10)+'v20M'+x+' '+(y-10)+'v20" stroke="var(--accent)" stroke-width="3" fill="none"/><text x="'+((x0+x)/2)+'" y="'+(y-12)+'" text-anchor="middle" font-size="38" font-weight="700" fill="var(--ink)">'+l+'</text>';
+  const D=marks.map((m,i)=>[X[i],n0(m.at)]);if(!noTail)D.push([xE,n0(end)]);
+  const top=D.length*62,g=D.map((d,i)=>dim(d[0],-22-i*62,d[1])).join('');
+  return '<svg viewBox="0 '+(-top-24)+' 1040 '+(top+24+H+56)+'" style="width:100%" role="img" aria-label="서까래에 긋는 위치">'+
+    '<polygon points="'+pts.map(v=>v.map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="var(--warn-bg)" stroke="var(--ink)" stroke-width="3"/>'+
+    marks.map((m,i)=>'<path d="M'+X[i]+' 0L'+(X[i]+m.f*ln)+' '+m.f*H+'" stroke="var(--accent)" stroke-width="4" stroke-dasharray="12 8"/>').join('')+g+
+    '<text x="'+x0+'" y="'+(H+42)+'" font-size="32" fill="var(--accent)">▲ 위 끝</text><text x="'+(xE+ln)+'" y="'+(H+42)+'" text-anchor="end" font-size="32" fill="var(--accent)">처마 끝 ▲</text></svg>';
+}
+/* 새부리 따기: 실제 비율 */
+function rfMouth(o,d,wall){
+  const L=Math.max(wall,o.seat)+d*.9,Rr=d*1.15,t=o.tn,y=(x,b)=>b+x*t,fs=d*.13,w=Math.max(wall,o.seat);
+  const P=[[-L,y(-L,-o.hap)],[Rr,y(Rr,-o.hap)],[Rr,y(Rr,o.heel)],[0,o.heel],[0,0],[-o.seat,0],[-L,y(-L,o.heel)]];
+  const y0=y(-L,-o.hap)-fs,y1=Math.max(y(Rr,o.heel),d*.75)+fs*.6,x1=Rr+fs*6.2;
+  const tx=(x,yy,s,an)=>'<text x="'+x+'" y="'+yy+'" font-size="'+fs+'" font-weight="700" fill="var(--ink)" text-anchor="'+(an||'start')+'">'+s+'</text>';
+  return '<svg viewBox="'+(-L)+' '+y0+' '+(x1+L)+' '+(y1-y0)+'" style="width:100%;max-height:430px" role="img" aria-label="새부리 따기">'+
+    '<rect x="'+(-wall)+'" y="0" width="'+wall+'" height="38" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/><rect x="'+(-wall)+'" y="38" width="'+wall+'" height="38" fill="var(--soft)" stroke="var(--ink)" stroke-width="1.5"/><rect x="'+(-wall)+'" y="76" width="'+wall+'" height="'+Math.max(10,y1-76)+'" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>'+
+    '<polygon points="'+P.map(v=>v.map(n=>n.toFixed(1)).join(',')).join(' ')+'" fill="var(--warn-bg)" stroke="var(--ink)" stroke-width="2"/>'+
+    '<path d="M0 '+(-o.hap)+'V0" stroke="var(--accent)" stroke-width="3"/><path d="M0 0V'+o.heel+'" stroke="#ff7a59" stroke-width="4"/><path d="M'+(-o.seat)+' 0H0" stroke="#7fe3ff" stroke-width="4"/>'+
+    tx(fs*.35,-o.hap*.38,'HAP '+n0(o.hap))+tx(-o.seat/2,fs*1.15,'앉는 폭 '+n0(o.seat),'middle')+tx(Rr+fs*.4,Math.max(o.heel*.6,fs),'뒤꿈치 '+n0(o.heel))+'<path d="M'+(Rr+fs*.3)+' '+(Math.max(o.heel*.6,fs)-fs*.3)+'L4 '+o.heel*.5+'" stroke="#ff7a59" stroke-width="1.5"/></svg>';
+}
+function rfDraw(){
+  const bt=(id,a,k,cur)=>$(id).innerHTML=a.map(([v,t])=>'<button data-rk="'+k+'" data-rv="'+v+'"'+(String(cur)===String(v)?' class="on"':'')+'>'+t+'</button>').join('');
+  bt('rfT',[['gable','Gable'],['hip','모임'],['shed','Shed']],'type',RF.type);
+  bt('rfU',[['deg','각도 °'],['12','n / 12'],['10','치 (n / 10)']],'u',RF.u);
+  bt('rfD',[[140,'2x6'],[184,'2x8'],[235,'2x10'],[286,'2x12']],'d',RF.d);
+  const f=([k,t,ph])=>'<div><label for="rf_'+k+'">'+t+'</label><input id="rf_'+k+'" data-rf="'+k+'" data-num'+(k==='P'?' data-u="'+(RF.u==='deg'?'°':' / '+RF.u)+'"':'')+' type="text" autocomplete="off" inputmode="'+KBM+'" placeholder="'+(ph||0)+'" value="'+(RF[k]||'')+'"></div>',sh=RF.type==='shed',hp=RF.type==='hip';
+  $('rfI').innerHTML=[['P','<b>Pitch</b> <small>지붕 경사</small>'],['W','<b>Span</b> <small>벽 바깥~바깥</small>'],['O','<b>Overhang</b> <small>'+(sh?'아래쪽 처마':'처마 수평')+'</small>'],sh?['OT','<b>Overhang</b> <small>위쪽 처마</small>']:['RT','<b>Ridge</b> <small>용마루 두께</small>']].map(f).join('');
+  $('rfM').innerHTML=[['wall','벽 두께 (깔도리 폭)'],['seat','앉는 폭 (비우면 자동)','자동'],...(hp?[['dh','힙 나무 폭 (비우면 같게)',RF.d],['t','힙 나무 두께']]:[]),['d','서까래 나무 폭'],['BL','지붕 길이 (개수용)']].map(f).join('');
+  rfShow();
+}
+function rfShow(){
+  const o=rfCalc(RF,cfg.oc),st=(c,a,b)=>{$('rfS').className=c;$('rfS').innerHTML='<b>'+a+'</b>'+b};
+  if(o.err){st('',o.err,'');$('rfO').innerHTML='';return}
+  const deg=x=>(x/RAD).toFixed(1)+'°',row=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>',q=RF,h=o.hip,sh=q.type==='shed',nt=!(q.O>0);
+  st(o.tight?'mid':'ok',(h?'일반 ':'')+n0(o.len)+' mm'+(h?' · 힙 '+n0(h.len):''),'나무는 '+(h?'일반 ':'')+ftOf(o.board)+(h?', 힙 '+ftOf(h.board):'')+' 이상 · HAP '+n0(o.hap)+(o.tight?'<br>⚠ 따낸 깊이가 '+n0(o.deep)+'로 나무 폭의 1/3('+n0(o.lim)+')보다 깊어요.':q.seat>0||o.seat>=q.wall?'':'<br>깊게 따내지 않게 앉는 폭을 '+n0(o.seat)+'로 줄였어요 (벽 '+n0(q.wall)+').'));
+  const f=x=>x.hap/x.plumb,mk=[{at:o.wallAt,f:f(o)}];if(sh)mk.unshift({at:o.wall2At,f:f(o)});
+  let H='<h3>'+(h?'일반 서까래 (Common)':'서까래')+' — 나무에 긋기</h3>'+rfBoard(o.p,mk,o.len,nt)+'<p class="note">윗면에서 위 끝부터 잰 길이예요. 점선이 벽 바깥선'+(sh?'(왼쪽은 높은 벽 안쪽선)':'')+'이고, 그림의 길이 비율은 실제와 달라요.</p><table>'+
+    (sh?row('위 끝 → 높은 벽 안쪽선',n0(o.wall2At))+row('위 끝 → 낮은 벽 바깥선',n0(o.wallAt)):row('위 끝 → 벽 바깥선',n0(o.wallAt)))+row('위 끝 → 처마 끝 (전체)','<b>'+n0(o.len)+'</b>')+row('나무 최소 길이',n0(o.board)+' ('+ftOf(o.board)+')')+row('위·처마 끝 자르기 (Plumb)',deg(o.p))+row('앉는 면 자르기 (Seat)',deg(Math.PI/2-o.p))+row('위 끝 자른 면 길이',n0(o.plumb))+'</table>';
+  H+='<h3>새부리 따기 (Birdsmouth)</h3>'+rfMouth(o,q.d,q.wall)+'<table>'+row('HAP (윗면 → 앉는 면, 수직)','<b>'+n0(o.hap)+'</b>')+row('앉는 폭 (Seat)','<b>'+n0(o.seat)+'</b>')+row('뒤꿈치 (Heel, 수직)','<b>'+n0(o.heel)+'</b>')+row('따낸 깊이 (직각)',n0(o.deep)+' / 최대 '+n0(o.lim))+'</table>';
+  if(h){
+    H+='<h3>힙 서까래 (Hip)</h3>'+rfBoard(h.a,[{at:h.wallAt,f:f(h)}],h.len,nt)+'<table>'+row('위 끝 → 벽 모서리',n0(h.wallAt))+row('위 끝 → 처마 끝 (전체)','<b>'+n0(h.len)+'</b>')+row('나무 최소 길이',n0(h.board)+' ('+ftOf(h.board)+')')+row('끝 자르기 (Plumb)',deg(h.a)+', 톱날 45° 양쪽')+row('HAP (윗면 안 깎을 때)','<b>'+n0(h.hap)+'</b>')+row('앉는 폭 / 뒤꿈치',n0(h.seat)+' / '+n0(h.heel))+row('등 따기 각 (Backing)',deg(h.back))+'</table><p class="note">길이는 나무 두께 가운데 선 기준이에요. HAP은 힙을 '+n1(h.drop)+' 낮춘 값이라 윗면을 안 깎아도 지붕면에 맞아요. 등을 따면 '+n0(o.hap)+'로 하세요.'+(h.short?' 힙 나무가 좁아서 잭 서까래 자른 면이 밑으로 '+n0(o.plumb-h.plumb)+' 나와요.':'')+(h.deep>h.dh/3+.5?' <b>⚠ 따낸 깊이가 '+n0(h.deep)+'로 나무 폭의 1/3('+n0(h.dh/3)+')보다 깊어요. 모서리 밑 받침은 도면을 확인하세요.</b>':'')+'</p>';
+    H+='<h3>잭 서까래 (간격 '+n0(cfg.oc)+')</h3>'+(o.jacks.length?'<table><tr><th>번호</th><th>벽 바깥선까지</th><th>전체 길이</th><th>나무</th></tr>'+o.jacks.map(j=>'<tr><td>'+j.i+'번</td><td>'+n0(j.wallAt)+'</td><td><b>'+n0(j.len)+'</b></td><td>'+ftOf(j.board)+'</td></tr>').join('')+'</table><p class="note">1번이 일반 서까래 바로 옆이에요. 한 칸마다 '+n1(o.step)+'씩 짧아져요. 번호마다 8개(오른쪽·왼쪽 4개씩), 위 끝은 '+deg(o.p)+'에 톱날 45° 한쪽이에요. 간격은 설정에서 바꿔요.</p>':'<p class="note">간격이 넓어서 잭 서까래가 없어요.</p>');
+  }
+  H+='<h3>높이와 개수</h3><table>'+(sh?row('높은 벽 − 낮은 벽',n0(o.hiLo)):row('깔도리 위 → 용마루 윗면',n0(o.top)))+row('처마 끝 밑면',o.tail<0?'깔도리보다 '+n0(-o.tail)+' 아래':'깔도리보다 '+n0(o.tail)+' 위')+(o.ridge?row('용마루 길이',n0(o.ridge)):'')+(o.cnt?row('개수 (간격 '+n0(cfg.oc)+')',o.cnt):'')+'</table>'+(o.cnt?'':'<p class="note">더 고치기에서 지붕 길이를 넣으면 개수도 나와요.</p>')+
+    '<p class="note">'+(h?'네 면 경사가 같고 모서리가 직각인 지붕 기준이에요. ':'')+'첫 개를 잘라 맞춰 본 뒤 나머지를 자르세요. 서까래 규격은 도면을 따르세요.</p>';
+  $('rfO').innerHTML=H;
+}
+function openRaf(){
+  const mul=RF.type==='shed'?1:2;
+  if(S.mode==='entry'||S.mode==='result'){const x=lenOf(commit());if(x.v>0){RF.W=Math.round(x.v*10)/10;S.mode='fn'}}
+  else if(S.vars.run&&S.vars.run.v!==rfRun){rfRun=S.vars.run.v;RF.W=Math.round(rfRun*mul*10)/10}
+  if(S.vars.pitch&&S.vars.pitch.v!==openRaf.p){openRaf.p=S.vars.pitch.v;RF.u='deg';RF.P=Math.round(openRaf.p*100)/100}
+  rfDraw();$('shRaf').classList.add('on');$('shRaf').firstElementChild.scrollTop=0;
+}
+$('shRaf').addEventListener('input',e=>{const k=e.target.dataset.rf;if(!k)return;const v=e.target.value===''&&!e.target.dataset.on?0:evx(e.target.value);if(isNaN(v))return;RF[k]=v>0?v:0;
+  if(k==='d')$('rfD').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.rv===RF.d));rfSave();rfShow()});
+$('shRaf').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk,v=b.dataset.rv;
+  if(k==='u'&&v!==RF.u&&RF.P>0){const t=RF.u==='deg'?Math.tan(RF.P*RAD):RF.P/+RF.u;RF.P=Math.round((v==='deg'?Math.atan(t)/RAD:t*v)*100)/100}
+  RF[k]=k==='d'?+v:v;rfSave();rfDraw()});
 const zoomPan=()=>document.documentElement.style.setProperty('--z',Math.max(1,Math.min(innerWidth/430,innerHeight/850)).toFixed(3));
 addEventListener('resize',zoomPan);zoomPan();
 
@@ -839,7 +952,7 @@ applyCol();
 document.addEventListener('keydown',e=>{if(document.querySelector('.sheet.on'))return;const m={Enter:'=','=':'=','+':'+','-':'-','*':'*',Backspace:'bk',Escape:'ac','.':'.','%':'%'};
   if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='/'){e.preventDefault();press('/')}else if(m[e.key]){e.preventDefault();press(m[e.key])}});
 
-window.__calc={press,S,ST,stRows};
+window.__calc={rfCalc,RF,press,S,ST,stRows};
 render();
 }
 </script>
