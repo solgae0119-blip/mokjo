@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 2.1</title>
+<title>목조 계산기 VER 2.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 2.1</small></h1>
+  <h1>목조 계산기<small>VER 2.2</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -86,7 +86,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <style>
 .sheet{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.on{display:flex}
-.pan{background:#26231f;width:100%;max-width:560px;max-height:86dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text}
+.pan{background:#26231f;width:100%;max-width:560px;max-height:calc(92dvh / var(--z,1));overflow:auto;border-radius:18px 18px 0 0;zoom:var(--z,1);padding:16px 18px calc(18px + env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text}
 .pan h2{margin:0 0 10px;font-size:23px;display:flex;justify-content:space-between;align-items:center}
 .pan h3{font-size:19px;color:var(--sec);margin:16px 0 4px}
 .pan p,.pan li{font-size:18px;line-height:1.55;color:#e4dccd}
@@ -119,6 +119,31 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
   <p class="note">설정은 이 기기에만 저장돼요.</p>
   <p class="note" id="scr"></p>
 </div></div>
+<style>
+#shStair .pan{--warn-bg:#7a5a1e;--soft:#3d5a66;--surface:#38332d;--accent:#ffc14d;--ink:#f3ede4;color:var(--ink)}
+#stS{position:sticky;top:-16px;z-index:2;margin:0 -18px 6px;padding:12px 18px;background:#3a4650;font-size:16px;line-height:1.4}
+#stS b{display:block;font-size:25px;line-height:1.25}
+#stS.ok{background:#1f6b45}#stS.mid{background:#8a5a12}#stS.ng{background:#9c2f2f}
+.stc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.stc button,.str{border:1px solid #5a5249;border-radius:10px;background:#1c1a18;color:var(--ink);font-size:18px;font-weight:700;min-height:48px}
+.stc button.on{background:#ffc14d;color:#1c1a18;border-color:#ffc14d}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.pan .stg label{margin:8px 0 4px;font-size:16px}
+.str{display:grid;grid-template-columns:1fr auto;width:100%;gap:2px 8px;text-align:left;padding:8px 12px;margin:6px 0;align-items:center}
+.str small{font-size:15px;font-weight:400;color:#cfc4b2}
+.str em{grid-row:span 2;grid-column:2;grid-row-start:1;font-style:normal;font-size:16px;text-align:right}
+.str.on{border:2px solid #ffc14d}.str em.y{color:#7fe0a8}.str em.n{color:#ff9d8a}
+#stO table{width:100%;border-collapse:collapse;font-size:17px}#stO td,#stO th{padding:7px 3px;border-bottom:1px solid #4a443e;text-align:right}#stO th{font-size:14px;color:#cfc4b2;font-weight:400}#stO td:first-child,#stO th:first-child{text-align:left}
+#stO svg{display:block;margin:6px auto}
+#shStair summary{font-size:18px;padding:12px 0;color:var(--accent);cursor:pointer}
+</style>
+<div class="sheet" id="shStair"><div class="pan"><h2>계단 상세 <button class="x" data-close>닫기</button></h2>
+<div id="stS" aria-live="polite"></div>
+<div class="stc" id="stT"></div>
+<div class="stg" id="stI"></div>
+<details><summary>더 고치기</summary><div class="stg" id="stM"></div></details>
+<div id="stO"></div>
+</div></div>
 <div class="sheet" id="shHelp"><div class="pan"><h2>사용법 <button class="x" data-close>닫기</button></h2>
 <h3>길이 넣기</h3>
 <ul><li>숫자 뒤에 단위 버튼: <b>1200 mm</b>, <b>3.6 m</b>, <b>5 Feet 6 Inch 1 / 2</b> (= 5' 6½")</li>
@@ -136,6 +161,10 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <ul><li><b>2700 mm Stair</b>: 층 높이로 단수 → 챌판 높이 → 디딤판 수 → 디딤판 너비 → 수평 길이 → 옆판(스트링어) 길이 → 각도</li>
 <li><b>Circ</b>: 지름을 넣고 누르면 원둘레 → 면적. <b>2nd Circ (Arc)</b>: 각도를 넣으면 그 지름의 호 길이 → 현 길이</li>
 <li><b>Stud</b>: 벽 길이를 넣으면 스터드 개수 (양 끝 포함)</li></ul>
+<h3>계단 상세 (2nd Stair)</h3>
+<ul><li>층 높이와 계단실 크기를 넣으면 <b>들어가는지</b>를 맨 위에 보여줘요. 안 들어가면 계단참을 나누거나 디딤을 줄여서 다시 맞춰 봐요.</li>
+<li>참 나누기 목록에서 하나를 누르면 그 배치의 그림과 치수를 볼 수 있어요. 다시 누르면 자동으로 돌아가요.</li>
+<li>안쪽 디딤은 부채꼴로 나눈 참의 안쪽 모서리에서 300 mm 떨어진 곳의 너비예요.</li></ul>
 <h3>힙·밸리 각 (힙각)</h3>
 <ul><li><b>30 Pitch</b>, <b>2nd Hip/V</b> → 힙·밸리 경사각 22.21° (서까래 끝을 수직·수평으로 자를 때)</li>
 <li>이어서 <b>=</b>를 누르면 힙 등 따기 각 20.7° (서까래 윗면을 양쪽 지붕면에 맞게 깎는 각)</li>
@@ -416,6 +445,7 @@ function press(id){
   if(sh&&(id==='run'||id==='rise')){seg(id==='run'?'c':'h');return}
   if(['pitch','rise','run','diag'].includes(id)){tri(id,sh);return}
   if(id==='hipv'&&sh){hipAng();return}
+  if(id==='stair'&&sh){openStair();return}
   if(id==='circ'&&sh){F.arc();return}
   F[id==='hipv'?'hip':id]();
   }catch(err){S.err=typeof err==='string'?err:'계산 오류';if(S.mode==='entry'&&!S.tk.length)S.mode='result';S.cyc={k:null,i:0}}
@@ -425,7 +455,7 @@ function press(id){
 /* ---------- keypad ---------- */
 const K=[
  ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','','f'],['hipv','Hip/V','힙각','f'],
- ['2nd','2nd','','s'],['stair','Stair','','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
+ ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
  ['L','Length','평','f'],['W','Width','재','f'],['H','Height','','f'],['%','%','√x','o'],['bk','⌫','x²','o'],
  ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','','u'],
  ['conv','Conv','','u'],['7','7','','n'],['8','8','','n'],['9','9','','n'],['/','÷','1/x','o'],
@@ -458,6 +488,244 @@ new ResizeObserver(fit).observe($('lcd'));
 function fitKeys(){for(const k of document.querySelectorAll('.k')){k.style.fontSize='';let f=parseFloat(getComputedStyle(k).fontSize);while(k.scrollWidth>k.clientWidth+1&&f>12){f-=1;k.style.fontSize=f+'px'}}}
 new ResizeObserver(fitKeys).observe($('keys'));
 
+/* ---------- 계단 상세: 계산과 평면 그림은 목조 자재 앱의 계단 계산과 같은 식 ---------- */
+const SE=(function(){
+    var LAW_LAND = 3000, LAW_R = 180, LAW_T = 250; // 계단참 3m마다, 단높이 180 이하, 디딤(단너비) 250 이상
+    function seqFor(ty, a, b, s, j, mids) {
+      // 디딤면 순서: 'f'=디딤판, 'L'=참(나눈 조각), 'c'=나눈 참 사이 건너는 단
+      var q = [], k, f;
+      if (ty === 'straight') { mids.forEach(function (n, i) { for (k = 0; k < n; k++) q.push({ t: 'f', fl: i }); if (i < mids.length - 1) q.push({ t: 'L', fl: i }); }); return q; }
+      var leftN = s >= 2 ? Math.ceil(s / 2) : 1; // U자: 앞쪽 모서리 참 조각 수 (2=1+1, 3=2+1, 4=2+2, 5=3+2, 6=3+3)
+      for (k = 0; k < a; k++) q.push({ t: 'f', fl: 0 });
+      for (f = 0; f < s; f++) { q.push({ t: 'L', fl: 0, part: f }); if (s > 1 && f === leftN - 1) for (k = 0; k < j; k++) q.push({ t: 'c', fl: 0 }); }
+      for (k = 0; k < b; k++) q.push({ t: 'f', fl: 1 });
+      return q;
+    }
+    function flightsOf(seq, R, T) {
+      // 연속 디딤판 묶음(구간)마다 단 수·높이·스트링어 길이
+      var out = [], cur = null;
+      seq.forEach(function (x, i) {
+        if (x.t === 'f' || x.t === 'c') { if (!cur || cur.kind !== x.t) { cur = { kind: x.t, from: i, n: 0 }; out.push(cur); } cur.n++; }
+        else cur = null;
+      });
+      // 계단참과 계단참이 단 하나(챌판)로 바로 이어지는 구간도 표시
+      out.forEach(function (g) {
+        g.risers = g.n + 1; g.run = g.n * T; g.rise = g.risers * R; g.h0 = g.from * R; g.h1 = (g.from + g.n + 1) * R;
+        g.stringer = Math.sqrt(g.run * g.run + g.rise * g.rise);
+      });
+      return out;
+    }
+    function tryType(ty, P, n, R) {
+      var T = P.T, W = P.W, D = P.D > 0 ? P.D : W, S1 = n - 1, Lm = P.Lmax > 0 ? P.Lmax : Infinity, Bm = P.Bmax > 0 ? P.Bmax : Infinity;
+      var opts = [], best = null;
+      var over = function (o) { return Math.max(0, o.len - Lm) + Math.max(0, o.wid - Bm); };
+      if (ty === 'straight') {
+        var need = Math.max(0, Math.ceil(n * R / LAW_LAND - 1e-9) - 1), m = P.split > 0 ? P.split : need;
+        var F = S1 - m; if (F < m + 1) return null;
+        var mids = [], base = Math.floor(F / (m + 1)), ex = F - base * (m + 1);
+        for (var i = 0; i <= m; i++) mids.push(base + (i < ex ? 1 : 0));
+        opts.push({ type: ty, s: m, j: 0, mids: mids, len: F * T + m * D, wid: W });
+      } else {
+        // 늘리는 순서: 먼저 참을 더 잘게 나누고(1→4개), 그래도 안 되면 U자는 나눈 참 사이에 단을 넣어 폭을 넓힘
+        var sMax = ty === 'U' ? 6 : 4, sList = P.split > 0 ? [Math.min(P.split, sMax)] : (ty === 'U' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4]), jList = ty === 'U' ? (P.cross >= 0 ? [P.cross] : [0, 1, 2, 3, 4, 5, 6]) : [0];
+        jList.forEach(function (j) {
+          sList.forEach(function (s) {
+            if (j > 0 && s < 2) return;
+            var F = S1 - s - j; if (F < 1) return;
+            var order = [], h = Math.ceil(F / 2);
+            for (var d = 0; d <= F; d++) { if (h + d <= F) order.push(h + d); if (d && h - d >= 1) order.push(h - d); }
+            order.forEach(function (a) {
+              var b = F - a, len, wid;
+              if (ty === 'U') { len = Math.max(a, b) * T + D; wid = 2 * W + j * T; }
+              else { len = a * T + W; wid = W + b * T; }
+              opts.push({ type: ty, s: s, j: j, a: a, b: b, len: len, wid: wid });
+            });
+          });
+        });
+      }
+      for (var k = 0; k < opts.length; k++) { var o = opts[k]; o.over = over(o); if (o.over === 0) { o.fit = true; best = o; break; } if (!best || o.over < best.over) best = o; }
+      if (!best) return null;
+      best.seq = seqFor(ty, best.a, best.b, ty === 'straight' ? 0 : best.s, best.j, best.mids);
+      return best;
+    }
+    // 총 스판 맞추기: 배치마다 스판을 꽉 채우는 디딤 깊이를 거꾸로 구함
+    function spanOpts(ty, P, n, H) {
+      var S1 = n - 1, W = P.W, D = P.D > 0 ? P.D : W, out = [];
+      if (ty === 'straight') {
+        var need = Math.max(0, Math.ceil(H / LAW_LAND - 1e-9) - 1), m = P.split > 0 ? P.split : need, F = S1 - m;
+        if (F < m + 1) return out;
+        var mids = [], base = Math.floor(F / (m + 1)), ex = F - base * (m + 1);
+        for (var i = 0; i <= m; i++) mids.push(base + (i < ex ? 1 : 0));
+        out.push({ type: ty, s: m, j: 0, mids: mids, T: (P.span - m * D) / F, wid: W });
+        return out;
+      }
+      var sMax = ty === 'U' ? 6 : 4, sList = P.split > 0 ? [Math.min(P.split, sMax)] : (ty === 'U' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4]), jList = ty === 'U' ? (P.cross >= 0 ? [P.cross] : [0, 1, 2, 3, 4, 5, 6]) : [0];
+      jList.forEach(function (j) {
+        sList.forEach(function (s) {
+          if (j > 0 && s < 2) return;
+          var F = S1 - s - j; if (F < 1) return;
+          var a = Math.ceil(F / 2), b = F - a, T = (P.span - (ty === 'U' ? D : W)) / a;
+          out.push({ type: ty, s: s, j: j, a: a, b: b, T: T, wid: ty === 'U' ? 2 * W + j * T : W + b * T });
+        });
+      });
+      return out;
+    }
+    function stair(P) {
+      var H = +P.H || 0, Rin = P.maxR > 0 ? P.maxR : LAW_R, Rm = Math.min(Rin, LAW_R), Tin = +P.T || 0, W = +P.W || 0;
+      if (!(H > 0 && Tin > 0 && W > 0)) return null;
+      if (H > 12000 || Tin > 3000 || W > 20000 || (+P.span || 0) > 50000) return { n: 0, R: 0, err: '값이 너무 커요. 오르는 높이는 12,000mm, 디딤 깊이는 3,000mm 이하로 넣어 주세요.' };
+      var T = Math.max(Tin, LAW_T); P = Object.assign({}, P, { T: T });
+      var n = Math.max(2, Math.ceil(H / Rm - 1e-9)), R = H / n, n0 = n;
+      var types = P.type === 'auto' ? ['straight', 'L', 'U'] : [P.type], pick = null, tried = [], span = P.span > 0 ? +P.span : 0;
+      if (span) {
+        // 단 수를 n부터 늘려 가며(단높이 낮춤), 디딤이 250~최대 사이에 들어오는 첫 배치를 고름. 참 나누기가 적은 것부터.
+        var Tmx = P.Tmax > 0 ? P.Tmax : 280, Bm = P.Bmax > 0 ? P.Bmax : Infinity, near = null;
+        var miss = function (o) { return Math.max(0, LAW_T - o.T) + Math.max(0, o.T - Tmx) + Math.max(0, o.wid - Bm); };
+        for (var nn = n0; nn <= n0 + 8 && !pick && (nn === n0 || H / nn >= 160 - 1e-9); nn++) types.forEach(function (ty) { if (pick) return; spanOpts(ty, P, nn, H).forEach(function (o) { if (pick) return; o.n = nn; o.over = miss(o); if (o.over < 1e-6) pick = o; else if (!near || o.over < near.over) near = o; }); });
+        if (pick) pick.fit = true; else pick = near;
+        if (pick) { n = pick.n; R = H / n; T = pick.T; pick.len = span; P = Object.assign({}, P, { T: T }); pick.seq = seqFor(pick.type, pick.a, pick.b, pick.type === 'straight' ? 0 : pick.s, pick.j, pick.mids); }
+      } else {
+        types.forEach(function (ty) { var o = tryType(ty, P, n, R); if (o) { tried.push(o); if (!pick && o.fit) pick = o; } });
+        if (!pick) pick = tried.sort(function (x, y) { return x.over - y.over; })[0];
+      }
+      if (!pick) return { n: n, R: R, err: '단 수가 너무 적어 이 모양으로 만들 수 없어요.' };
+      // 안 들어가면: 디딤을 250까지 줄여 보면 들어가는지 알려 줌 (적용은 안 함)
+      var hint = null;
+      if (!pick.fit && !span) for (var tt = T - 10; tt >= LAW_T && !hint; tt -= 10) types.forEach(function (ty) { if (hint) return; var o = tryType(ty, Object.assign({}, P, { T: tt }), n, R); if (o && o.fit) hint = { T: tt, type: ty, s: o.s, j: o.j }; });
+      var g = flightsOf(pick.seq, R, T), lands = [];
+      pick.seq.forEach(function (x, i) { if (x.t === 'L') lands.push({ idx: i + 1, h: (i + 1) * R, frame: (i + 1) * R - (P.lThk || 0) }); });
+      var treads = pick.seq.filter(function (x) { return x.t !== 'L'; }).length;
+      var ang = Math.atan(R / T) * 180 / Math.PI, head = H - (P.slab || 0) - (P.headStep || 0) * R;
+      return { n: n, R: R, T: T, ang: ang, step2: 2 * R + T, treads: treads, plan: pick, flights: g, lands: lands, head: head,
+        overLaw: g.some(function (f) { return f.kind === 'f' && f.rise > LAW_LAND + 1e-6; }) || (pick.type === 'straight' && pick.s === 0 && H > LAW_LAND),
+        riserCut: R - (P.tThk || 0), treadCut: T - (P.tThk || 0), Tused: T, Tin: Tin, span: span, n0: n0, Tmax: P.Tmax > 0 ? P.Tmax : 280, Rcap: Rin > LAW_R, hint: hint, LAW_R: LAW_R, LAW_T: LAW_T };
+    }
+
+    return {stair:stair};
+})();
+  function tlPlanSvg(r, P) {
+    var pl = r.plan, T = P.T, W = P.W, D = P.D > 0 ? P.D : W, R = r.R, sh = [], k, idx = 0;
+    var box = function (x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; };
+    var put = function (pts, kind, piv) { idx++; sh.push({ p: pts, k: kind, i: idx, piv: piv }); };
+    if (pl.type === 'straight') {
+      var x = 0; pl.seq.forEach(function (q) { if (q.t === 'L') { put(box(x, 0, D, W), 'L'); x += D; } else { put(box(x, 0, T, W), 'f'); x += T; } });
+    } else if (pl.type === 'L') {
+      for (k = 0; k < pl.a; k++) put(box(k * T, 0, T, W), 'f');
+      var x0 = pl.a * T, px = x0, py = W;
+      // 모서리 참을 꺾이는 안쪽 모서리에서 부채꼴로 나눔 (1~4개)
+      var hit = function (deg) { var t = deg * Math.PI / 180, dx = Math.cos(t), dy = Math.sin(t), kx = dx > 1e-9 ? W / dx : Infinity, ky = dy < -1e-9 ? -W / dy : Infinity, m = Math.min(kx, ky); return [px + dx * m, py + dy * m]; };
+      for (k = 0; k < pl.s; k++) {
+        var a0 = -90 + 90 * k / pl.s, a1 = -90 + 90 * (k + 1) / pl.s, pts = [[px, py], hit(a0)];
+        if (a0 < -45 && a1 > -45) pts.push([x0 + W, 0]);
+        pts.push(hit(a1)); put(pts, 'L', pl.s > 1);
+      }
+      for (k = 0; k < pl.b; k++) put(box(x0, W + k * T, W, T), 'f');
+    } else {
+      for (k = 0; k < pl.a; k++) put(box(0, D + (pl.a - 1 - k) * T, W, T), 'f');
+      var gx = W + pl.j * T;
+      if (pl.s === 1) put(box(0, 0, gx + W, D), 'L');
+      else {
+        // 나눌 때는 계단 구멍 쪽 안쪽 모서리에서 부채꼴(대각선)로 나눔. 앞 모서리 ceil(s/2)개, 뒤 모서리 floor(s/2)개
+        var fan = function (qx, qy, a0, c, x0r, y0r, x1r, y1r) {
+          var hitR = function (deg) { var t = deg * Math.PI / 180, dx = Math.cos(t), dy = Math.sin(t), m = Infinity;
+            if (dx > 1e-9) m = Math.min(m, (x1r - qx) / dx); if (dx < -1e-9) m = Math.min(m, (x0r - qx) / dx); if (dy > 1e-9) m = Math.min(m, (y1r - qy) / dy); if (dy < -1e-9) m = Math.min(m, (y0r - qy) / dy); return [qx + dx * m, qy + dy * m]; };
+          var cs = [[x0r, y0r], [x1r, y0r], [x1r, y1r], [x0r, y1r]].map(function (v) { var g = Math.atan2(v[1] - qy, v[0] - qx) * 180 / Math.PI; while (g < a0 - 1e-6) g += 360; return { v: v, g: g }; });
+          for (var u = 0; u < c; u++) { var b0 = a0 + 90 * u / c, b1 = a0 + 90 * (u + 1) / c, pts = [[qx, qy], hitR(b0)];
+            cs.filter(function (o) { return o.g > b0 + 1e-6 && o.g < b1 - 1e-6; }).sort(function (x, y) { return x.g - y.g; }).forEach(function (o) { pts.push(o.v); });
+            pts.push(hitR(b1)); put(pts, 'L', c > 1); }
+        };
+        var cL = Math.ceil(pl.s / 2), cR = Math.floor(pl.s / 2);
+        fan(W, D, 180, cL, 0, 0, W, D);
+        for (k = 0; k < pl.j; k++) put(box(W + k * T, 0, T, D), 'c');
+        fan(gx, D, 270, cR, gx, 0, gx + W, D);
+      }
+      for (k = 0; k < pl.b; k++) put(box(gx, D + k * T, W, T), 'f');
+    }
+    var mx = 0, my = 0; sh.forEach(function (q) { q.p.forEach(function (v) { mx = Math.max(mx, v[0]); my = Math.max(my, v[1]); }); });
+    var pad = 60, fs = Math.max(70, Math.min(T, W) * 0.36);
+    var body = sh.map(function (q) {
+      var fill = q.k === 'L' ? 'var(--warn-bg)' : q.k === 'c' ? 'var(--soft)' : 'var(--surface)', lab = q.k === 'L' ? '참 ' + Math.round(q.i * R) : String(q.i);
+      var pp = q.piv ? q.p.slice(1) : q.p, cx = 0, cy = 0; pp.forEach(function (v) { cx += v[0]; cy += v[1]; }); cx /= pp.length; cy /= pp.length;
+      if (q.piv) { cx = q.p[0][0] * 0.3 + cx * 0.7; cy = q.p[0][1] * 0.3 + cy * 0.7; }
+      return '<polygon points="' + q.p.map(function (v) { return v[0].toFixed(1) + ',' + v[1].toFixed(1); }).join(' ') + '" fill="' + fill + '" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="1"/>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" font-size="' + (q.piv ? fs * 0.75 : q.k === 'L' ? fs * 0.95 : fs) + '" text-anchor="middle" dominant-baseline="central" fill="currentColor">' + lab + '</text>';
+    }).join('');
+    var f0 = sh[0], up = '';
+    if (f0) { var bx = Math.min.apply(null, f0.p.map(function (v) { return v[0]; })), bw = Math.max.apply(null, f0.p.map(function (v) { return v[0]; })) - bx, by = Math.max.apply(null, f0.p.map(function (v) { return v[1]; })); up = '<text x="' + (bx + bw / 2) + '" y="' + (by + fs * 1.3) + '" font-size="' + fs + '" text-anchor="middle" fill="var(--accent)" font-weight="700">▲ 시작</text>'; }
+    return '<svg viewBox="' + (-pad) + ' ' + (-pad) + ' ' + (mx + pad * 2) + ' ' + (my + pad * 2 + fs * 1.6) + '" style="width:100%;max-width:460px;max-height:420px;color:var(--ink)" role="img" aria-label="계단 평면 배치">' + body + up + '</svg>';
+  }
+
+const ST0={type:'auto',H:2700,L:0,B:0,W:900,T:0,maxR:180,D:0,tThk:19,lThk:57,slab:300,headMin:2100,bw:286};
+let ST={...ST0},stSel=null;
+try{const v=JSON.parse(localStorage.getItem(SKEY+'-stair')||'{}');for(const k in ST0)if(typeof v[k]===typeof ST0[k])ST[k]=v[k]}catch(e){}
+const TN={straight:'일자',L:'ㄱ자',U:'U자'};
+function stRun(type,split,T){return SE.stair({type,split,cross:-1,span:0,H:ST.H,W:ST.W,T,maxR:ST.maxR,D:ST.D,Lmax:ST.L,Bmax:ST.B,tThk:ST.tThk,lThk:ST.lThk,slab:ST.slab,headStep:0,headMin:ST.headMin})}
+function stRows(T){
+  const out=[];
+  for(const ty of ST.type==='auto'?['straight','L','U']:[ST.type])for(const s of ty==='straight'?[0]:ty==='L'?[1,2,3,4]:[1,2,3,4,5,6]){
+    const r=stRun(ty,s,T);if(!r||r.err)continue;
+    const pl=r.plan,c=ty==='U'?(s>=3?Math.ceil(s/2):0):ty==='L'&&s>=2?s:0,inn=c?600*Math.tan(Math.PI/4/c):0;
+    out.push({id:ty+s,ty,s:pl.s,r,pl,inn,narrow:inn>0&&inn<245,dl:ST.L>0?ST.L-pl.len:null,dw:ST.B>0?ST.B-pl.wid:null,
+      name:TN[ty]+(ty==='straight'?(pl.s?' · 참 '+pl.s+'개':''):s===1?' · 참 1개':' · 참 '+s+'개로 나눔')+(pl.j?' + 사이 '+pl.j+'단':'')});
+  }
+  return out;
+}
+const stBest=rs=>rs.filter(x=>x.pl.fit).sort((a,b)=>(a.narrow-b.narrow)||(a.s-b.s))[0];
+const n0=x=>Math.round(x).toLocaleString('en-US');
+const short=x=>[x.dl!=null&&x.dl<-.5?'길이 '+n0(-x.dl):'',x.dw!=null&&x.dw<-.5?'폭 '+n0(-x.dw):''].filter(Boolean).join(', ');
+function stCalc(){
+  const T0=Math.max(250,ST.T||cfg.tr),set=(c,a,b)=>{$('stS').className=c;$('stS').innerHTML='<b>'+a+'</b>'+b};
+  let err='';
+  if(!(ST.H>0&&ST.W>0))err='층 높이와 계단 폭을 넣어 주세요';
+  else{const t=stRun(ST.type==='auto'?'straight':ST.type,0,T0);if(t&&t.n===0)err='값이 너무 커요. mm로 넣어 주세요'}
+  if(err){set('',err,'');$('stO').innerHTML='';return}
+  let T=T0,rows=stRows(T),pick=stBest(rows);
+  const free=!(ST.L>0||ST.B>0);
+  if(!pick)for(let t=Math.ceil(T0)-1;t>=250&&!pick;t--){const q=stRows(t),b=stBest(q);if(b){T=t;rows=q;pick=b}}
+  const auto=pick;
+  if(!pick&&rows.length){T=250;rows=stRows(T);pick=rows.slice().sort((a,b)=>a.pl.over-b.pl.over||a.s-b.s)[0]}
+  if(!pick){set('ng','이 모양은 안 돼요','단 수가 너무 적어요. 층 높이를 확인해 주세요.');$('stO').innerHTML='';return}
+  const sel=stSel&&rows.find(x=>x.id===stSel);if(sel)pick=sel;else stSel=null;
+  let alt='';
+  if(!sel&&!free&&pick.pl.fit&&pick.ty!=='straight'&&pick.s>1)for(let t=Math.ceil(T)-1;t>=250&&!alt;t--)for(const ty of ST.type==='auto'?['L','U']:[ST.type]){const q=stRun(ty,1,t);if(q&&!q.err&&q.plan.fit){alt='<br>디딤을 '+t+' mm로 줄이면 참을 안 나눠도 돼요'+(ST.type==='auto'?' ('+TN[ty]+')':'')+'.';break}}
+  const r=pick.r,pl=pick.pl,need='필요한 자리 '+n0(pl.len)+' × '+n0(pl.wid);
+  const nar=pick.narrow?'<br>⚠ 안쪽 디딤이 '+n0(pick.inn)+' mm로 좁아요.':'';
+  const cut=T<T0?'디딤을 '+n0(T0)+' → '+n0(T)+' mm로 줄였어요. ':'';
+  if(free)set('',need+' mm',pick.name+'<br>계단실 길이와 폭을 넣으면 들어가는지 알려 드려요.'+nar);
+  else if(pl.fit){
+    const left=[pick.dl!=null?'길이 '+n0(pick.dl):'',pick.dw!=null?'폭 '+n0(pick.dw):''].filter(Boolean).join(', ')+' mm 남음';
+    set(cut||pick.narrow?'mid':'ok',cut?'△ 디딤을 줄이면 들어가요':pick.ty!=='straight'&&pick.s>1?'✓ 참을 '+pick.s+'개로 나누면 들어가요':'✓ 들어가요',pick.name+' · '+need+'<br>'+cut+left+nar+alt);
+  }else set('ng','✕ '+(sel&&auto?'이 배치는 ':'')+'안 들어가요',(short(pick)||'자리')+' mm 모자라요.<br>'+pick.name+' · '+need+(sel&&auto?'':'<br>단높이 '+n0(r.LAW_R)+' 이하, 디딤 250 이상으로 맞춰 본 결과예요.')+nar);
+  const hyp=Math.hypot(r.T,r.R),left=ST.bw-r.T*r.R/hyp,k=Math.floor((ST.H-ST.slab-ST.headMin)/r.R+1e-9);
+  let h='<h3>참 나누기 비교 (디딤 '+n0(T)+')</h3>'+rows.map(x=>'<button class="str'+(x===pick?' on':'')+'" data-r="'+x.id+'"><span>'+x.name+'</span><small>'+n0(x.pl.len)+' × '+n0(x.pl.wid)+(x.inn?' · 안쪽 디딤 '+n0(x.inn)+(x.narrow?' 좁음':''):'')+'</small><em class="'+(free?'':x.pl.fit?'y':'n')+'">'+(free?'':x.pl.fit?'들어감':'✕ '+short(x).replace(', ','<br>'))+'</em></button>').join('');
+  h+='<h3>위에서 본 배치</h3>'+tlPlanSvg(r,{T:r.T,W:ST.W,D:ST.D})+'<p class="note">숫자는 디딤 순서, 노란 칸은 계단참과 마감 높이(mm)예요.</p>';
+  h+='<h3>치수 (mm)</h3><table><tr><td>챌판</td><td>'+r.n+'단 × '+r.R.toFixed(1)+'</td></tr><tr><td>디딤</td><td>'+r.treads+'개 × '+n0(r.T)+'</td></tr><tr><td>경사</td><td>'+r.ang.toFixed(1)+'°</td></tr><tr><td>첫 단 옆판 밑 자르기</td><td>'+r.riserCut.toFixed(1)+'</td></tr><tr><td>옆판 따낸 뒤 남는 폭</td><td>'+n0(left)+'</td></tr></table>';
+  if(r.flights.length)h+='<h3>옆판</h3><table><tr><th>구간</th><th>디딤</th><th>수평</th><th>높이</th><th>옆판 길이</th></tr>'+r.flights.map((g,i)=>'<tr><td>'+(g.kind==='c'?'참 사이':(i+1)+'구간')+'</td><td>'+g.n+'</td><td>'+n0(g.run)+'</td><td>'+n0(g.h0)+'→'+n0(g.h1)+'</td><td>'+n0(g.n*hyp)+'</td></tr>').join('')+'</table>';
+  if(r.lands.length)h+='<h3>계단참 높이</h3><table><tr><th>참</th><th>몇 번째 단</th><th>마감 높이</th><th>골조 높이</th></tr>'+r.lands.map((l,i)=>'<tr><td>참 '+(i+1)+'</td><td>'+l.idx+'</td><td>'+n0(l.h)+'</td><td>'+n0(l.frame)+'</td></tr>').join('')+'</table>';
+  h+='<h3>머리 높이</h3><p>'+(k>=1?'<b>'+k+'번째 단</b>까지는 위층 바닥 밑에 있어도 돼요. 그다음 단부터는 위가 뚫려 있어야 해요.':'첫 단부터 위가 뚫려 있어야 해요.')+' (머리 높이 '+n0(ST.headMin)+', 위층 바닥 두께 '+n0(ST.slab)+' 기준)</p>';
+  h+='<p class="note">참고용이에요. 나무를 자르기 전에 현장 치수와 지역 기준을 확인하세요.</p>';
+  $('stO').innerHTML=h;
+}
+function stDraw(){
+  $('stT').innerHTML=[['auto','자동'],['straight','일자'],['L','ㄱ자'],['U','U자']].map(([k,t])=>'<button data-t="'+k+'"'+(ST.type===k?' class="on"':'')+'>'+t+'</button>').join('');
+  const f=([k,t])=>'<div><label for="st_'+k+'">'+t+'</label><input id="st_'+k+'" data-s="'+k+'" type="number" inputmode="decimal" placeholder="'+(k==='T'?cfg.tr:0)+'" value="'+(ST[k]||'')+'"></div>';
+  $('stI').innerHTML=[['H','층 높이 (마감~마감)'],['W','계단 폭 (한 줄)'],['L','계단실 길이'],['B','계단실 폭']].map(f).join('');
+  $('stM').innerHTML=[['T','디딤 (250 이상)'],['maxR','단높이 최대 (180 이하)'],['D','참 깊이 (0=계단 폭)'],['tThk','디딤판 두께'],['lThk','참 마감 두께'],['bw','옆판 나무 폭'],['slab','위층 바닥 두께'],['headMin','머리 높이 기준']].map(f).join('');
+  stCalc();
+}
+function openStair(){
+  if(S.mode==='entry'||S.mode==='result'){const x=lenOf(commit());if(x.v>0){ST.H=Math.round(x.v*10)/10;S.vars.stair=x;S.mode='fn'}}
+  else if(S.vars.stair)ST.H=Math.round(S.vars.stair.v*10)/10;
+  stSel=null;stDraw();$('shStair').classList.add('on');$('shStair').firstElementChild.scrollTop=0;
+}
+const stSave=()=>{try{localStorage.setItem(SKEY+'-stair',JSON.stringify(ST))}catch(e){}};
+$('shStair').addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;const v=parseFloat(e.target.value);ST[k]=v>0?v:0;if(k==='H')delete S.vars.stair;stSel=null;stSave();stCalc()});
+$('shStair').addEventListener('click',e=>{const t=e.target.closest('[data-t]'),r=e.target.closest('[data-r]');
+  if(t){ST.type=t.dataset.t;stSel=null;stSave();stDraw()}
+  else if(r){stSel=stSel===r.dataset.r?null:r.dataset.r;stCalc()}});
+const zoomPan=()=>document.documentElement.style.setProperty('--z',Math.max(1,Math.min(innerWidth/430,innerHeight/850)).toFixed(3));
+addEventListener('resize',zoomPan);zoomPan();
+
 /* ---------- sheets ---------- */
 const open=id=>$(id).classList.add('on');
 document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.hasAttribute('data-close'))s.classList.remove('on')}));
@@ -484,7 +752,7 @@ applyCol();
 document.addEventListener('keydown',e=>{const m={Enter:'=','=':'=','+':'+','-':'-','*':'*',Backspace:'bk',Escape:'ac','.':'.','%':'%'};
   if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='/'){e.preventDefault();press('/')}else if(m[e.key]){e.preventDefault();press(m[e.key])}});
 
-window.__calc={press,S};
+window.__calc={press,S,ST,stRows};
 render();
 }
 </script>
