@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 3.9</title>
+<title>목조 계산기 VER 4.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 3.9</small></h1>
+  <h1>목조 계산기<small>VER 4.0</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -417,8 +417,9 @@ const F={
     if(e)S.cyc={k:null,i:0};cycle('circ',[{l:'원둘레 (지름 '+fs(S.vars.dia)+')',x:{v:Math.PI*D,d:1}},{l:'원 면적',x:{v:Math.PI*D*D/4,d:2}}])},
   arc(){const e=inputVal();if(!S.vars.dia)throw '먼저 지름을 넣고 Circ';if(e)S.vars.arc=e.v;if(S.vars.arc==null)throw '각도를 넣고 Arc';const D=S.vars.dia.v,a=S.vars.arc;
     if(e)S.cyc={k:null,i:0};cycle('arc',[{l:'호 길이 '+nf(a,2)+'°',x:{v:Math.PI*D*a/360,d:1}},{l:'현 길이 '+nf(a,2)+'°',x:{v:D*Math.sin(a*RAD/2),d:1}}])},
-  stud(){const e=inputVal();S.want=e?'':'stud';let L;if(e)L=lenOf(e).v;else if(S.vars.L)L=S.vars.L.v;else throw '벽 길이를 넣고 = 를 누르세요';
-    const n=Math.ceil(L/cfg.oc-1e-9)+1;setFn({v:n,d:0},'스터드 개수 @'+nf(cfg.oc,0)+'mm');log('스터드 '+fs({v:L,d:1}),n+' 개')},
+  stud(){if(S.mode==='fn'&&S.lab.startsWith('스터드 개수'))return;
+    const e=inputVal()||(S.mode==='fn'&&S.x.d===1?S.x:null);S.want='stud';let L;if(e)L=lenOf(e).v;else if(S.vars.L)L=S.vars.L.v;else throw '벽 길이를 넣고 = 를 누르세요';
+    const n=Math.ceil(L/cfg.oc-1e-9)+1;setFn({v:n,d:0},'스터드 개수 @'+nf(cfg.oc,0)+' · 벽 '+fs({v:L,d:1}));log('스터드 '+fs({v:L,d:1}),n+' 개')},
   L(){const e=inputVal();if(e)return store('L',lenOf(e),'LENGTH 길이');if(!S.vars.L)throw '길이를 넣고 Length';setFn(S.vars.L,'LENGTH 길이')},
   W(){const e=inputVal();if(e)return store('W',lenOf(e),'WIDTH 너비');const L=S.vars.L,W=S.vars.W;if(!L||!W)throw 'Length와 Width를 넣어 주세요';
     cycle('W',[{l:'바닥 면적 L×W',x:{v:L.v*W.v,d:2}},{l:'둘레 2(L+W)',x:{v:2*(L.v+W.v),d:1}}])},
