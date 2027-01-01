@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 7.0</title>
+<title>목조 계산기 VER 7.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -64,7 +64,6 @@ header h1,.hb,#top,#sub,#pend{font-family:var(--kf);font-weight:700}
 .k.u{background:var(--unit);color:var(--ut)}
 .k.s{background:var(--sec);color:var(--st)}
 .k.c{background:var(--red);color:#fff}
-.k.empt{opacity:.3;pointer-events:none}
 .k.e{background:var(--eq);color:var(--et)}
 body.sh .k i{color:var(--st);background:var(--sec);border-radius:4px;padding:0 3px}
 .k i sup{font-size:.7em;line-height:0}
@@ -72,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 7.0</small></h1>
+  <h1>목조 계산기<small>VER 7.1</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -241,7 +240,8 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <h3>기타</h3>
 <ul><li><b>clear</b>: 한 번 누르면 한 글자씩, 빠르게 두 번 누르면 계산을 모두 지워요. <b>2nd clear</b>: 저장값과 메모리까지 지움</li>
 <li><b>2nd /</b> = x². <b>2nd %</b> = √x, <b>2nd ÷</b> = 1/x, <b>2nd −</b> = ±, <b>2nd +</b> = π</li>
-<li><b>M+</b>, <b>2nd M+</b> = M−, <b>Rcl</b> = 메모리 보기, <b>2nd Rcl</b> = 메모리 지우기</li></ul>
+<li><b>M+</b>, <b>2nd M+</b> = M−, <b>Rcl</b> = 메모리 보기, <b>2nd Rcl</b> = 메모리 지우기</li>
+<li><b>Ans</b>: 마지막 답을 불러와요. 이어서 누르면 그 전 답으로 넘어가요 (20개까지). <b>2 × Ans =</b>처럼 계산에 바로 쓸 수 있어요.</li></ul>
 <p class="note">계산 결과는 참고용이에요. 실제 시공 전에는 도면과 현장 치수로 다시 확인하세요.</p>
 </div></div>
 
@@ -346,7 +346,21 @@ function arith(a,op,b){
 }
 const chk=x=>{if(x.d<0||x.d>3||!isFinite(x.v))throw '단위 오류';return x};
 const OPS={'+':'+','-':'−','*':'×','/':'÷'};
-function log(a,b){tape.push({a,b,t:Date.now()});saveTape()}
+/* 최근 답 (Ans): 답이 나올 때마다 값을 20개까지 남김. 길이 저장 같은 입력은 빼요 */
+let ansL=[],ansNew=null,ansI=-1;try{const v=JSON.parse(localStorage.getItem(SKEY+'-ans')||'[]');if(Array.isArray(v))ansL=v.filter(a=>a&&isFinite(a.v)&&a.d>=0)}catch(e){}
+function log(a,b){tape.push({a,b,t:Date.now()});saveTape();if(!/저장$/.test(a))ansNew=String(a)}
+function ansKeep(){if(ansNew===null)return;const t=ansNew,x=S.x;ansNew=null;if(S.err||!x||!isFinite(x.v))return;
+  const l=ansL[0];if(l&&l.v===x.v&&l.d===x.d&&!l.ang===!x.ang)l.t=t;else ansL.unshift({v:x.v,d:x.d,ang:x.ang||undefined,t});
+  ansL.length=Math.min(ansL.length,20);try{localStorage.setItem(SKEY+'-ans',JSON.stringify(ansL))}catch(e){}}
+function ansKey(){
+  if(!ansL.length)throw '아직 나온 답이 없어요';
+  const same=a=>S.x&&a.v===S.x.v&&a.d===S.x.d;
+  if(ansI>=0)ansI=(ansI+1)%ansL.length;
+  else ansI=S.op===null&&(S.mode==='result'||S.mode==='fn')&&same(ansL[0])&&ansL.length>1?1:0;   // 방금 답이 떠 있으면 그 전 답부터
+  const a=ansL[ansI],x={v:a.v,d:a.d,ang:a.ang};
+  if(S.mode==='entry'&&S.pf&&!S.tk.length){const q=S.pf;ansI=-1;S.x=trigVal(q.f,q.inv,q.inv?x:{v:x.v,d:x.d});S.pf=null;S.mode='result';S.lab=pfName(q.f,q.inv)+'('+nf(x.v,6)+')';return}
+  S.pf=null;S.tk=[];if(S.op===null)S.acc=null;S.x=x;S.mode='result';S.cyc={k:null,i:0};
+  S.lab='답 '+(ansI+1)+'/'+ansL.length+' · '+a.t}
 function setFn(x,lab){S.x=x;S.mode='fn';S.lab=lab}
 function stored(name){return S.vars[name]!=null}
 function store(name,x,lab){S.vars[name]=x;if(['pitch','rise','run','diag'].includes(name)){S.ord=S.ord.filter(n=>n!==name);S.ord.push(name)}S.x=x;S.mode='fn';S.lab=lab+' 저장';S.cyc={k:null,i:0};log(lab+' 저장',fs(x))}
@@ -474,11 +488,13 @@ function unitKey(u){
 
 let clrT=-1e9;   // clear를 마지막으로 누른 때
 function press(id){
+  if(id!=='ans')ansI=-1;
   if(id==='clr'){const n=performance.now(),two=n-clrT<350;clrT=two?-1e9:n;
     if(S.sh)id='ac';                                             // 2nd clear: 저장값까지
     else if(two){S.tk=[];S.mode='result';S.want='';id='ac'}       // 연달아 두 번: 계산 전체
     else if(S.mode==='entry')id='bk';                            // 한 번: 한 글자
     else if(S.mode==='op'){S.x=S.acc;S.acc=null;S.op=null;S.mode='result';S.err='';S.lab='';render();return}   // 기호만 지움
+    else if(S.op!==null){S.x=S.acc;S.mode='op';S.lab='';render();return}   // 불러온 값만 지움
     else id='ac'}
   else clrT=-1e9;
   const sh=S.sh;S.sh=false;S.err='';
@@ -490,7 +506,7 @@ function press(id){
   if(/^[0-9]$/.test(id)||id==='.'){
     if(S.mode!=='entry'){if(S.mode!=='op'&&S.op===null)S.acc=null;S.tk=[];S.mode='entry';S.lab=S.want?'벽 길이 → = 누르면 스터드 개수':'';S.cyc={k:null,i:0}}
     S.tk.push(id);return}
-  if(id==='none'){S.sh=sh;return}   // 빈 자리
+  if(id==='ans'){ansKey();return}
   if(id==='frac'&&sh){commit();S.x=chk({v:S.x.v*S.x.v,d:S.x.d*2});S.mode='result';S.lab='x²';return}
   if(id==='frac'){if(S.mode==='entry'&&S.tk.length)S.tk.push('/');return}
   if(id==='bk'){
@@ -530,7 +546,7 @@ function press(id){
   if(id==='circ'&&sh){F.arc();return}
   F[id==='hipv'?'hip':id]();
   }catch(err){S.err=typeof err==='string'?err:'계산 오류';if(S.mode==='entry'&&!S.tk.length&&!S.pf)S.mode='result';S.cyc={k:null,i:0}}
-  finally{render()}
+  finally{ansKeep();render()}
 }
 
 /* ---------- keypad ---------- */
@@ -542,7 +558,7 @@ const K=[
  ['py','평','재','u'],['7','7','','n'],['8','8','','n'],['9','9','','n'],['/','÷','1/x','o'],
  ['rcl','Rcl','MC','o'],['4','4','','n'],['5','5','','n'],['6','6','','n'],['*','×','','o'],
  ['mp','M+','M−','o'],['1','1','','n'],['2','2','','n'],['3','3','','n'],['-','−','±','o'],
- ['none','&nbsp;','','empt'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
+ ['ans','Ans','','o'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
 const TK={L:['sin','sin<sup>-1</sup>'],W:['cos','cos<sup>-1</sup>'],H:['tan','tan<sup>-1</sup>']};
 function drawKeys(){$('keys').innerHTML=K.map(([id,t,s,c])=>{if(cfg.lwh==='trig'&&TK[id])[t,s]=TK[id];return `<button class="k ${c}${s?' has2':''}" data-k="${id}">${s?`<i>${s}</i>`:''}<span class="kx">${t}</span></button>`}).join('')}
 drawKeys();
