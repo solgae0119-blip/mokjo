@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 5.4</title>
+<title>목조 계산기 VER 5.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 5.4</small></h1>
+  <h1>목조 계산기<small>VER 5.5</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -160,6 +160,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <div id="rfW"><p class="stl">서까래 나무</p><div class="stc" id="rfD"></div>
 <p class="stl">서브 페이샤 (Sub Fascia) 나무</p><div class="stc" id="rfF"></div><div class="stg" id="rfG"></div>
 <div id="rfK"><p class="stl">마감 페이샤 (Finish Fascia) 두께</p><div class="stc" id="rfN"></div><div class="stg" id="rfL"></div></div>
+<p class="stl">소핏 (Soffit) 두께</p><div class="stg" id="rfQ"></div><p class="note" id="rfR" hidden>서브 페이샤와 마감 페이샤를 둘 다 골라야 소핏 두께가 그림과 치수에 들어가요.</p>
 <p class="stl">서까래 처마 끝 자르기</p><div class="stc two" id="rfC"></div>
 <p class="stl">버드마우스 따는 기준</p><div class="stc tri" id="rfB"></div>
 <details><summary>더 고치기</summary><div class="stg" id="rfM"></div></details></div>
@@ -971,7 +972,8 @@ function rfDraw(){
     $('rfI').innerHTML=[['P','<b>Pitch</b> <small>지붕 경사</small>'],['PT','<b>두께</b> <small>합판</small>'],['PW','<b>폭</b> <small>짧은 변</small>'],['PL','<b>길이</b> <small>긴 변</small>']].map(f).join('');rfShow();return}
   const G=(RF.FA==='own'?[['FT','<b>서브 두께</b>'],['FH','<b>서브 폭</b>']]:[]).concat(RF.TC==='level'?[['VC','<b>수직면 높이</b>',fa?'서브 밑에 맞춤':'0']]:[]);
   $('rfG').innerHTML=G.map(f).join('');
-  $('rfL').innerHTML=RF.FF==='none'?'':[...(RF.FF==='own'?[['F2','<b>마감 페이샤 두께</b>']]:[]),['SF','<b>소핏 두께</b>'],['FM','<b>더 내리기</b> <small>소핏 밑으로</small>']].map(f).join('');
+  $('rfL').innerHTML=RF.FF==='own'?f(['F2','<b>마감 페이샤 두께</b>']):'';
+  $('rfQ').innerHTML=[['SF','<b>소핏 두께</b> <small>mm</small>'],['FM','<b>더 내리기</b> <small>소핏 밑으로</small>']].map(f).join('');$('rfR').hidden=fa&&RF.FF!=='none';
   $('rfI').innerHTML=[['P','<b>Pitch</b> <small>지붕 경사</small>'],['W','<b>Span</b> <small>골조 바깥~바깥</small>'],['O','<b>Overhang</b> <small>'+(sh?'아래 처마':'처마')+(fa?', 서브 바깥':' 수평')+'</small>'],sh?['OT','<b>Overhang</b> <small>위 처마'+(fa?', 서브 바깥':'')+'</small>']:['RT','<b>Ridge</b> <small>용마루 두께</small>'],['F','<b>Birdsmouth</b> <small>합판 자리</small>'],['BL','<b>지붕 길이</b> <small>골조 바깥~바깥</small>']].map(f).join('');
   $('rfM').innerHTML=[['wall','벽 두께 (깔도리 폭)'],['seat','앉는 폭 (비우면 자동)','자동'],...(hp?[['dh','힙 나무 폭 (비우면 같게)',RF.d],['t','힙 나무 두께']]:[]),['d','서까래 나무 폭']].map(f).join('');
   rfShow();
