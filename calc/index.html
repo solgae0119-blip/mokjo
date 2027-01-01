@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 6.9</title>
+<title>목조 계산기 VER 7.0</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -72,7 +72,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 6.9</small></h1>
+  <h1>목조 계산기<small>VER 7.0</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -239,7 +239,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <h3>면적 · 부피 (Length · Width · Height)</h3>
 <ul><li>각각 값을 넣고 누르면 저장. 값 없이 <b>Width</b> = 바닥 면적 → 둘레, <b>Height</b> = 부피 → 벽 면적 2(L+W)×H</li></ul>
 <h3>기타</h3>
-<ul><li><b>C</b>: 입력 중이면 지금 넣던 숫자만 지우고, 한 번 더 누르면 계산을 모두 지워요. <b>2nd C</b>: 저장값과 메모리까지 지움</li>
+<ul><li><b>clear</b>: 한 번 누르면 한 글자씩, 빠르게 두 번 누르면 계산을 모두 지워요. <b>2nd clear</b>: 저장값과 메모리까지 지움</li>
 <li><b>2nd /</b> = x². <b>2nd %</b> = √x, <b>2nd ÷</b> = 1/x, <b>2nd −</b> = ±, <b>2nd +</b> = π</li>
 <li><b>M+</b>, <b>2nd M+</b> = M−, <b>Rcl</b> = 메모리 보기, <b>2nd Rcl</b> = 메모리 지우기</li></ul>
 <p class="note">계산 결과는 참고용이에요. 실제 시공 전에는 도면과 현장 치수로 다시 확인하세요.</p>
@@ -472,7 +472,15 @@ function unitKey(u){
   else{if(x.d!==3)throw '부피일 때 재로 바꿀 수 있어요';S.jae=!S.jae}
 }
 
+let clrT=-1e9;   // clear를 마지막으로 누른 때
 function press(id){
+  if(id==='clr'){const n=performance.now(),two=n-clrT<350;clrT=two?-1e9:n;
+    if(S.sh)id='ac';                                             // 2nd clear: 저장값까지
+    else if(two){S.tk=[];S.mode='result';S.want='';id='ac'}       // 연달아 두 번: 계산 전체
+    else if(S.mode==='entry')id='bk';                            // 한 번: 한 글자
+    else if(S.mode==='op'){S.x=S.acc;S.acc=null;S.op=null;S.mode='result';S.err='';S.lab='';render();return}   // 기호만 지움
+    else id='ac'}
+  else clrT=-1e9;
   const sh=S.sh;S.sh=false;S.err='';
   // Stud를 먼저 누르고 길이를 넣은 경우: =를 누르면 스터드 개수
   if(S.want&&id==='='&&S.op===null&&(S.mode==='entry'||S.mode==='result'))id=S.want;
@@ -529,7 +537,7 @@ function press(id){
 const K=[
  ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','','f'],['hipv','Hip/V','재단','f'],
  ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','간격','f'],
- ['L','Length','','f'],['W','Width','','f'],['H','Height','','f'],['%','%','√x','o'],['ac','C','전체','c'],
+ ['L','Length','','f'],['W','Width','','f'],['H','Height','','f'],['%','%','√x','o'],['clr','clear','전체','c'],
  ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','x²','u'],
  ['py','평','재','u'],['7','7','','n'],['8','8','','n'],['9','9','','n'],['/','÷','1/x','o'],
  ['rcl','Rcl','MC','o'],['4','4','','n'],['5','5','','n'],['6','6','','n'],['*','×','','o'],
