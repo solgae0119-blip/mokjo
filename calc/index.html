@@ -64,7 +64,7 @@ header h1,.hb,#top,#sub,#pend{font-family:var(--kf);font-weight:700}
 .k.u{background:var(--unit);color:var(--ut)}
 .k.s{background:var(--sec);color:var(--st)}
 .k.c{background:var(--red);color:#fff}
-.k.x{opacity:.3;pointer-events:none}
+.k.empt{opacity:.3;pointer-events:none}
 .k.e{background:var(--eq);color:var(--et)}
 body.sh .k i{color:var(--st);background:var(--sec);border-radius:4px;padding:0 3px}
 .k i sup{font-size:.7em;line-height:0}
@@ -534,7 +534,7 @@ const K=[
  ['py','평','재','u'],['7','7','','n'],['8','8','','n'],['9','9','','n'],['/','÷','1/x','o'],
  ['rcl','Rcl','MC','o'],['4','4','','n'],['5','5','','n'],['6','6','','n'],['*','×','','o'],
  ['mp','M+','M−','o'],['1','1','','n'],['2','2','','n'],['3','3','','n'],['-','−','±','o'],
- ['none','&nbsp;','','x'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
+ ['none','&nbsp;','','empt'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
 const TK={L:['sin','sin<sup>-1</sup>'],W:['cos','cos<sup>-1</sup>'],H:['tan','tan<sup>-1</sup>']};
 function drawKeys(){$('keys').innerHTML=K.map(([id,t,s,c])=>{if(cfg.lwh==='trig'&&TK[id])[t,s]=TK[id];return `<button class="k ${c}${s?' has2':''}" data-k="${id}">${s?`<i>${s}</i>`:''}<span class="kx">${t}</span></button>`}).join('')}
 drawKeys();
