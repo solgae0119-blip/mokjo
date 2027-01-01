@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 7.2</title>
+<title>목조주택·자재 산출 VER 7.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -271,9 +271,9 @@ th.l, td.l { text-align: left; }
   body[data-tab="cut"] main > section:not([data-tab="cut"]) { display: none; }
   body[data-tab="dxf"] main > section:not([data-tab="dxf"]) { display: none; }
   #tlGridSec { --gp: #14498A; --gb: #A84B00; --gbf: #E08A1E; --gbs: rgba(224,138,30,.16); --gps: rgba(20,73,138,.14); } :root[data-theme="dark"] #tlGridSec { --gp: #7DB9F2; --gb: #FFB454; --gbs: rgba(255,180,84,.16); --gps: rgba(125,185,242,.2); } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #tlGridSec { --gp: #7DB9F2; --gb: #FFB454; --gbs: rgba(255,180,84,.16); --gps: rgba(125,185,242,.2); } }
-  .gbc, .gbc b { color: var(--gb); } .gpc, .gpc b { color: var(--gp); } .gpos tr.gr td { background: var(--gbs); color: var(--gb); font-weight: 600; } .gpos tr.gq td { background: var(--gps); color: var(--gp); font-weight: 700; }
+   .gpos tr.gq td { background: var(--gps); color: var(--gp); font-weight: 700; } .gpos tr.gq td:first-child { font-size: 18px !important; white-space: nowrap; overflow: visible; letter-spacing: -.04em; }
   @media print { #tlGridSec { --gp: #14498A !important; --gb: #A84B00 !important; } .gpos tr td { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-  .gpos { table-layout: fixed; width: 100%; max-width: 560px; } .gpos th, .gpos td { padding-left: 1px !important; padding-right: 2px !important; font-size: 13px; letter-spacing: -.02em; } .gpos th { white-space: normal; } .gpos th:first-child { width: 48px; } @media (max-width: 480px) { .gpos.big th, .gpos.big td { font-size: 11.5px; } }
+  .gpos { table-layout: fixed; width: 100%; max-width: 560px; } .gpos th, .gpos td { padding-left: 1px !important; padding-right: 2px !important; font-size: 13px; letter-spacing: -.02em; } .gpos th { white-space: normal; } .gpos th:first-child { width: 62px; } @media (max-width: 480px) { .gpos.two th:first-child { width: 50px; } .gpos.two tr.gq td:first-child { white-space: normal; word-break: keep-all; line-height: 1.15; } .gpos.big th, .gpos.big td { font-size: 11.5px; } }
   .tlsplit { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; margin-top: 10px; }
   @media (min-width: 760px) { .tlsplit { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
   [data-fixtab] .badge { font-size: 13px; }
@@ -438,7 +438,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 7.2</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 7.3</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -3375,7 +3375,7 @@ const Engine = (() => {
     var T = B.C + 2 * g.w, k = 360 / T, X = function (v) { return 10 + v * k; }, h = '', x0 = g.w, y = 126;
     h += '<rect x="10" y="40" width="' + (g.w * k).toFixed(2) + '" height="66" fill="#2a5a8a"/><rect x="' + X(g.w + B.C).toFixed(2) + '" y="40" width="' + (g.w * k).toFixed(2) + '" height="66" fill="#2a5a8a"/>';
     B.pos.forEach(function (q) { h += '<rect x="' + X(x0 + q).toFixed(2) + '" y="48" width="' + Math.max(0.8, B.b * k).toFixed(2) + '" height="50" fill="var(--gbf)"/>'; });
-    h += '<g style="color:var(--gb)">' + gDim(X(x0), X(x0 + B.C), 22, '포스트 사이 ' + g1(B.C), 13, 1);
+    h += '<g>' + gDim(X(x0), X(x0 + B.C), 22, '포스트 사이 ' + g1(B.C), 13, 1);
     if (B.k) {
       var two = function (a, b, t, row) { var xa = X(x0 + a), xb = X(x0 + b), m = Math.min(345, Math.max(35, (xa + xb) / 2)); return '<path d="M' + xa.toFixed(1) + ' ' + y + 'H' + xb.toFixed(1) + 'M' + xa.toFixed(1) + ' ' + (y - 16) + 'v20M' + xb.toFixed(1) + ' ' + (y - 16) + 'v20" stroke="currentColor" fill="none"/><text x="' + m.toFixed(1) + '" y="' + (y + 16 + row * 16) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">' + t + '</text>'; };
       h += two(0, B.end, '빈틈 ' + g1(B.end), 0);
@@ -3387,7 +3387,7 @@ const Engine = (() => {
   function gridShow(G) {
     var g = TL.grid(G), go = $('#tlGridOut'), on = !!+G.bay.on, i, h;
     // 넣는 칸 바로 밑에 답을 크게 보여줘요
-    var put = function (id, a, col) { var e = $(id); if (e) e.innerHTML = a ? '<div style="margin-top:10px;padding:10px 12px;border:2px solid var(--' + (col ? 'gb' : 'gp') + ');border-radius:12px;background:' + (col ? 'var(--gbs)' : 'var(--soft)') + ';display:grid;gap:4px">' + a.map(function (x) { return '<div class="' + (col || x[2] ? 'gbc' : 'gpc') + '" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>' + x[0] + '</span><b style="font-size:21px;white-space:nowrap">' + x[1] + '</b></div>'; }).join('') + '</div>' : ''; };
+    var put = function (id, a, col) { var e = $(id); if (e) e.innerHTML = a ? '<div style="margin-top:10px;padding:10px 12px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);display:grid;gap:4px">' + a.map(function (x) { return '<div class="' + (col || x[2] ? 'gbc' : 'gpc') + '" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>' + x[0] + '</span><b style="font-size:21px;white-space:nowrap">' + x[1] + '</b></div>'; }).join('') + '</div>' : ''; };
     put('#tlG1', g ? [['포스트 간격 (중심~중심)', g1(g.sp) + ' mm'], ['포스트와 포스트 사이', g1(g.pos[1] - g.pos[0] - g.w) + ' mm', 1], ['포스트 개수', g.count + '개']] : [['값을 확인해 주세요', '–']]); put('#tlG2', null);
     if (!g) { go.innerHTML = '<p class="sub">전체 스판이 포스트 폭보다 커야 하고, 칸 수는 1 이상이어야 해요.</p>'; return; }
     var clr = []; for (i = 0; i < g.n; i++) clr.push(g.pos[i + 1] - g.pos[i] - g.w);
@@ -3397,7 +3397,7 @@ const Engine = (() => {
     if (on) put('#tlG2', b0 ? [['살 사이 빈틈', g1(b0.k > 1 ? b0.gap : b0.end) + ' mm']].concat(b0.k > 1 && Math.abs(b0.end - b0.gap) >= 0.05 ? [['포스트 옆 빈틈', g1(b0.end) + ' mm']] : []).concat(b0.k ? [['살 간격 (중심~중심)', g1(b0.gap + b0.b) + ' mm']] : [], [['한 칸에 / 전체', b0.k + ' / ' + tot + '개']]) : [['살 폭·개수·간격을 확인해 주세요', '–']], 1);
     var line = function (t, v) { return '<tr' + (/살|사이|빈틈/.test(t) ? ' class="gbc"' : '') + '><td class="l" style="white-space:normal">' + t + '</td><td><b>' + v + '</b></td></tr>'; };
     h = '<div class="scroll"><table style="min-width:0"><tbody><tr><th class="l" colspan="2">포스트</th></tr>' + line('포스트 간격 (중심~중심)', g1(g.sp) + ' mm') + line('포스트와 포스트 사이 (면~면)', g1(clr[0]) + ' mm') + (odd ? line('마지막 칸 (중심~중심 / 면~면)', g1(g.rest) + ' / ' + (clr[g.n - 1] < 0 ? '겹침' : g1(clr[g.n - 1]) + ' mm')) : '') + line('포스트 개수', g.count + '개 (' + g.n + '칸)');
-    if (on && b0) h += '<tr><th class="l" colspan="2" style="color:var(--gb)">포스트 사이 살</th></tr>' + (b0.k ? (Math.abs(b0.end - b0.gap) < 0.05 ? line('살 사이 빈틈', g1(b0.gap) + ' mm') : line('살 사이 빈틈', g1(b0.gap) + ' mm') + line('포스트 옆 첫 빈틈 (양쪽 같음)', g1(b0.end) + ' mm')) + line('살 간격 (중심~중심)', g1(b0.gap + b0.b) + ' mm') : '') + line('한 칸에 살', b0.k + '개') +
+    if (on && b0) h += '<tr><th class="l" colspan="2">포스트 사이 살</th></tr>' + (b0.k ? (Math.abs(b0.end - b0.gap) < 0.05 ? line('살 사이 빈틈', g1(b0.gap) + ' mm') : line('살 사이 빈틈', g1(b0.gap) + ' mm') + line('포스트 옆 첫 빈틈 (양쪽 같음)', g1(b0.end) + ' mm')) + line('살 간격 (중심~중심)', g1(b0.gap + b0.b) + ' mm') : '') + line('한 칸에 살', b0.k + '개') +
       (bl ? line('마지막 칸', '살 ' + bl.k + '개, ' + (bl.k > 1 && Math.abs(bl.end - bl.gap) >= 0.05 ? '빈틈 ' + g1(bl.gap) + ' (포스트 옆 ' + g1(bl.end) + ')' : '빈틈 ' + g1(bl.end)) + ' mm') : '') + line('살 전체 개수', tot + '개');
     h += '</tbody></table></div>';
     if (on && (!b0 || (odd && !bl))) h += '<div class="note"><span class="err">' + (b0 ? '마지막 칸이 좁아서 살이 들어가지 않아요.' : '포스트 사이를 나눌 수 없어요.') + '</span> 살 폭, 개수, 간격을 확인해 주세요.</div>';
@@ -3406,7 +3406,7 @@ const Engine = (() => {
     if (b0) h += '<div class="floor-title" style="margin-top:12px">포스트 한 칸' + (odd ? ' (마지막 칸 빼고)' : ' (모든 칸 같음)') + '</div>' + baySvg(g, b0) + (bl ? '<div class="floor-title" style="margin-top:12px">마지막 칸</div>' + baySvg(g, bl) : '');
     var R = [], tr = function (n, p, w, f, post) { R.push('<tr' + (on ? post ? ' class="gq"' : ' class="gr"' : '') + '><td class="l">' + n + '</td><td>' + g1(p) + '</td><td>' + g1(p + w / 2) + '</td><td>' + g1(p + w) + '</td>' + (on ? '<td>' + f + '</td>' : '') + '</tr>'); };
     g.pos.forEach(function (p, i) { tr(on ? '포스트 ' + (i + 1) : i + 1, p, g.w, '', on); if (on && bays[i]) bays[i].pos.forEach(function (q, j) { tr('살 ' + (j + 1), p + g.w + q, bays[i].b, g1(q)); }); });
-    h += '<div class="floor-title" style="margin-top:12px">놓을 위치 (전체 왼쪽 끝에서 잰 값, mm)</div><div class="scroll"><table class="gpos' + (g.L >= 10000 ? ' big' : '') + '" style="min-width:0"><thead><tr><th class="l">' + (on ? '자재' : '번호') + '</th><th>왼쪽<br>끝</th><th>중심</th><th>오른쪽<br>끝</th>' + (on ? '<th>포스트<br>면에서</th>' : '') + '</tr></thead><tbody>' + R.slice(0, 600).join('') + '</tbody></table></div>' + (R.length > 600 ? '<p class="sub">너무 많아서 600개까지만 보여요.</p>' : '');
+    h += '<div class="floor-title" style="margin-top:12px">놓을 위치 (전체 왼쪽 끝에서 잰 값, mm)</div><div class="scroll"><table class="gpos' + (g.L >= 10000 ? ' big' : '') + (g.L >= 10000 || g.count >= 10 ? ' two' : '') + '" style="min-width:0"><thead><tr><th class="l">' + (on ? '자재' : '번호') + '</th><th>왼쪽<br>끝</th><th>중심</th><th>오른쪽<br>끝</th>' + (on ? '<th>포스트<br>면에서</th>' : '') + '</tr></thead><tbody>' + R.slice(0, 600).join('') + '</tbody></table></div>' + (R.length > 600 ? '<p class="sub">너무 많아서 600개까지만 보여요.</p>' : '');
     go.innerHTML = h;
   }
   function tlPlanSvg(r, P) {
@@ -3622,7 +3622,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 7.2</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 7.3</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
