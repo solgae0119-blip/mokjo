@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 6.2</title>
+<title>목조 계산기 VER 6.3</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 6.2</small></h1>
+  <h1>목조 계산기<small>VER 6.3</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -861,7 +861,7 @@ $('kpad').addEventListener('click',e=>{const b=e.target.closest('button'),i=kpI;
   i.dispatchEvent(new Event('input',{bubbles:true}))});
 document.querySelectorAll('input[data-num]').forEach(i=>i.inputMode=KBM);
 /* ---------- 서까래 재단 (Gable · Hip · Shed) ---------- */
-const RF0={type:'gable',bm:'own',SM:'seat',HV:0,P:30,u:'deg',W:7200,O:450,OT:0,F:25,RT:38,d:184,wall:140,WS:'2x6',seat:97,t:38,dh:0,BL:0,PW:1220,PL:2440,PT:11.1,PD:'eave',FA:'2x8',FT:38,FH:184,TC:'plumb',VC:0,FF:'auto',F2:12,F3:0,FC:'rip',SF:10,FM:12};
+const RF0={type:'gable',bm:'own',SM:'seat',HV:0,P:30,u:'deg',W:7200,O:450,OT:0,F:25,RT:38,d:184,wall:140,WS:'2x6',seat:97,t:38,dh:0,BL:0,PW:1220,PL:2440,PT:11.1,PD:'eave',FA:'2x8',FT:38,FH:184,TC:'level',TV:0,VC:0,FF:'auto',F2:12,F3:0,FC:'rip',SF:10,FM:12};
 let RF={...RF0},rfRun=null;
 try{const v=JSON.parse(localStorage.getItem(SKEY+'-rafter')||'{}');for(const k in RF0)if(typeof v[k]===typeof RF0[k])RF[k]=v[k]}catch(e){}
 if(RF.FF==='1x'||RF.FF==='cem'){RF.FF='auto';RF.F2=12}   // 옛 선택(1x 19, 시멘트 12.7) → 페이샤 보드 규격
@@ -871,6 +871,7 @@ if(WAL[RF.WS]!==RF.wall)RF.WS=Object.keys(WAL).find(k=>WAL[k]===RF.wall)||'own';
 // 옛 '2/3 남기기'와 '남길 나무 폭' → 직접 넣기 (같은 앉는 폭에서 시작)
 if(RF.bm==='third'){RF.seat=0;try{const o=rfCalc(RF,406.4);RF.seat=o.err?97:Math.round(o.seat*10)/10}catch(e){RF.seat=97}RF.bm='own';RF.SM='seat'}
 if(RF.SM!=='hap')RF.SM='seat';
+if(!RF.TV){RF.TC='level';RF.TV=1}   // 처마 끝 기본을 수직 + 수평으로 (한 번만)
 const rfSave=()=>{try{localStorage.setItem(SKEY+'-rafter',JSON.stringify(RF))}catch(e){}};
 function rfCalc(q,oc){
   const p=q.u==='deg'?q.P*RAD:Math.atan(q.P/(q.u==='12'?12:10)),R2=Math.SQRT2;
@@ -887,9 +888,10 @@ function rfCalc(q,oc){
   if(shed){o.wall2At=(OTe+q.wall)/c;o.hiLo=(run-q.wall)*tn;o.top=hap+(k)*tn}
   else o.top=hap+k*tn;
   // 처마 끝: 페이샤 두께만큼 짧게. V=남기는 수직면, drop=윗면을 직각으로 둔 페이샤를 지붕면에 맞춰 내리는 높이
-  const drp=ft*tn,lv=q.TC==='level'&&Oe>0,V=lv?Math.min(plumb,q.VC>0?q.VC:ft?drp+q.FH:plumb):plumb;
-  o.e={t:tn,P:plumb,ft,fh:ft?q.FH:0,Oe,OTe,drop:drp,V,lev:(plumb-V)/tn,bot:(plumb-V)/s,slope:Oe/c,out:ft?plumb-drp-q.FH:0,long:(plumb-V)/tn>Oe-g+.5};
-  o.e.fb=hap-Oe*tn-drp-q.FH;                            // 페이샤 밑면 (깔도리 윗면 기준)
+  // 서브 페이샤 밑면은 서까래 밑면과 같은 선: 서브가 크면(5 넘게) 켜고, 작으면 서까래를 수평으로 자름
+  const drp=ft*tn,fh=ft?(drp+q.FH-plumb>5?plumb-drp:q.FH):0,lv=q.TC==='level'&&Oe>0,V=lv?Math.min(plumb,q.VC>0?q.VC:ft?drp+fh:plumb):plumb;
+  o.e={t:tn,P:plumb,ft,fh,rip:ft?q.FH-fh:0,Oe,OTe,drop:drp,V,lev:(plumb-V)/tn,bot:(plumb-V)/s,slope:Oe/c,out:ft?plumb-drp-fh:0,long:(plumb-V)/tn>Oe-g+.5};
+  o.e.fb=hap-Oe*tn-drp-fh;                            // 페이샤 밑면 (깔도리 윗면 기준)
   if(ft&&Oe>0&&q.FF!=='none'&&(q.FF!=='own'||q.F2>0))o.e.fin=finCalc(o.e,{key:q.FF,t:q.FF==='own'?q.F2:12,w:q.F3||0,sf:q.SF||0,more:q.FM||0,level:lv,full:q.FC==='full'});
   o.tail=hap-Oe*tn-V;                               // 처마 끝 밑면 (깔도리 윗면 기준)
   if(q.type==='hip'){
@@ -1042,15 +1044,15 @@ function plyShow(){
   var FAS_BOARD = [['b8', '1x8', 184], ['b10', '1x10', 235], ['b12', '1x12', 305]];
 const FAS={'1x6':[19,140],'1x8':[19,184],'1x10':[19,235],'2x6':[38,140],'2x8':[38,184],'2x10':[38,235]};
 /* 처마 끝 그림 (실제 비율): 벽, 버드마우스, 처마 끝 자르기, 페이샤 */
-function rfTail(o){
-  const e=o.e,t=o.tn,g=o.g,Oe=e.Oe,cut=Math.min(Oe*.6+120,300),Lx=Oe+cut,bx=e.ft,N=e.fin,tw=bx+(N?N.t:0),hi=Lx*t,P=o.plumb,ys=Oe*t-o.hap,low=Math.max(P,e.ft?e.drop+e.fh:0,N?N.bot:0);
+function rfTail(o,wall){
+  const e=o.e,t=o.tn,g=o.g,Oe=e.Oe,Lx=Oe+Math.max(wall,o.seat)+130,bx=e.ft,N=e.fin,tw=bx+(N?N.t:0),hi=Lx*t,P=o.plumb,ys=Oe*t-o.hap,low=Math.max(P,e.ft?e.drop+e.fh:0,N?N.bot:0);
   const k=Math.min((N?470:520)/(Lx+tw),560/(hi+low)),x0=((N?530:660)-(Lx+tw)*k)/2+Lx*k+(N?10:0),y0=hi*k+54,X=x=>(x0+x*k).toFixed(1),Y=y=>(y0-y*k).toFixed(1),C='var(--accent)',pt=a=>a.map(v=>X(v[0])+','+Y(v[1])).join(' ');
   const tx=(x,y,s,c,an)=>'<text x="'+(+x).toFixed(1)+'" y="'+(+y).toFixed(1)+'" font-size="25" font-weight="700" stroke="#26231f" stroke-width="5" paint-order="stroke" fill="'+(c||'var(--ink)')+'" text-anchor="'+(an||'middle')+'">'+s+'</text>';
   const hl=(a,b,y,c)=>'<path d="M'+a+' '+y+'H'+b+'M'+a+' '+(y-8)+'v16M'+b+' '+(y-8)+'v16" stroke="'+(c||'var(--ink)')+'" stroke-width="2.5" fill="none"/>',vl=(x,a,b,c)=>'<path d="M'+x+' '+a+'V'+b+'M'+(x-8)+' '+a+'h16M'+(x-8)+' '+b+'h16" stroke="'+(c||'var(--ink)')+'" stroke-width="2.5" fill="none"/>';
   const nx=g-Oe,lev=Math.min(e.lev,Oe-g),R=[[-Lx,hi],[0,0],[0,-e.V]];
-  if(e.lev>0)R.push([-lev,-e.V]);if(!e.long)R.push([nx,-nx*t-P]);R.push([nx,ys],[-Lx,ys]);
-  const yw=Math.max(+Y(-low)+(e.lev>0&&!e.long?28:0),+Y(ys)+40)+6,yb=yw+34;
-  let h='<polygon points="'+X(-Lx)+','+Y(ys)+' '+X(-Oe)+','+Y(ys)+' '+X(-Oe)+','+yw+' '+X(-Lx)+','+yw+'" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>';
+  if(e.lev>0)R.push([-lev,-e.V]);if(!e.long)R.push([nx,-nx*t-P]);R.push([nx,ys],[-Oe-o.seat,ys],[-Lx,hi-P]);
+  const yw=Math.max(+Y(-low)+(e.lev>0&&!e.long?28:0),+Y(ys)+90)+6,yb=yw+34;
+  let h='<polygon points="'+X(-Oe-wall)+','+Y(ys)+' '+X(-Oe)+','+Y(ys)+' '+X(-Oe)+','+yw+' '+X(-Oe-wall)+','+yw+'" fill="var(--soft)" stroke="var(--ink)" stroke-width="2"/>';
   h+='<polygon points="'+pt(R)+'" fill="var(--warn-bg)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>';
   if(e.lev>0&&!e.long)h+='<path d="M'+X(-lev)+' '+Y(-e.V)+'L'+X(0)+' '+Y(-P)+'V'+Y(-e.V)+'" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6" fill="none" opacity=".6"/>';
   h+='<path d="M'+X(0)+' '+Y(0)+'V'+Y(-e.V)+(e.lev>0?'H'+X(-lev):'')+'" stroke="'+C+'" stroke-width="6" fill="none"/>';
@@ -1070,7 +1072,7 @@ function rfTail(o){
   let H=yb+44;
   if(e.ft){h+=hl(X(-Oe),X(bx),yb+56)+tx((+X(-Oe)+ +X(bx))/2,yb+86,n0(Oe+e.ft));H=yb+100}
   if(e.lev>0&&!e.long){const q=+Y(-e.V)+(N&&N.sf>0?N.sf*k+2:0);h+=tx((+X(-lev)+ +X(0))/2,q+33,n0(e.lev),C)}
-  h+=tx(X(-Oe-cut/2),yw-12,'벽','var(--ink)');
+  h+=tx(X(-Oe-wall/2),yw-14,'벽체','var(--ink)');
   return '<svg viewBox="0 0 700 '+H.toFixed(0)+'" style="width:100%" role="img" aria-label="처마 끝과 페이샤 치수">'+h+'</svg>';
 }
 const hapT=x=>x<0?'깔도리보다 '+n0(-x)+' 아래':'깔도리보다 '+n0(x)+' 위';
@@ -1092,8 +1094,8 @@ function rfShow(){
   H+='<h3>'+(h?'일반 서까래 (Common)':'서까래')+' — 나무에 긋기</h3>'+rfBoard(o.p,mk,o.len,nt)+'<p class="note">윗면에서 위 끝부터 잰 길이예요. 점선이 골조 끝선'+(sh?'(왼쪽은 높은 벽 안쪽 골조선)':'')+'이에요. '+(o.g?'버드마우스는 거기서 합판 자리 '+n1(o.g)+'만큼 더 밖까지 따요. ':'')+'그림의 길이 비율은 실제와 달라요.</p><table>'+
     (sh?row('위 끝 → 높은 벽 안쪽 골조선','<b>'+n0(o.wall2At)+'</b>')+row('위 끝 → 낮은 벽 골조 끝선','<b>'+n0(o.wallAt)+'</b>'):row('위 끝 → 골조 끝선','<b>'+n0(o.wallAt)+'</b>'))+(o.g?row('위 끝 → 합판 자리 끝',n0(o.cutAt)):'')+row('위 끝 → 처마 끝 (전체)','<b>'+n0(o.len)+'</b>')+row('나무 최소 길이',n0(o.board)+' ('+ftOf(o.board)+')')+row('위·처마 끝 자르기 (Plumb)',deg(o.p))+row('앉는 면 자르기 (Seat)',deg(Math.PI/2-o.p))+row('위 끝 자른 면 길이',n0(o.plumb))+'</table>';
   if(!nt){
-    H+='<h3>처마 끝'+(E.ft?'과 페이샤 (Fascia)':' 자르기')+'</h3>'+rfTail(o)+'<table>'+(E.ft?row('서브 페이샤 바깥까지 (Overhang)',n0(q.O))+row('서브 페이샤 두께 빼기','− '+n1(E.ft)):'')+row('골조 끝선 → 끝 (수평)','<b>'+n0(E.Oe)+'</b>')+row('골조 끝선 → 끝 (윗면 따라)','<b>'+n0(E.slope)+'</b>')+row('수직 자르기 각',deg(o.p))+row('수직면 높이','<b>'+n0(E.V)+'</b>')+(E.lev>.5?row('수평 자르는 길이','<b>'+n0(E.lev)+'</b>')+(h?row('힙: 수직면 / 수평 길이',n0(h.V)+' / '+n0(h.lev)):''):'')+(E.ft?row('서브 페이샤 윗면 내리기',n0(E.drop))+row('서브 페이샤 밑면',E.fb<0?'깔도리보다 '+n0(-E.fb)+' 아래':'깔도리보다 '+n0(E.fb)+' 위'):'')+'</table>'+
-      '<p class="note">'+(E.ft?'초록 점선이 지붕 합판 밑면이에요. 서브 페이샤 윗면을 직각으로 둘 때 '+n0(E.drop)+' 내려 붙이면 합판에 안 걸려요. ':'')+(E.long?'⚠ 처마가 짧아서 수평으로 자르면 벽까지 닿아요. 수직면 높이를 늘리세요. ':'')+(E.ft&&E.V-E.drop-E.fh>.5?'서까래 끝이 서브 페이샤 밑으로 '+n0(E.V-E.drop-E.fh)+' 나와요. 감추려면 서브 페이샤를 넓히거나 수직 + 수평으로 자르세요. ':'')+(E.ft&&E.drop+E.fh-E.V>.5?'서브 페이샤가 서까래 끝보다 '+n0(E.drop+E.fh-E.V)+' 더 내려와요. ':'')+(h&&E.ft?'힙과 잭도 서브 페이샤 두께만큼 짧게 계산했어요.':'')+'</p>';
+    H+='<h3>처마 끝'+(E.ft?'과 페이샤 (Fascia)':' 자르기')+'</h3>'+rfTail(o,q.wall)+'<table>'+(E.ft?row('서브 페이샤 바깥까지 (Overhang)',n0(q.O))+row('서브 페이샤 두께 빼기','− '+n1(E.ft)):'')+row('골조 끝선 → 끝 (수평)','<b>'+n0(E.Oe)+'</b>')+row('골조 끝선 → 끝 (윗면 따라)','<b>'+n0(E.slope)+'</b>')+row('수직 자르기 각',deg(o.p))+row('수직면 높이','<b>'+n0(E.V)+'</b>')+(E.lev>.5?row('수평 자르는 길이','<b>'+n0(E.lev)+'</b>')+(h?row('힙: 수직면 / 수평 길이',n0(h.V)+' / '+n0(h.lev)):''):'')+(E.ft?(E.rip>.5?row('서브 페이샤 폭',n0(q.FH)+'에서 '+n0(E.rip)+' 켜서 <b>'+n0(E.fh)+'</b>'):'')+row('서브 페이샤 윗면 내리기',n0(E.drop))+row('서브 페이샤 밑면',E.fb<0?'깔도리보다 '+n0(-E.fb)+' 아래':'깔도리보다 '+n0(E.fb)+' 위'):'')+'</table>'+
+      '<p class="note">'+(E.ft?'초록 점선이 지붕 합판 밑면이에요. 서브 페이샤 윗면을 직각으로 둘 때 '+n0(E.drop)+' 내려 붙이면 합판에 안 걸려요. ':'')+(E.long?'⚠ 처마가 짧아서 수평으로 자르면 벽까지 닿아요. 수직면 높이를 늘리세요. ':'')+(E.ft&&E.V-E.drop-E.fh>.5?'서까래 끝이 서브 페이샤 밑으로 '+n0(E.V-E.drop-E.fh)+' 나와요. 감추려면 서브 페이샤를 넓히거나 수직 + 수평으로 자르세요. ':'')+(E.ft&&E.drop+E.fh-E.V>.5?'서브 페이샤가 서까래 끝보다 '+n0(E.drop+E.fh-E.V)+' 더 내려와요. ':'')+(h&&E.ft?'힙과 잭도 서브 페이샤 두께만큼 짧게 계산했어요.':'')+(E.rip>.5?' 서브 페이샤가 서까래 끝보다 커서, 밑면을 서까래와 맞추려고 '+n0(E.rip)+' 켜는 걸로 했어요.'+(subFit(E)&&subFit(E)!==q.FA?' <b>'+subFit(E)+'</b>을 쓰면 안 켜도 거의 맞아요.':''):'')+'</p>';
     const N=E.fin;if(N)H+='<h3>마감 페이샤 (Finish Fascia)</h3>'+finDetail(E,{wood:'var(--warn-bg)',ink:'var(--ink)',sub:'#5b9bd0',fin:'#e8704f',sof:'#7fe0a8',subT:'#8cc8f5',finT:'#ff9d8a',sofT:'#7fe0a8',ply:'#cdb88f',plyT:'#e0cda6',acc:'var(--accent)',f:n1})+'<table>'+(N.gapR>5?row('서까래 밑 ~ 소핏 빈틈','<b>'+n0(N.gapR)+'</b>'):'')+row('소핏 두께','<b>'+n1(N.sf)+'</b>')+row('소핏 밑면보다 밑으로','<b>'+n0(N.lip)+'</b>')+row('서브 페이샤보다 밑으로','<b>'+n0(N.below)+'</b>')+row('필요한 폭','<b>'+(N.hi-N.lo>1?n0(N.lo)+'~'+n0(N.hi):n0(N.need))+'</b>')+row('쓰는 보드',N.W>0?'<b>'+(N.name?N.name+' · ':'')+n1(N.t)+' × '+n0(N.W)+'</b>':N.none?'1x12보다 넓어야 해요':'폭 '+n0(N.need))+(N.rest>.5?row('켜내는 폭',n0(N.rest)+' (남기는 폭 '+n0(N.h)+')'):'')+row('윗면: 서브 페이샤 윗면보다',n0(N.topDiff)+' 아래')+row('밑면',hapT(o.hap-E.Oe*o.tn-N.bot))+row('마감 바깥까지 처마',n1(q.O+N.t))+'</table><p class="note">마감 페이샤는 서브 페이샤 바깥에 붙고, 윗면은 바깥 모서리가 지붕 합판 밑면에 딱 닿는 높이예요. '+(N.short?'⚠ 이 보드는 폭이 '+n0(N.lo-N.W)+' 모자라요. '+(N.lip<0?'소핏을 다 못 가려요.':'소핏 밑으로 '+n0(N.lip)+'밖에 안 내려와요.')+(N.fit?' '+N.fit[1]+'('+N.fit[2]+')을 쓰세요.':''):'밑면이 소핏 밑면보다 '+n0(N.lip)+' 내려와요.'+(N.lip<9.5||N.lip>15.5?' 기준 10~15를 벗어나요.':N.W>0&&N.rest<.5?' 기준 10~15에 들어서 안 켜고 그대로 쓰면 돼요.':''))+(N.name?' 보드 길이는 3,600~3,660이에요.':'')+(N.gapR>5?' ⚠ 서브 페이샤가 서까래보다 '+n0(N.gapR)+' 더 내려와서 서까래 밑과 소핏 사이가 떠요. 그 사이에 받침 각재를 대세요.'+(N.sug&&N.sug!==q.FA?' <b>서브 페이샤를 '+N.sug+'</b>'+(/8$/.test(N.sug)?'로':'으로')+' 바꾸면 거의 딱 맞아요.':''):'')+(N.gapS>5?' ⚠ 서까래 끝이 서브 페이샤보다 '+n0(N.gapS)+' 더 내려와서 소핏이 그만큼 낮아져요. <b>수직 + 수평</b>으로 자르면 딱 맞아요.':'')+'</p>'}
   H+='<h3>버드마우스 (Birdsmouth)'+(sh?' — 낮은 벽':'')+'</h3>'+rfMouth(o,q.d,q.wall)+'<table>'+row('HAP (골조 끝선에서 수직)','<b>'+n0(o.hap)+'</b>')+row('앉는 면 자르는 길이',(o.g?n0(o.seat)+' + 합판 '+n1(o.g)+' = ':'')+'<b>'+n0(o.cut)+'</b>')+row(o.g?'뒤꿈치 (합판 자리 끝에서)':'뒤꿈치 (Heel, 수직)','<b>'+n0(o.heel)+'</b>')+row('따낸 깊이 (직각)',n0(o.deep))+row('남는 나무',n0(o.left)+' / '+n0(q.d))+'</table>'+(sh?'<p class="note">높은 벽은 합판 자리 없이 HAP '+n0(o.hap)+', 앉는 면 '+n0(o.seat)+', 뒤꿈치 '+n0(o.seat*o.tn)+'로 따세요.</p>':'');
   if(h){
