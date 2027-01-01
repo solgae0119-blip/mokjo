@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 7.7</title>
+<title>목조주택·자재 산출 VER 7.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -438,7 +438,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 7.7</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 7.8</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -2344,8 +2344,9 @@ const Engine = (() => {
     var rx = X(xo) + 16, tx = function (y, s, f) { return '<text x="' + (rx + 9) + '" y="' + y.toFixed(1) + '" font-size="14" font-weight="700" fill="' + f + '">' + s + '</text>'; };
     var dm = function (ya, yb, s) { var p = Y(ya), q = Y(yb); return '<path d="M' + X(e.ft) + ' ' + p + 'H' + (rx + 4) + 'M' + X(xe) + ' ' + q + 'H' + (rx + 4) + '" stroke="' + c.acc + '" stroke-dasharray="4 3"/><path d="M' + rx + ' ' + p + 'V' + q + '" stroke="' + c.acc + '" stroke-width="2.5"/>' + tx((p + q) / 2 + 5, s, c.acc); };
     s += dm(e.drop, n.top, '윗면 ' + c.f(Math.round(n.topDiff)) + ' 낮게') + dm(e.drop + e.fh, n.bot, '밑면 ' + c.f(n.below) + ' 더 내려옴');
-    var m = (Y(n.top) + Y(e.drop + e.fh)) / 2 - 26; s += tx(m, '지붕 합판', c.plyT) + tx(m + 20, '서브 페이샤', c.subT) + tx(m + 40, '마감 페이샤', c.finT) + tx(m + 60, '소핏', c.sofT);
-    return '<svg viewBox="0 0 400 ' + (Y(n.bot) + 14).toFixed(0) + '" style="width:100%;max-width:520px" role="img" aria-label="지붕 합판, 서브 페이샤, 마감 페이샤, 소핏 확대 그림">' + s + '</svg>';
+    var m = (Y(n.top) + Y(e.drop + e.fh)) / 2 - 26; s += tx(m, '지붕 합판', c.plyT) + tx(m + 20, '서브 페이샤 ' + c.f(e.ft), c.subT) + tx(m + 40, '마감 페이샤 ' + c.f(n.t), c.finT) + tx(m + 60, '소핏 ' + c.f(n.sf), c.sofT);
+    if (n.sf > 0) { var sx = X(-a) + 12, s1 = Y(n.base), s2 = Y(n.base + n.sf); s += '<path d="M' + sx + ' ' + (s1 - 20) + 'V' + s1 + 'M' + (sx - 4) + ' ' + (s1 - 7) + 'L' + sx + ' ' + s1 + 'L' + (sx + 4) + ' ' + (s1 - 7) + 'M' + sx + ' ' + (s2 + 20) + 'V' + s2 + 'M' + (sx - 4) + ' ' + (s2 + 7) + 'L' + sx + ' ' + s2 + 'L' + (sx + 4) + ' ' + (s2 + 7) + '" stroke="' + c.sofT + '" stroke-width="2" fill="none"/><text x="' + (sx + 9) + '" y="' + (s2 + 18).toFixed(1) + '" font-size="14" font-weight="700" fill="' + c.sofT + '">소핏 두께 ' + c.f(n.sf) + '</text>'; }
+    return '<svg viewBox="0 0 400 ' + (Math.max(Y(n.bot), Y(n.base + n.sf)) + 26).toFixed(0) + '" style="width:100%;max-width:520px" role="img" aria-label="지붕 합판, 서브 페이샤, 마감 페이샤, 소핏 확대 그림">' + s + '</svg>';
   }
   // 마감 페이샤: 서브 페이샤 바깥에 붙고, 소핏 밑면까지(+여유) 내려옴. 높이는 서까래 처마 끝 윗모서리에서 아래로
   function finCalc(e, t, sf, more, level) {
@@ -2397,7 +2398,7 @@ const Engine = (() => {
     if (e.long) h += '<div class="note">처마가 짧아서 수평으로 자르면 벽까지 닿아요. 수직면 높이를 늘리세요.</div>';
     var N = e.fin; if (N) {
       var mb = e.hap - e.O * e.t - N.bot;
-      h += '<div class="floor-title" style="margin-top:12px">마감 페이샤</div><div class="cutfig">' + finDetail(e, { wood: '#d9963a66', ink: 'currentColor', sub: '#4d8fc9', fin: '#d9573a', sof: '#2f9e63', subT: '#4d8fc9', finT: '#d9573a', sofT: '#2f9e63', ply: '#b79a63', plyT: '#9a7a3c', acc: 'var(--accent)', f: function (x) { return f(x, 1); } }) + '</div><div class="cutcards">' + card(f(N.below, 1), 'mm', '서브 페이샤보다 밑으로') + card(f(N.h, 0), 'mm', '필요한 폭 — ' + (N.stock ? N.stock[0].replace('x', '×') + ' (' + N.stock[1] + ') 사용' : '1×12보다 넓어야 해요')) + card(f(N.topDiff, 0), 'mm', '윗면을 서브 페이샤 윗면보다 내리기') + card(f(e.O + e.ft + N.t, 1), 'mm', '마감 바깥까지 처마') + '</div>';
+      h += '<div class="floor-title" style="margin-top:12px">마감 페이샤</div><div class="cutfig">' + finDetail(e, { wood: '#d9963a66', ink: 'currentColor', sub: '#4d8fc9', fin: '#d9573a', sof: '#2f9e63', subT: '#4d8fc9', finT: '#d9573a', sofT: '#2f9e63', ply: '#b79a63', plyT: '#9a7a3c', acc: 'var(--accent)', f: function (x) { return f(x, 1); } }) + '</div><div class="cutcards">' + card(f(N.sf, 1), 'mm', '소핏 두께') + card(f(N.below, 1), 'mm', '서브 페이샤보다 밑으로') + card(f(N.h, 0), 'mm', '필요한 폭 — ' + (N.stock ? N.stock[0].replace('x', '×') + ' (' + N.stock[1] + ') 사용' : '1×12보다 넓어야 해요')) + card(f(N.topDiff, 0), 'mm', '윗면을 서브 페이샤 윗면보다 내리기') + card(f(e.O + e.ft + N.t, 1), 'mm', '마감 바깥까지 처마') + '</div>';
       h += '<p class="sub">마감 페이샤는 서브 페이샤 바깥에 붙어요. 윗면은 바깥 모서리가 지붕 합판 밑면에 딱 닿는 높이예요. 밑면은 소핏 밑면' + (N.more > 0 ? '보다 ' + f(N.more, 1) + 'mm 더 아래에' : '에 딱') + ' 맞아요. 밑면은 벽 윗깔도리 윗면보다 <b>' + f(Math.abs(mb), 0) + 'mm ' + (mb < 0 ? '아래' : '위') + '</b>예요.' + (N.stock && N.stock[1] - N.h > 1 ? ' ' + N.stock[0].replace('x', '×') + '을 안 켜고 그대로 쓰면 ' + f(N.stock[1] - N.h, 0) + 'mm 더 내려와요.' : '') + (!e.lvl && e.under > 0.5 ? ' 지금은 서까래 끝이 서브 페이샤 밑으로 나와서 소핏이 걸려요. <b>수직 + 수평</b>으로 자르세요.' : '') + '</p>';
     }
     return h;
@@ -3698,7 +3699,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 7.7</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 7.8</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
