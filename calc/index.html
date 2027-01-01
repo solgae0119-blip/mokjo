@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 6.7</title>
+<title>목조 계산기 VER 6.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 6.7</small></h1>
+  <h1>목조 계산기<small>VER 6.8</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -231,8 +231,9 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li>이어서 <b>=</b>를 누르면 호 길이 → 호 각도가 차례로 나와요.</li></ul>
 <h3>삼각함수 (sin · cos · tan)</h3>
 <ul><li><b>설정 → 길이·너비·높이 버튼</b>에서 sin · cos · tan을 고르면 그 세 버튼이 바뀌어요.</li>
-<li>각도(°)를 먼저 넣고 눌러요: <b>30 sin</b> = 0.5, <b>3600 mm × 30 tan =</b> → 2,078.5 mm</li>
-<li><b>2nd</b> 뒤에 누르면 값에서 각도를 구해요: <b>0.5 2nd sin</b> = 30°</li>
+<li>쓰는 순서대로 눌러요: <b>3600 mm × tan 30 =</b> → 2,078.5 mm. 괄호는 저절로 나와요.</li>
+<li>각도를 먼저 넣고 <b>30 tan</b>을 눌러도 똑같아요.</li>
+<li><b>2nd</b> 뒤에 누르면 값에서 각도를 구해요: <b>2nd sin 0.5 =</b> → 30°, <b>2100 mm ÷ 3600 mm = 2nd tan</b> → 30.26°</li>
 </ul>
 <h3>면적 · 부피 (Length · Width · Height)</h3>
 <ul><li>각각 값을 넣고 누르면 저장. 값 없이 <b>Width</b> = 바닥 면적 → 둘레, <b>Height</b> = 부피 → 벽 면적 2(L+W)×H</li></ul>
@@ -328,7 +329,12 @@ function parse(t){
 function dimify(x,d){if(x.d!==0||x.ang||!d)return x;const f=(S.disp==='ftin'||S.disp==='in')?25.4:S.disp==='m'?1000:S.disp==='cm'?10:1;return {v:x.v*f**d,d}}
 
 /* ---------- core ---------- */
-function commit(){if(S.mode==='entry'){const p=parse(S.tk);S.x={v:p.v,d:p.d};S.last=p;if(p.units.length){const u=p.last;if(U[u].d===1)S.disp=(u==='ft'?'ftin':u),S.py=false,S.jae=false;else if(u==='py')S.py=true;else S.jae=true}}S.tk=[];return S.x}
+// tan(30)처럼 함수를 먼저 누른 경우: S.pf={f,inv,prev}, 괄호 안 값은 S.tk
+const pfName=(f,inv)=>f+(inv?'⁻¹':'');
+function pfCommit(){const q=S.pf,e=!S.tk.length;let x;
+  if(e){if(S.op===null&&q.prev)x=q.prev;else throw q.inv?'괄호 안에 값을 넣어 주세요':'괄호 안에 각도를 넣어 주세요'}else{const p=parse(S.tk);x={v:p.v,d:p.d}}
+  const y=trigVal(q.f,q.inv,x);S.pt=pfName(q.f,q.inv)+'('+nf(x.v,6)+')';S.x=y;S.pf=null;S.tk=[];return y}
+function commit(){S.pt='';if(S.mode==='entry'&&S.pf)return pfCommit();if(S.mode==='entry'){const p=parse(S.tk);S.x={v:p.v,d:p.d};S.last=p;if(p.units.length){const u=p.last;if(U[u].d===1)S.disp=(u==='ft'?'ftin':u),S.py=false,S.jae=false;else if(u==='py')S.py=true;else S.jae=true}}S.tk=[];return S.x}
 function arith(a,op,b){
   if(op==='+'||op==='-'){
     if(a.d!==b.d){if(a.d===0&&!a.ang)a=dimify(a,b.d);else if(b.d===0)b=dimify(b,a.d);else throw '단위가 달라요'}
@@ -381,20 +387,28 @@ function cycle(key,list){
   if(S.cyc.k===key&&S.mode==='fn')S.cyc.i=(S.cyc.i+1)%list.length;else S.cyc={k:key,i:0};
   const it=list[S.cyc.i];setFn(it.x,`${it.l} ${S.cyc.i+1}/${list.length}`);S.cyc.k=key;log(it.l,fs(it.x));
 }
-function trig(f,inv){
-  if(S.mode==='clear'||S.mode==='op')throw inv?'값을 먼저 넣어 주세요':'각도를 먼저 넣어 주세요';
-  const x=commit();
+function trigVal(f,inv,x){
   if(x.d!==0)throw inv?'단위 없는 값만 돼요':'각도는 단위 없이 넣어 주세요';
-  const cl=v=>Math.round(v*1e12)/1e12;let y;
+  const cl=v=>Math.round(v*1e12)/1e12;
   if(inv){
     if(x.ang)throw '각도가 아닌 값을 넣어 주세요';
     if(f!=='tan'&&Math.abs(x.v)>1)throw '-1에서 1 사이 값만 돼요';
-    y={v:cl({sin:Math.asin,cos:Math.acos,tan:Math.atan}[f](x.v)/RAD),d:0,ang:true};
-  }else{
-    const c=cl(Math.cos(x.v*RAD));
-    if(f==='tan'&&c===0)throw 'tan 90°는 값이 없어요';
-    y={v:cl(Math[f](x.v*RAD)),d:0};
+    return {v:cl({sin:Math.asin,cos:Math.acos,tan:Math.atan}[f](x.v)/RAD),d:0,ang:true};
   }
+  const c=cl(Math.cos(x.v*RAD));
+  if(f==='tan'&&c===0)throw 'tan 90°는 값이 없어요';
+  return {v:cl(Math[f](x.v*RAD)),d:0};
+}
+function trig(f,inv){
+  const open=prev=>{if(S.op===null)S.acc=null;S.pf={f,inv,prev};S.tk=[];S.mode='entry';S.lab='';S.cyc={k:null,i:0}};
+  if(S.mode==='clear'||S.mode==='op')return open(null);                 // 3600 × tan(30)
+  if(S.mode==='entry'){
+    if(S.pf&&!S.tk.length){S.pf={...S.pf,f,inv};return}                  // 함수만 바꿈
+    if(S.pf||(parse(S.tk).d&&!inv)){press('*');if(S.err)throw S.err;return open(null)}   // 3600 mm tan(30): 곱하기로 봄
+  }else if(!inv&&!S.x.ang&&S.op===null){
+    if(S.x.d){press('*');if(S.err)throw S.err;return open(null)}
+    return open(S.x)}                                                   // 답이 나온 뒤 새로 tan(30). 바로 = 이면 그 답의 tan
+  const x=commit(),y=trigVal(f,inv,x);
   S.lab=inv?f+'⁻¹ '+nf(x.v,6):f+' '+nf(x.v,4)+'°';
   S.x=y;S.mode='result';S.cyc={k:null,i:0};log(S.lab+' =',fs(y));
 }
@@ -467,11 +481,11 @@ function press(id){
   if(/^[0-9]$/.test(id)||id==='.'){
     if(S.mode!=='entry'){if(S.mode!=='op'&&S.op===null)S.acc=null;S.tk=[];S.mode='entry';S.lab=S.want?'벽 길이 → = 누르면 스터드 개수':'';S.cyc={k:null,i:0}}
     S.tk.push(id);return}
-  if(id==='frac'){if(S.mode==='entry')S.tk.push('/');return}
+  if(id==='frac'){if(S.mode==='entry'&&S.tk.length)S.tk.push('/');return}
   if(id==='bk'){if(sh){commit();S.x=chk({v:S.x.v*S.x.v,d:S.x.d*2});S.mode='result';S.lab='x²';return}
-    if(S.mode==='entry'){S.tk.pop();if(!S.tk.length){S.mode='clear'}}return}
+    if(S.mode==='entry'){if(S.pf&&!S.tk.length){S.pf=null;S.mode=S.op?'op':'clear';return}S.tk.pop();if(!S.tk.length&&!S.pf){S.mode='clear'}}return}
   if(id==='ac'){
-    if(sh){S.vars={};S.ord=[];S.mem=null;S.acc=null;S.op=null;S.x={v:0,d:0};S.mode='clear';S.lab='저장값 모두 지움';S.tk=[];return}
+    S.pf=null;if(sh){S.vars={};S.ord=[];S.mem=null;S.acc=null;S.op=null;S.x={v:0,d:0};S.mode='clear';S.lab='저장값 모두 지움';S.tk=[];return}
     if(S.mode==='entry'){S.tk=[];S.mode=S.op?'op':'clear';S.lab='';return}
     S.acc=null;S.op=null;S.x={v:0,d:0};S.mode='clear';S.lab='';S.tk=[];S.cyc={k:null,i:0};return}
   if(['+','-','*','/'].includes(id)){
@@ -482,15 +496,15 @@ function press(id){
     if(S.op&&fresh){const r=chk(arith(S.acc,S.op,b));S.acc=r;S.x=r}else if(fresh||S.acc===null){S.acc={...b,ang:undefined}}
     S.op=id;S.mode='op';S.lab='';S.cyc={k:null,i:0};return}
   if(id==='='&&S.op===null&&S.mode==='fn'&&S.cyc.k==='seg'){cycle('seg',S.gl);return}
-  if(id==='='){if(S.op===null){commit();S.mode='result';return}
-    const b=S.mode==='op'?S.acc:commit();const a=S.acc;const r=chk(arith(a,S.op,b));
-    log(`${fs(a)} ${OPS[S.op]} ${fs(b)} =`,fs(r));S.x=r;S.acc=null;S.op=null;S.mode='result';S.lab='';return}
+  if(id==='='){if(S.op===null){commit();S.mode='result';if(S.pt){S.lab=S.pt+' =';log(S.lab,fs(S.x))}return}
+    const b=S.mode==='op'?S.acc:commit();const a=S.acc,bt=S.mode==='entry'&&S.pt||fs(b);const r=chk(arith(a,S.op,b));
+    log(`${fs(a)} ${OPS[S.op]} ${bt} =`,fs(r));S.x=r;S.acc=null;S.op=null;S.mode='result';S.lab='';return}
   if(id==='%'){
     if(sh){const x=commit();if(x.d%2)throw '√는 면적이나 숫자에만';S.x={v:Math.sqrt(x.v),d:x.d/2};if(isNaN(S.x.v))throw '음수의 √는 없어요';S.mode='result';S.lab='√x';return}
     const x=commit();let r;if(S.op==='+'||S.op==='-')r={v:S.acc.v*x.v/100,d:S.acc.d};else r={v:x.v/100,d:x.d};
     S.x=r;S.tk=[];S.mode='result';S.lab='%';if(S.op){const a=S.acc;const z=chk(arith(a,S.op,r));log(`${fs(a)} ${OPS[S.op]} ${nf(x.v,6)}%`,fs(z));S.x=z;S.acc=null;S.op=null}return}
   if(id==='mp'){const x=commit();const v=sh?{...x,v:-x.v}:x;S.mem=S.mem?chk(arith(S.mem,'+',v)):{v:v.v,d:v.d};S.mode='result';S.lab=sh?'M− 메모리 빼기':'M+ 메모리 더하기';return}
-  if(id==='rcl'){if(sh){S.mem=null;S.lab='메모리 지움';return}if(!S.mem)throw '메모리가 비어 있어요';if(S.mode==='entry')S.tk=[];S.x={...S.mem};S.mode='result';S.lab='메모리';return}
+  if(id==='rcl'){if(sh){S.mem=null;S.lab='메모리 지움';return}if(!S.mem)throw '메모리가 비어 있어요';if(S.mode==='entry')S.tk=[];S.pf=null;S.x={...S.mem};S.mode='result';S.lab='메모리';return}
   if(id==='py'){unitKey(sh?'jae':'py');return}   // 평 (2nd 재). 다시 누르면 ㎡·㎥로
   if(id==='m'){unitKey(sh?'cm':'m');return}
   if(['mm','ft','in'].includes(id)){unitKey(id);return}
@@ -504,7 +518,7 @@ function press(id){
   if(id==='stud'&&sh){openGrid();return}
   if(id==='circ'&&sh){F.arc();return}
   F[id==='hipv'?'hip':id]();
-  }catch(err){S.err=typeof err==='string'?err:'계산 오류';if(S.mode==='entry'&&!S.tk.length)S.mode='result';S.cyc={k:null,i:0}}
+  }catch(err){S.err=typeof err==='string'?err:'계산 오류';if(S.mode==='entry'&&!S.tk.length&&!S.pf)S.mode='result';S.cyc={k:null,i:0}}
   finally{render()}
 }
 
@@ -533,7 +547,8 @@ function render(){
   $('lab').textContent=S.err?'⚠ '+S.err:S.lab;
   $('lab').style.color=S.err?'var(--red)':'';
   let main,sub='';
-  if(S.mode==='entry'){const p=parse(S.tk);main=esc(p.txt||'0');const x={v:p.v,d:p.d};sub=p.units.length?fs(x,p.units.some(u=>u==='ft'||u==='in')?'mm':'ftin'):''}
+  if(S.mode==='entry'&&S.pf){const p=parse(S.tk);main=S.pf.f+(S.pf.inv?'<sup style="font-size:.5em">-1</sup>':'')+'('+esc(p.txt)+')';sub=S.pf.inv?'값을 넣으세요':'각도를 넣으세요';if(S.tk.length)try{sub='= '+fs(trigVal(S.pf.f,S.pf.inv,{v:p.v,d:p.d}))}catch(e){sub=String(e)}}
+  else if(S.mode==='entry'){const p=parse(S.tk);main=esc(p.txt||'0');const x={v:p.v,d:p.d};sub=p.units.length?fs(x,p.units.some(u=>u==='ft'||u==='in')?'mm':'ftin'):''}
   else{const a=fmt(S.x);main=esc(a[0])+(a[1]==='"'||a[1]==='°'?a[1]:a[1]?`<u>${esc(a[1])}</u>`:'');sub=subOf(S.x)}
   $('main').innerHTML=main;$('sub').textContent=sub;
   $('pend').textContent=S.op&&S.acc?fs(S.acc)+' '+OPS[S.op]:'';
