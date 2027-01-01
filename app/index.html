@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 8.1</title>
+<title>목조주택·자재 산출 VER 8.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -438,7 +438,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 8.1</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 8.2</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -2335,7 +2335,7 @@ const Engine = (() => {
   // 처마 끝과 처마판(페이샤). 계산 방법은 목조 계산기의 '처마 끝과 페이샤'와 같음
   // 처마 끝 아래쪽 확대 그림: 서까래, 서브 페이샤, 마감 페이샤, 소핏 (실제 비율)
   function finDetail(e, c) {
-    var n = e.fin, t = e.t, a = 75, pv = 11 * Math.sqrt(1 + t * t), xe = e.ft + n.t, xo = xe + 10, top = -a * t - pv, k = Math.min(1.9, 360 / (n.bot - top)), x0 = 14 + a * k, X = function (x) { return +(x0 + x * k).toFixed(1); }, Y = function (y) { return +(12 + (y - top) * k).toFixed(1); };
+    var n = e.fin, t = e.t, a = 75, pv = 11 * Math.sqrt(1 + t * t), xe = e.ft + n.t, xo = xe, top = -a * t - pv, k = Math.min(1.9, 360 / (n.bot - top)), x0 = 14 + a * k, X = function (x) { return +(x0 + x * k).toFixed(1); }, Y = function (y) { return +(12 + (y - top) * k).toFixed(1); };
     var pg = function (q, f) { return '<polygon points="' + q.map(function (v) { return X(v[0]) + ',' + Y(v[1]); }).join(' ') + '" fill="' + f + '" stroke="' + c.ink + '" stroke-width="1"/>'; }, rc = function (x, y, x2, y2, f) { return pg([[x, y], [x2, y], [x2, y2], [x, y2]], f); };
     var lv = Math.min(a, e.lev), R = [[-a, -a * t], [0, 0], [0, e.V], [-lv, e.V]], s; if (lv < a) R.push([-a, e.P - a * t]);
     s = pg(R, c.wood) + pg([[-a, -a * t - pv], [xo, xo * t - pv], [xo, xo * t], [-a, -a * t]], c.ply);
@@ -2384,7 +2384,7 @@ const Engine = (() => {
       var fx = X(tw) + 53, f1 = Y(-N.top), f2 = Y(-N.bot); h += '<rect x="' + X(e.ft) + '" y="' + f1 + '" width="' + (N.t * k).toFixed(1) + '" height="' + (N.h * k).toFixed(1) + '" fill="#d9573a" stroke="currentColor"/><path d="M' + fx + ' ' + f1 + 'V' + f2 + 'M' + (fx - 4) + ' ' + f1 + 'h8M' + (fx - 4) + ' ' + f2 + 'h8" stroke="#d9573a" stroke-width="1.5" fill="none"/>' + tx(fx + 7, (f1 + f2) / 2 + 5, f(N.h, 0), '#d9573a', 'start');
     }
     if (e.ft) {
-      h += '<rect x="' + X(0) + '" y="' + Y(-e.drop) + '" width="' + (e.ft * k).toFixed(1) + '" height="' + (e.fh * k).toFixed(1) + '" fill="' + F + '" stroke="currentColor"/><path d="M' + X(0) + ' ' + Y(0) + 'L' + X(tw + 18) + ' ' + Y(-(tw + 18) * t) + '" stroke="#2f9e63" stroke-width="2" stroke-dasharray="4 3"/>';
+      h += '<rect x="' + X(0) + '" y="' + Y(-e.drop) + '" width="' + (e.ft * k).toFixed(1) + '" height="' + (e.fh * k).toFixed(1) + '" fill="' + F + '" stroke="currentColor"/><path d="M' + X(0) + ' ' + Y(0) + 'L' + X(tw) + ' ' + Y(-tw * t) + '" stroke="#2f9e63" stroke-width="2" stroke-dasharray="4 3"/>';
       var rx = X(tw) + 12, a1 = Y(-e.drop), b1 = Y(-e.drop - e.fh); h += '<path d="M' + rx + ' ' + a1 + 'V' + b1 + 'M' + (rx - 4) + ' ' + a1 + 'h8M' + (rx - 4) + ' ' + b1 + 'h8" stroke="' + F + '" stroke-width="1.5" fill="none"/>' + tx(rx + 7, (a1 + b1) / 2 + 5, f(e.fh, 0), F, 'start');
     }
     var a = Math.atan(t), sx = Math.sin(a) * 12, sy = Math.cos(a) * 12, ax = X(-O) + sx, ay = Y(O * t) - sy, bx = X(0) + sx, by = Y(0) - sy;
@@ -3706,7 +3706,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 8.1</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 8.2</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');

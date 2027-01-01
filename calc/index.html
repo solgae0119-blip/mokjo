@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 5.7</title>
+<title>목조 계산기 VER 5.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 5.7</small></h1>
+  <h1>목조 계산기<small>VER 5.8</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -995,7 +995,7 @@ function plyShow(){
 }
   // 처마 끝 아래쪽 확대 그림: 서까래, 서브 페이샤, 마감 페이샤, 소핏 (실제 비율)
   function finDetail(e, c) {
-    var n = e.fin, t = e.t, a = 75, pv = 11 * Math.sqrt(1 + t * t), xe = e.ft + n.t, xo = xe + 10, top = -a * t - pv, k = Math.min(1.9, 360 / (n.bot - top)), x0 = 14 + a * k, X = function (x) { return +(x0 + x * k).toFixed(1); }, Y = function (y) { return +(12 + (y - top) * k).toFixed(1); };
+    var n = e.fin, t = e.t, a = 75, pv = 11 * Math.sqrt(1 + t * t), xe = e.ft + n.t, xo = xe, top = -a * t - pv, k = Math.min(1.9, 360 / (n.bot - top)), x0 = 14 + a * k, X = function (x) { return +(x0 + x * k).toFixed(1); }, Y = function (y) { return +(12 + (y - top) * k).toFixed(1); };
     var pg = function (q, f) { return '<polygon points="' + q.map(function (v) { return X(v[0]) + ',' + Y(v[1]); }).join(' ') + '" fill="' + f + '" stroke="' + c.ink + '" stroke-width="1"/>'; }, rc = function (x, y, x2, y2, f) { return pg([[x, y], [x2, y], [x2, y2], [x, y2]], f); };
     var lv = Math.min(a, e.lev), R = [[-a, -a * t], [0, 0], [0, e.V], [-lv, e.V]], s; if (lv < a) R.push([-a, e.P - a * t]);
     s = pg(R, c.wood) + pg([[-a, -a * t - pv], [xo, xo * t - pv], [xo, xo * t], [-a, -a * t]], c.ply);
@@ -1033,7 +1033,7 @@ function rfTail(o){
   h+='<polygon points="'+pt(R)+'" fill="var(--warn-bg)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>';
   if(e.lev>0&&!e.long)h+='<path d="M'+X(-lev)+' '+Y(-e.V)+'L'+X(0)+' '+Y(-P)+'V'+Y(-e.V)+'" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6" fill="none" opacity=".6"/>';
   h+='<path d="M'+X(0)+' '+Y(0)+'V'+Y(-e.V)+(e.lev>0?'H'+X(-lev):'')+'" stroke="'+C+'" stroke-width="6" fill="none"/>';
-  if(e.ft)h+='<rect x="'+X(0)+'" y="'+Y(-e.drop)+'" width="'+(e.ft*k).toFixed(1)+'" height="'+(e.fh*k).toFixed(1)+'" fill="#5b9bd0" stroke="var(--ink)" stroke-width="2"/><path d="M'+X(0)+' '+Y(0)+'L'+X(tw+18)+' '+Y(-(tw+18)*t)+'" stroke="#7fe0a8" stroke-width="3" stroke-dasharray="7 5"/>';
+  if(e.ft)h+='<rect x="'+X(0)+'" y="'+Y(-e.drop)+'" width="'+(e.ft*k).toFixed(1)+'" height="'+(e.fh*k).toFixed(1)+'" fill="#5b9bd0" stroke="var(--ink)" stroke-width="2"/><path d="M'+X(0)+' '+Y(0)+'L'+X(tw)+' '+Y(-tw*t)+'" stroke="#7fe0a8" stroke-width="3" stroke-dasharray="7 5"/>';
   if(N){h+='<rect x="'+X(bx)+'" y="'+Y(-N.top)+'" width="'+(N.t*k).toFixed(1)+'" height="'+(N.h*k).toFixed(1)+'" fill="#e8704f" stroke="var(--ink)" stroke-width="2"/>';
     if(N.sf>0)h+='<rect x="'+X(nx)+'" y="'+Y(-N.base)+'" width="'+((Oe-g+bx)*k).toFixed(1)+'" height="'+Math.max(3,N.sf*k).toFixed(1)+'" fill="#7fe0a8" stroke="var(--ink)" stroke-width="1"/>'}
   const a=Math.atan(t);
