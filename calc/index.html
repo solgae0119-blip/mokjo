@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 6.6</title>
+<title>목조 계산기 VER 6.7</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 6.6</small></h1>
+  <h1>목조 계산기<small>VER 6.7</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -192,7 +192,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li>단위 없이 넣은 숫자는 지금 표시 단위로 계산해요.</li>
 <li><b>단위 바꾸기</b>: 100 <b>Inch</b>를 넣고 이어서 <b>Feet</b>, <b>m</b>, <b>mm</b>를 누르면 그 단위로 바로 바뀌어요. 결과가 나온 뒤에도 똑같아요.</li>
 <li><b>평</b>: 면적이 나온 뒤 누르면 평으로, 한 번 더 누르면 ㎡로 바뀌어요. 30 <b>평</b>처럼 바로 넣어도 돼요. <b>2nd 평</b>은 재(才)예요. 부피일 때 써요.</li>
-<li><b>2nd</b> 뒤 <b>m</b> = cm, <b>Length</b> = 평, <b>Width</b> = 재(才)</li></ul>
+<li><b>2nd</b> 뒤 <b>m</b> = cm</li></ul>
 <h3>지붕 (Pitch · Rise · Run · Diag)</h3>
 <ul><li>값을 넣고 버튼을 누르면 저장, 값 없이 누르면 계산해요.</li>
 <li>Pitch: 숫자만 넣으면 각도(°), <b>4 Inch Pitch</b> = 4/12 경사, <b>300 mm Pitch</b> = 1 m당 300 mm(30%), <b>4 2nd Pitch</b> = 4치 물매</li>
@@ -233,7 +233,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <ul><li><b>설정 → 길이·너비·높이 버튼</b>에서 sin · cos · tan을 고르면 그 세 버튼이 바뀌어요.</li>
 <li>각도(°)를 먼저 넣고 눌러요: <b>30 sin</b> = 0.5, <b>3600 mm × 30 tan =</b> → 2,078.5 mm</li>
 <li><b>2nd</b> 뒤에 누르면 값에서 각도를 구해요: <b>0.5 2nd sin</b> = 30°</li>
-<li>이때 평은 <b>2nd mm</b>, 재는 <b>2nd Feet</b>로 옮겨져요.</li></ul>
+</ul>
 <h3>면적 · 부피 (Length · Width · Height)</h3>
 <ul><li>각각 값을 넣고 누르면 저장. 값 없이 <b>Width</b> = 바닥 면적 → 둘레, <b>Height</b> = 부피 → 벽 면적 2(L+W)×H</li></ul>
 <h3>기타</h3>
@@ -493,13 +493,10 @@ function press(id){
   if(id==='rcl'){if(sh){S.mem=null;S.lab='메모리 지움';return}if(!S.mem)throw '메모리가 비어 있어요';if(S.mode==='entry')S.tk=[];S.x={...S.mem};S.mode='result';S.lab='메모리';return}
   if(id==='py'){unitKey(sh?'jae':'py');return}   // 평 (2nd 재). 다시 누르면 ㎡·㎥로
   if(id==='m'){unitKey(sh?'cm':'m');return}
-  if(cfg.lwh==='trig'&&sh&&(id==='mm'||id==='ft')){unitKey(id==='mm'?'py':'jae');return}
   if(['mm','ft','in'].includes(id)){unitKey(id);return}
   if(cfg.lwh==='trig'){
     if(id==='L'||id==='W'||id==='H'){trig({L:'sin',W:'cos',H:'tan'}[id],sh);return}
   }
-  if(id==='L'&&sh){unitKey('py');return}
-  if(id==='W'&&sh){unitKey('jae');return}
   if(sh&&(id==='run'||id==='rise')){seg(id==='run'?'c':'h');return}
   if(['pitch','rise','run','diag'].includes(id)){tri(id,sh);return}
   if(id==='hipv'&&sh){openRaf();return}
@@ -515,13 +512,13 @@ function press(id){
 const K=[
  ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','','f'],['hipv','Hip/V','재단','f'],
  ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','간격','f'],
- ['L','Length','평','f'],['W','Width','재','f'],['H','Height','','f'],['%','%','√x','o'],['bk','⌫','x²','o'],
+ ['L','Length','','f'],['W','Width','','f'],['H','Height','','f'],['%','%','√x','o'],['bk','⌫','x²','o'],
  ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','','u'],
  ['py','평','재','u'],['7','7','','n'],['8','8','','n'],['9','9','','n'],['/','÷','1/x','o'],
  ['rcl','Rcl','MC','o'],['4','4','','n'],['5','5','','n'],['6','6','','n'],['*','×','','o'],
  ['mp','M+','M−','o'],['1','1','','n'],['2','2','','n'],['3','3','','n'],['-','−','±','o'],
  ['ac','AC','전체','c'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
-const TK={L:['sin','sin<sup>-1</sup>'],W:['cos','cos<sup>-1</sup>'],H:['tan','tan<sup>-1</sup>'],mm:['mm','평'],ft:['Feet','재']};
+const TK={L:['sin','sin<sup>-1</sup>'],W:['cos','cos<sup>-1</sup>'],H:['tan','tan<sup>-1</sup>']};
 function drawKeys(){$('keys').innerHTML=K.map(([id,t,s,c])=>{if(cfg.lwh==='trig'&&TK[id])[t,s]=TK[id];return `<button class="k ${c}${s?' has2':''}" data-k="${id}">${s?`<i>${s}</i>`:''}<span class="kx">${t}</span></button>`}).join('')}
 drawKeys();
 $('keys').addEventListener('click',ev=>{const b=ev.target.closest('.k');if(!b)return;
