@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 8.4</title>
+<title>목조주택·자재 산출 VER 8.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -438,7 +438,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 8.4</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 8.5</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -2353,6 +2353,13 @@ const Engine = (() => {
     if (n.sf > 0) { var sx = X(-a) + 12, s1 = Y(n.base), s2 = Y(n.base + n.sf); s += '<path d="' + (gR ? '' : 'M' + sx + ' ' + (s1 - 20) + 'V' + s1 + 'M' + (sx - 4) + ' ' + (s1 - 7) + 'L' + sx + ' ' + s1 + 'L' + (sx + 4) + ' ' + (s1 - 7)) + 'M' + sx + ' ' + (s2 + 20) + 'V' + s2 + 'M' + (sx - 4) + ' ' + (s2 + 7) + 'L' + sx + ' ' + s2 + 'L' + (sx + 4) + ' ' + (s2 + 7) + '" stroke="' + c.sofT + '" stroke-width="2" fill="none"/><text x="' + (sx + 9) + '" y="' + (s2 + 18).toFixed(1) + '" font-size="14" font-weight="700" fill="' + c.sofT + '">소핏 두께 ' + c.f(n.sf) + '</text>'; }
     return '<svg viewBox="0 0 400 ' + (Math.max(Y(n.bot), Y(n.base + n.sf)) + 26).toFixed(0) + '" style="width:100%;max-width:520px" role="img" aria-label="지붕 합판, 서브 페이샤, 마감 페이샤, 소핏 확대 그림">' + s + '</svg>';
   }
+  // 힙 서까래를 대각선 방향에서 본 처마 끝 값: 수평 치수는 √2배, 높이는 힙 윗면 가운데 기준
+  function hipEave(e, H) {
+    var q = Math.SQRT2, dn = function (n) { var r = {}; Object.keys(n).forEach(function (k) { r[k] = n[k]; }); return r; }, x = dn(e), N;
+    x.t = H.t; x.P = H.P; x.Oe = x.O = H.O * q; x.ft = e.ft * q; x.g = e.g * q; x.drop = e.drop - H.drop; x.V = Math.min(H.P, H.lvl ? Math.max(0, e.V - H.drop) : H.P); x.lev = (H.P - x.V) / H.t; x.long = false; x.up = H.drop; x.hap = H.hap; x.sit = H.seat; x.W = H.W * q; x.slope = H.O * q * Math.sqrt(1 + H.t * H.t);
+    if (e.fin) { N = dn(e.fin); N.t *= q; N.base -= H.drop; N.top -= H.drop; N.bot -= H.drop; x.fin = N; }
+    return x;
+  }
   // 마감 페이샤: 서브 페이샤 바깥에 붙고, 소핏 밑면까지(+여유) 내려옴. 높이는 서까래 처마 끝 윗모서리에서 아래로
   function finCalc(e, q) {
     var t = q.t, sb = e.drop + e.fh, base = Math.max(sb, e.V)   /* 소핏은 서까래 끝과 서브 페이샤 중 더 내려온 쪽 밑에 붙음 */, top = (e.ft + t) * e.t, need = base + q.sf + q.more - top;
@@ -2377,6 +2384,7 @@ const Engine = (() => {
     e.fb = b.hap - o.D7 * t - drop - fh; e.long = e.lev > o.D7 - b.p + 0.5; e.under = ft ? V - drop - fh : 0;
     if (o.shape === 'hip' && b.hip) { var hr = o.hipDeg * Math.PI / 180, hp = o.depthMm / Math.cos(hr); e.hV = Math.max(0, V - b.hip.drop); e.hLev = Math.max(0, hp - e.hV) / Math.tan(hr); }
     if (ft && Z.finKey !== 'none' && (Z.finKey !== 'own' || +Z.finMm > 0)) e.fin = finCalc(e, { key: Z.finKey, t: Z.finKey === 'own' ? +Z.finMm : 12, w: +Z.finW || 0, sf: +Z.soffMm || 0, more: +Z.finMore || 0, level: lv, full: Z.finCut === 'full' });
+    if (o.shape === 'hip' && b.hip && b.hip.ok) { var ht = Math.tan(o.hipDeg * Math.PI / 180); e.hp = hipEave(e, { t: ht, P: o.depthMm / Math.cos(o.hipDeg * Math.PI / 180), O: o.D7, drop: b.hip.drop, hap: b.hip.hap, seat: b.hip.seat, W: b.W, lvl: lv }); }
     return e;
   }
   function eaveSvg(e, slope) {
@@ -2395,20 +2403,20 @@ const Engine = (() => {
       var fx = X(tw) + 53, f1 = Y(-N.top), f2 = Y(-N.bot); h += '<rect x="' + X(e.ft) + '" y="' + f1 + '" width="' + (N.t * k).toFixed(1) + '" height="' + (N.h * k).toFixed(1) + '" fill="#d9573a" stroke="currentColor"/><path d="M' + fx + ' ' + f1 + 'V' + f2 + 'M' + (fx - 4) + ' ' + f1 + 'h8M' + (fx - 4) + ' ' + f2 + 'h8" stroke="#d9573a" stroke-width="1.5" fill="none"/>' + tx(fx + 7, (f1 + f2) / 2 + 5, f(N.h, 0), '#d9573a', 'start');
     }
     if (e.ft) {
-      h += '<rect x="' + X(0) + '" y="' + Y(-e.drop) + '" width="' + (e.ft * k).toFixed(1) + '" height="' + (e.fh * k).toFixed(1) + '" fill="' + F + '" stroke="currentColor"/><path d="M' + X(0) + ' ' + Y(0) + 'L' + X(tw) + ' ' + Y(-tw * t) + '" stroke="#2f9e63" stroke-width="2" stroke-dasharray="4 3"/>';
+      h += '<rect x="' + X(0) + '" y="' + Y(-e.drop) + '" width="' + (e.ft * k).toFixed(1) + '" height="' + (e.fh * k).toFixed(1) + '" fill="' + F + '" stroke="currentColor"/><path d="M' + X(0) + ' ' + Y(e.up || 0) + 'L' + X(tw) + ' ' + Y((e.up || 0) - tw * t) + '" stroke="#2f9e63" stroke-width="2" stroke-dasharray="4 3"/>';
       var rx = X(tw) + 12, a1 = Y(-e.drop), b1 = Y(-e.drop - e.fh); h += '<path d="M' + rx + ' ' + a1 + 'V' + b1 + 'M' + (rx - 4) + ' ' + a1 + 'h8M' + (rx - 4) + ' ' + b1 + 'h8" stroke="' + F + '" stroke-width="1.5" fill="none"/>' + tx(rx + 7, (a1 + b1) / 2 + 5, f(e.fh, 0), F, 'start');
     }
     var a = Math.atan(t), sx = Math.sin(a) * 12, sy = Math.cos(a) * 12, ax = X(-O) + sx, ay = Y(O * t) - sy, bx = X(0) + sx, by = Y(0) - sy;
     h += '<path d="M' + ax.toFixed(1) + ' ' + ay.toFixed(1) + 'L' + bx.toFixed(1) + ' ' + by.toFixed(1) + 'M' + X(-O) + ' ' + Y(O * t) + 'L' + ax.toFixed(1) + ' ' + ay.toFixed(1) + 'M' + X(0) + ' ' + Y(0) + 'L' + bx.toFixed(1) + ' ' + by.toFixed(1) + '" stroke="' + C + '" stroke-width="1.5" fill="none"/><text transform="translate(' + ((ax + bx) / 2 + sx * 0.5).toFixed(1) + ',' + ((ay + by) / 2 - sy * 0.5).toFixed(1) + ') rotate(' + (a * 180 / Math.PI).toFixed(1) + ')" fill="' + C + '" text-anchor="middle">' + f(slope, 0) + '</text>';
     h += tx(X(0) - 7, (Y(0) + Y(-e.V)) / 2 + 7, f(e.V, 0), 'currentColor', 'end') + hl(X(-O), X(0), yb, C) + tx((X(-O) + X(0)) / 2, yb + 15, f(O, 0), C);
     var H = yb + 22; if (e.ft) { h += hl(X(-O), X(e.ft), yb + 28) + tx((X(-O) + X(e.ft)) / 2, yb + 43, f(O + e.ft, 0)); H = yb + 50; }
-    if (e.lev > 0 && !e.long) h += tx((X(-lev) + X(0)) / 2, Y(-e.V) + 17 + (N && N.sf > 0 ? N.sf * k + 1 : 0), f(e.lev, 0), C);
-    h += tx(X(-O - e.W / 2), yw - 7, '벽체');
-    return '<svg viewBox="0 0 360 ' + H.toFixed(0) + '" width="100%" style="max-width:460px" role="img" aria-label="처마 끝과 처마판 그림"><g font-size="13" font-weight="700">' + h + '</g></svg>';
+    if (e.lev > 3 && !e.long) h += tx((X(-lev) + X(0)) / 2, Y(-e.V) + 17 + (N && N.sf > 0 ? N.sf * k + 1 : 0), f(e.lev, 0), C);
+    h += tx(X(-O - e.W / 2), yw - 7, '벽체') + tx(X(-O - e.sit / 2), Y(ys) + 16, f(e.sit, 0)) + '<path d="M' + X(-O) + ' ' + Y(O * t) + 'V' + Y(ys) + '" stroke="' + C + '" stroke-width="1.3" stroke-dasharray="4 3"/>' + tx(X(-O) - 5, (Y(O * t) + Y(ys)) / 2 + 6, 'HAP ' + f(e.hap, 0), C, 'end');
+    return '<svg viewBox="0 0 360 ' + H.toFixed(0) + '" width="100%" style="max-width:460px" role="img" aria-label="' + (e.up ? '힙 ' : '') + '처마 끝과 처마판 그림"><g font-size="13" font-weight="700">' + h + '</g></svg>';
   }
   function eaveHtml(Z, o, card) {
     var e = eaveCalc(Z, o), f = cutFmt; if (!e) return '';
-    var h = '<div class="floor-title" style="margin-top:14px">처마 끝' + (e.ft ? '과 페이샤' : ' 자르기') + '</div><div class="cutfig">' + eaveSvg(e, o.L7) + '</div><div class="cutcards">';
+    var h = '<div class="floor-title" style="margin-top:14px">처마 끝' + (e.ft ? '과 페이샤' : ' 자르기') + '</div>' + (e.hp ? '<p class="sub"><b>일반 서까래</b></p>' : '') + '<div class="cutfig">' + eaveSvg(e, o.L7) + '</div>' + (e.hp ? '<p class="sub"><b>힙 서까래</b> — 모서리에서 대각선으로 본 그림이라 벽, 처마, 페이샤의 수평 치수가 1.414배예요.</p><div class="cutfig">' + eaveSvg(e.hp, e.hp.slope) + '</div>' : '') + '<div class="cutcards">';
     h += card(f(e.O, 0), 'mm', '골조 면에서 서까래 끝까지 (수평' + (e.ft ? ', 처마 ' + f(e.O + e.ft, 0) + ' − 서브 페이샤 ' + f(e.ft, 1) : '') + ')') + card(f(o.L7, 0), 'mm', '골조 면에서 서까래 끝까지 (윗면 따라)') + card(f(e.V, 0), 'mm', '처마 끝 수직면 높이') + (e.lev > 0.5 ? card(f(e.lev, 0), 'mm', '수평으로 자르는 길이') : '') + (e.rip > 0.5 ? card(f(e.fh, 0), 'mm', '서브 페이샤 폭 (' + f(e.FH, 0) + '에서 ' + f(e.rip, 0) + ' 켜기)') : '') + (e.ft ? card(f(e.drop, 0), 'mm', '서브 페이샤 윗면을 내려 붙이는 높이') : '') + '</div>';
     if (e.hLev != null && e.lev > 0.5) h += '<p class="sub">힙 서까래는 수직면 <b>' + f(e.hV, 0) + 'mm</b>, 수평 <b>' + f(e.hLev, 0) + 'mm</b>로 잘라요.</p>';
     if (e.ft) h += '<p class="sub">서브 페이샤 윗면을 직각으로 둘 때 ' + f(e.drop, 0) + 'mm 내려 붙이면 지붕 합판(초록 점선)에 안 걸려요. 서브 페이샤 밑면은 벽 윗깔도리 윗면보다 <b>' + f(Math.abs(e.fb), 0) + 'mm ' + (e.fb < 0 ? '아래' : '위') + '</b>예요.' + (e.under > 0.5 ? ' 서까래 끝이 서브 페이샤 밑으로 ' + f(e.under, 0) + 'mm 나와요. 감추려면 서브 페이샤를 넓히거나 수직 + 수평으로 자르세요.' : '') + (e.under < -0.5 ? ' 서브 페이샤가 서까래 끝보다 ' + f(-e.under, 0) + 'mm 더 내려와요.' : '') + (e.rip > 0.5 ? ' 서브 페이샤가 서까래 끝보다 커서, 밑면을 서까래와 맞추려고 ' + f(e.rip, 0) + 'mm 켜는 걸로 했어요.' + (subFit(e) && subFit(e) !== Z.fasKey ? ' <b>' + subFit(e).replace('x', '×') + '</b>을 쓰면 안 켜도 거의 맞아요.' : '') : '') + '</p>';
@@ -3717,7 +3725,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 8.4</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 8.5</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
