@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 8.6</title>
+<title>목조주택·자재 산출 VER 8.7</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -438,7 +438,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 8.6</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 8.7</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -3471,7 +3471,7 @@ const Engine = (() => {
         (gb.mode === 'n' ? tlFld('grid.bay.n', '한 칸에 살 개수') : gb.mode === 'fix' ? tlFld('grid.bay.fixSp', '살 중심 간격(mm)') : tlFld('grid.bay.maxGap', '빈틈 최대(mm)')) + '</div><p class="hint">빈틈은 살과 살 사이의 비어 있는 폭이에요. 난간살은 보통 100mm 이하로 해요.</p><div id="tlG2"></div>' : '');
     toolsCalc();
   }
-  var g1 = function (x) { return (Math.round(x * 10) / 10).toLocaleString('ko-KR'); };
+  var g1 = function (x) { return (Math.ceil(x - 0.5 - 1e-6) || 0).toLocaleString('ko-KR'); }; // 소수점 없이: 0.5까지는 내리고 넘으면 올림 (계산기와 같음)
   // 치수선 (가로)
   function gDim(x1, x2, y, t, fs, bold) { return '<path d="M' + x1.toFixed(1) + ' ' + y + 'H' + x2.toFixed(1) + 'M' + x1.toFixed(1) + ' ' + (y - 4) + 'v8M' + x2.toFixed(1) + ' ' + (y - 4) + 'v8" stroke="currentColor" stroke-width="1" fill="none"/><text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y - 5) + '" text-anchor="middle" font-size="' + (fs || 12) + '" font-weight="' + (bold ? 700 : 400) + '" fill="currentColor">' + t + '</text>'; }
   function gridSvg(g, bays) {
@@ -3518,7 +3518,7 @@ const Engine = (() => {
     if (b0) h += '<div class="floor-title" style="margin-top:12px">포스트 한 칸' + (odd ? ' (마지막 칸 빼고)' : ' (모든 칸 같음)') + '</div>' + baySvg(g, b0) + (bl ? '<div class="floor-title" style="margin-top:12px">마지막 칸</div>' + baySvg(g, bl) : '');
     var R = [], tr = function (n, p, w, f, post) { R.push('<tr' + (on ? post ? ' class="gq"' : ' class="gr"' : '') + '><td class="l">' + n + '</td><td>' + g1(p) + '</td><td>' + g1(p + w / 2) + '</td><td>' + g1(p + w) + '</td>' + (on ? '<td>' + f + '</td>' : '') + '</tr>'); };
     g.pos.forEach(function (p, i) { tr(on ? '포스트 ' + (i + 1) : i + 1, p, g.w, '', on); if (on && bays[i]) bays[i].pos.forEach(function (q, j) { tr('살 ' + (j + 1), p + g.w + q, bays[i].b, g1(q)); }); });
-    h += '<div class="floor-title" style="margin-top:12px">놓을 위치 (전체 왼쪽 끝에서 잰 값, mm)</div><div class="scroll"><table class="gpos' + (g.L >= 10000 ? ' big' : '') + (g.L >= 10000 || g.count >= 10 ? ' two' : '') + '" style="min-width:0"><thead><tr><th class="l">' + (on ? '자재' : '번호') + '</th><th>왼쪽<br>끝</th><th>중심</th><th>오른쪽<br>끝</th>' + (on ? '<th>포스트<br>면에서</th>' : '') + '</tr></thead><tbody>' + R.slice(0, 600).join('') + '</tbody></table></div>' + (R.length > 600 ? '<p class="sub">너무 많아서 600개까지만 보여요.</p>' : '');
+    h += '<div class="floor-title" style="margin-top:12px">놓을 위치 (전체 왼쪽 끝에서 잰 값, mm)</div><p class="hint">간격을 이어서 재지 말고 이 값대로 표시하면 오차가 안 쌓여요.</p><div class="scroll"><table class="gpos' + (g.L >= 10000 ? ' big' : '') + (g.L >= 10000 || g.count >= 10 ? ' two' : '') + '" style="min-width:0"><thead><tr><th class="l">' + (on ? '자재' : '번호') + '</th><th>왼쪽<br>끝</th><th>중심</th><th>오른쪽<br>끝</th>' + (on ? '<th>포스트<br>면에서</th>' : '') + '</tr></thead><tbody>' + R.slice(0, 600).join('') + '</tbody></table></div>' + (R.length > 600 ? '<p class="sub">너무 많아서 600개까지만 보여요.</p>' : '');
     go.innerHTML = h;
   }
   function tlPlanSvg(r, P) {
@@ -3734,7 +3734,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 8.6</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 8.7</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
