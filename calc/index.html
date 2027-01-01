@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 6.4</title>
+<title>목조 계산기 VER 6.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 6.4</small></h1>
+  <h1>목조 계산기<small>VER 6.5</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -190,7 +190,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <ul><li>숫자 뒤에 단위 버튼: <b>1200 mm</b>, <b>3.6 m</b>, <b>5 Feet 6 Inch 1 / 2</b> (= 5' 6½")</li>
 <li>같은 단위를 두 번 누르면 면적, 세 번이면 부피: <b>12 m m</b> = 12 ㎡</li>
 <li>단위 없이 넣은 숫자는 지금 표시 단위로 계산해요.</li>
-<li>결과가 나온 뒤 단위 버튼을 누르면 그 단위로 바꿔 보여줘요. <b>Conv</b>는 mm → m → 피트-인치 → 인치 순서로 돌려요.</li>
+<li><b>단위 바꾸기</b>: 100 <b>Inch</b>를 넣고 이어서 <b>Feet</b>, <b>m</b>, <b>mm</b>를 누르면 그 단위로 바로 바뀌어요. 결과가 나온 뒤에도 똑같아요. <b>Conv</b>는 mm → m → 피트-인치 → 인치 순서로 돌려요.</li>
 <li><b>2nd</b> 뒤 <b>m</b> = cm, <b>Length</b> = 평, <b>Width</b> = 재(才)</li></ul>
 <h3>지붕 (Pitch · Rise · Run · Diag)</h3>
 <ul><li>값을 넣고 버튼을 누르면 저장, 값 없이 누르면 계산해요.</li>
@@ -446,7 +446,9 @@ const F={
 };
 
 function unitKey(u){
-  if(S.mode==='entry'){const lt=S.tk[S.tk.length-1];if(U[u].d>1&&lt&&U[lt]){commit();S.mode='result'}else{S.tk.push(u);return}}
+  if(S.mode==='entry'){const lt=S.tk[S.tk.length-1];if(lt&&U[lt]&&(U[u].d>1||lt!==u)){commit();S.mode='result'}   // 단위까지 넣은 뒤 다른 단위를 누르면 그 단위로 바꿈 (같은 단위를 또 누르면 ㎡·㎥)
+    else{S.tk.push(u);return}}
+  else if(S.mode==='result'&&S.x.d===0&&!S.x.ang&&U[u].d===1){S.x={v:S.x.v*U[u].f,d:1}}   // 단위 없는 답에는 단위를 붙임
   // convert display
   const x=S.x;
   if(U[u].d===1){S.disp=u==='ft'?'ftin':u;S.py=false;S.jae=false}
