@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 4.5</title>
+<title>목조 계산기 VER 4.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -69,7 +69,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 4.5</small></h1>
+  <h1>목조 계산기<small>VER 4.6</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -194,17 +194,13 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li>그림 위 버튼으로 U자는 <b>왼쪽·오른쪽 어디서 시작</b>할지, ㄱ자는 어느 쪽으로 꺾을지 고를 수 있어요.</li>
 <li>참 나누기 목록에서 하나를 누르면 그 배치의 그림과 치수를 볼 수 있어요. 다시 누르면 자동으로 돌아가요.</li>
 <li>안쪽 디딤은 부채꼴로 나눈 참의 안쪽 모서리에서 300 mm 떨어진 곳의 너비예요.</li></ul>
-<h3>지붕 재단 (2nd Diag)</h3>
+<h3>지붕 재단 (2nd Hip/V)</h3>
 <ul><li><b>Gable · Hip · Shed</b> 중에 고르고 Pitch, Span(벽 골조 바깥~바깥), Overhang을 넣으면 자를 길이와 각도, 버드마우스 따는 치수가 나와요.</li>
-<li><b>7200 mm 2nd Diag</b>처럼 누르면 Span이 들어간 채로 열려요. Pitch와 Run을 넣어 두었으면 그 값을 가져와요.</li>
+<li><b>7200 mm 2nd Hip/V</b>처럼 누르면 Span이 들어간 채로 열려요. Pitch와 Run을 넣어 두었으면 그 값을 가져와요.</li>
 <li><b>버드마우스 따는 기준</b>: <b>2/3 남기기</b>는 나무 폭의 1/3까지만, <b>3/4 남기기</b>(미국 기준)는 1/4까지만 따내고 벽에 앉는 폭을 줄여요. <b>다 얹기</b>는 벽 두께를 전부 얹고 그만큼 깊게 따내요.</li>
 <li><b>Birdsmouth 합판 자리</b>(기본 25)만큼 벽 바깥으로 더 따내서, 벽에 붙는 합판이 서까래 밑으로 들어가게 해요. 필요 없으면 0을 넣으세요.</li>
 <li><b>HAP</b>은 벽 골조 끝선에서 서까래 윗면부터 앉는 면까지 수직으로 잰 높이예요. 모든 서까래가 같아야 지붕이 평평해요.</li>
-<li><b>합판각</b>: 힙·밸리 선에 맞춰 합판을 자를 때 긋는 길이, 선 각도, 톱날 기울기가 나와요.</li></ul>
-<h3>힙·밸리 각 (힙각)</h3>
-<ul><li><b>30 Pitch</b>, <b>2nd Hip/V</b> → 힙·밸리 경사각 22.21° (서까래 끝을 수직·수평으로 자를 때)</li>
-<li>이어서 <b>=</b>를 누르면 힙 등 따기 각 20.7° (서까래 윗면을 양쪽 지붕면에 맞게 깎는 각)</li>
-<li>양쪽 지붕 경사가 같고 모서리가 직각인 지붕 기준이에요.</li></ul>
+<li><b>합판각</b>: 힙·밸리 선에 맞춰 합판을 자를 때 긋는 길이, 선 각도, 톱날 기울기가 나와요. 힙·밸리 서까래 경사각과 힙 등 따기 각도 그 아래에 있어요.</li></ul>
 <h3>호의 반지름 (호폭 · 호높이)</h3>
 <ul><li>호 양 끝을 이은 직선 길이가 <b>폭</b>, 그 절반 지점에서 호까지가 <b>높이</b>예요.</li>
 <li><b>2400 mm 2nd Run</b>(호폭), <b>300 mm 2nd Rise</b>(호높이) → 반지름 2,550 mm</li>
@@ -378,15 +374,6 @@ function trig(f,inv){
   S.lab=inv?f+'⁻¹ '+nf(x.v,6):f+' '+nf(x.v,4)+'°';
   S.x=y;S.mode='result';S.cyc={k:null,i:0};log(S.lab+' =',fs(y));
 }
-/* 힙·밸리 각: 양쪽 경사가 같고 모서리가 직각인 지붕 */
-function hipAng(){
-  if(S.mode==='entry'||(S.mode==='result'&&S.x.ang)){tri('pitch',false);S.cyc={k:null,i:0}}
-  if(!stored('pitch')&&S.ord.length<2)throw '지붕 경사를 먼저 넣어 주세요';
-  const p=gv('pitch');if(!(p>0&&p<90))throw '경사는 0°와 90° 사이로 넣어 주세요';
-  const h=Math.atan(Math.tan(p*RAD)/Math.SQRT2);
-  S.hl=[{l:'힙·밸리 경사각',x:{v:h/RAD,d:0,ang:true}},{l:'힙 등 따기 각',x:{v:Math.atan(Math.sin(h))/RAD,d:0,ang:true}}];
-  cycle('hipa',S.hl);
-}
 /* 호: 폭(현)과 가운데 높이 → 반지름 */
 function seg(w){
   const e=inputVal(),V=S.vars;
@@ -468,7 +455,7 @@ function press(id){
     const fresh=S.mode!=='op';const b=commit();
     if(S.op&&fresh){const r=chk(arith(S.acc,S.op,b));S.acc=r;S.x=r}else if(fresh||S.acc===null){S.acc={...b,ang:undefined}}
     S.op=id;S.mode='op';S.lab='';S.cyc={k:null,i:0};return}
-  if(id==='='&&S.op===null&&S.mode==='fn'&&(S.cyc.k==='seg'||S.cyc.k==='hipa')){cycle(S.cyc.k,S.cyc.k==='seg'?S.gl:S.hl);return}
+  if(id==='='&&S.op===null&&S.mode==='fn'&&S.cyc.k==='seg'){cycle('seg',S.gl);return}
   if(id==='='){if(S.op===null){commit();S.mode='result';return}
     const b=S.mode==='op'?S.acc:commit();const a=S.acc;const r=chk(arith(a,S.op,b));
     log(`${fs(a)} ${OPS[S.op]} ${fs(b)} =`,fs(r));S.x=r;S.acc=null;S.op=null;S.mode='result';S.lab='';return}
@@ -487,10 +474,9 @@ function press(id){
   }
   if(id==='L'&&sh){unitKey('py');return}
   if(id==='W'&&sh){unitKey('jae');return}
-  if(id==='diag'&&sh){openRaf();return}
   if(sh&&(id==='run'||id==='rise')){seg(id==='run'?'c':'h');return}
   if(['pitch','rise','run','diag'].includes(id)){tri(id,sh);return}
-  if(id==='hipv'&&sh){hipAng();return}
+  if(id==='hipv'&&sh){openRaf();return}
   if(id==='stair'&&sh){openStair();return}
   if(id==='circ'&&sh){F.arc();return}
   F[id==='hipv'?'hip':id]();
@@ -500,7 +486,7 @@ function press(id){
 
 /* ---------- keypad ---------- */
 const K=[
- ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','재단','f'],['hipv','Hip/V','힙각','f'],
+ ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','','f'],['hipv','Hip/V','재단','f'],
  ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
  ['L','Length','평','f'],['W','Width','재','f'],['H','Height','','f'],['%','%','√x','o'],['bk','⌫','x²','o'],
  ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','','u'],
