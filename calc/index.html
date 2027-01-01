@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 4.8</title>
+<title>목조 계산기 VER 4.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 4.8</small></h1>
+  <h1>목조 계산기<small>VER 4.9</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -123,10 +123,10 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
   <p class="note" id="scr"></p>
 </div></div>
 <style>
-#shStair .pan,#shRaf .pan{--warn-bg:#7a5a1e;--soft:#3d5a66;--surface:#38332d;--accent:#ffc14d;--ink:#f3ede4;color:var(--ink)}
-#stS,#rfS{position:sticky;top:-16px;z-index:2;margin:0 -18px 6px;padding:12px 18px;background:#3a4650;font-size:16px;line-height:1.4}
-#stS b,#rfS b{display:block;font-size:25px;line-height:1.25}
-#stS.ok,#rfS.ok{background:#1f6b45}#stS.mid,#rfS.mid{background:#8a5a12}#stS.ng,#rfS.ng{background:#9c2f2f}
+#shStair .pan,#shRaf .pan,#shGrid .pan{--warn-bg:#7a5a1e;--soft:#3d5a66;--surface:#38332d;--accent:#ffc14d;--ink:#f3ede4;color:var(--ink)}
+#stS,#rfS,#gdS{position:sticky;top:-16px;z-index:2;margin:0 -18px 6px;padding:12px 18px;background:#3a4650;font-size:16px;line-height:1.4}
+#stS b,#rfS b,#gdS b{display:block;font-size:25px;line-height:1.25}
+#stS.ok,#rfS.ok,#gdS.ok{background:#1f6b45}#stS.mid,#rfS.mid,#gdS.mid{background:#8a5a12}#stS.ng,#rfS.ng,#gdS.ng{background:#9c2f2f}
 .stc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
 .stc button,.str{border:1px solid #5a5249;border-radius:10px;background:#1c1a18;color:var(--ink);font-size:18px;font-weight:700;min-height:48px}
 .stc button.on{background:#ffc14d;color:#1c1a18;border-color:#ffc14d}
@@ -138,8 +138,9 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 .str small{font-size:15px;font-weight:400;color:#cfc4b2}
 .str em{grid-row:span 2;grid-column:2;grid-row-start:1;font-style:normal;font-size:16px;text-align:right}
 .str.on{border:2px solid #ffc14d}.str em.y{color:#7fe0a8}.str em.n{color:#ff9d8a}
-#stO table,#rfO table{width:100%;border-collapse:collapse;font-size:17px}#stO td,#stO th,#rfO td,#rfO th{padding:7px 3px;border-bottom:1px solid #4a443e;text-align:right}#stO th,#rfO th{font-size:14px;color:#cfc4b2;font-weight:400}#stO td:first-child,#stO th:first-child,#rfO td:first-child,#rfO th:first-child{text-align:left}
-#stO svg,#rfO svg{display:block;margin:6px auto}
+#stO table,#rfO table,#gdO table{width:100%;border-collapse:collapse;font-size:17px}#stO td,#stO th,#rfO td,#rfO th,#gdO td,#gdO th{padding:7px 3px;border-bottom:1px solid #4a443e;text-align:right}#stO th,#rfO th,#gdO th{font-size:14px;color:#cfc4b2;font-weight:400}#stO td:first-child,#stO th:first-child,#rfO td:first-child,#rfO th:first-child,#gdO td:first-child,#gdO th:first-child{text-align:left}
+#stO svg,#rfO svg,#gdO svg{display:block;margin:6px auto}
+#gdO .pos td,#gdO .pos th{padding:6px 2px;letter-spacing:-.02em}#gdO .pos td{font-size:16px}#gdO .pos tr.q td{background:#2b4257;font-weight:700}#gdO .pos tr.q td:first-child{color:#ff9d8a;white-space:nowrap}#gdO tr.b td{color:#ffc14d}#gdO .pos tr.b td:first-child{padding-left:8px}
 #shStair summary,#shRaf summary{font-size:18px;padding:12px 0;color:var(--accent);cursor:pointer}
 </style>
 <div class="sheet" id="shStair"><div class="pan"><h2>계단 상세 <button class="x" data-close>닫기</button></h2>
@@ -160,6 +161,14 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <p class="stl">버드마우스 따는 기준</p><div class="stc tri" id="rfB"></div>
 <details><summary>더 고치기</summary><div class="stg" id="rfM"></div></details></div>
 <div id="rfO"></div>
+</div></div>
+<div class="sheet" id="shGrid"><div class="pan"><h2>간격 나누기 <button class="x" data-close>닫기</button></h2>
+<div id="gdS" aria-live="polite"></div>
+<p class="stl">① 전체 스판에 스터드·포스트 나누기</p><div class="stc tri" id="gdM"></div>
+<div class="stg" id="gdI"></div>
+<p class="stl">② 그 사이를 살로 또 나누기</p><div class="stc two" id="gdB"></div>
+<div id="gdW"><div class="stc tri" id="gdN"></div><div class="stg" id="gdJ"></div></div>
+<div id="gdO"></div>
 </div></div>
 <div id="kpad" hidden></div>
 <style>
@@ -188,6 +197,9 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <ul><li><b>2700 mm Stair</b>: 층 높이로 단수 → 챌판 높이 → 디딤판 수 → 디딤판 너비 → 수평 길이 → Stringer 길이 → 각도</li>
 <li><b>Circ</b>: 지름을 넣고 누르면 원둘레 → 면적. <b>2nd Circ (Arc)</b>: 각도를 넣으면 그 지름의 호 길이 → 현 길이</li>
 <li><b>Stud</b>: 벽 길이를 넣으면 스터드 개수 (양 끝 포함). 한 번 더 누르면 간격대로 나누고 남는 나머지 길이</li></ul>
+<h3>간격 나누기 (2nd Stud)</h3>
+<ul><li><b>3600 mm 2nd Stud</b>: 전체 스판 3,600으로 열려요. <b>칸 수</b>, <b>최대 간격</b>, <b>고정 간격</b> 중에 골라 나누면 간격, 개수, 놓을 위치가 나와요.</li>
+<li><b>그 사이를 살로 또 나누기</b>를 켜면 난간살처럼 기둥 사이에 들어가는 살의 빈틈과 개수, 위치가 나와요.</li></ul>
 <h3>계단 상세 (2nd Stair)</h3>
 <ul><li><b>Total Rise</b>(총 높이), <b>Stair Width</b>(계단 폭), <b>Total Run</b>(계단실 길이), 계단실 폭을 넣으면 <b>들어가는지</b>를 맨 위에 보여줘요. 안 들어가면 계단참을 나누거나 디딤을 줄여서 다시 맞춰 봐요.</li>
 <li>숫자 칸에는 계산식도 돼요: <b>2400+300+45</b>, <b>8ft6in</b>(mm로 바뀜). 답은 칸 아래에 바로 보여요.</li>
@@ -480,6 +492,7 @@ function press(id){
   if(['pitch','rise','run','diag'].includes(id)){tri(id,sh);return}
   if(id==='hipv'&&sh){openRaf();return}
   if(id==='stair'&&sh){openStair();return}
+  if(id==='stud'&&sh){openGrid();return}
   if(id==='circ'&&sh){F.arc();return}
   F[id==='hipv'?'hip':id]();
   }catch(err){S.err=typeof err==='string'?err:'계산 오류';if(S.mode==='entry'&&!S.tk.length)S.mode='result';S.cyc={k:null,i:0}}
@@ -489,7 +502,7 @@ function press(id){
 /* ---------- keypad ---------- */
 const K=[
  ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','','f'],['hipv','Hip/V','재단','f'],
- ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
+ ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','간격','f'],
  ['L','Length','평','f'],['W','Width','재','f'],['H','Height','','f'],['%','%','√x','o'],['bk','⌫','x²','o'],
  ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','','u'],
  ['conv','Conv','','u'],['7','7','','n'],['8','8','','n'],['9','9','','n'],['/','÷','1/x','o'],
@@ -989,6 +1002,96 @@ $('shRaf').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if
   if(k==='u'&&v!==RF.u&&RF.P>0){const t=RF.u==='deg'?Math.tan(RF.P*RAD):RF.P/+RF.u;RF.P=Math.round((v==='deg'?Math.atan(t)/RAD:t*v)*100)/100}
   if(k==='bm')RF.seat=0;
   RF[k]=k==='d'?+v:v;rfSave();rfDraw()});
+/* ---------- 간격 나누기 (2nd Stud) : 계산은 자재 앱의 '간격 나누기'와 같음 ---------- */
+const GD0={L:3000,w:38,mode:'n',n:2,maxSp:400,fixSp:400,on:0,bw:38,bm:'max',bn:5,maxGap:100,bfix:140};
+let GD={...GD0};
+try{const v=JSON.parse(localStorage.getItem(SKEY+'-grid')||'{}');for(const k in GD0)if(typeof v[k]===typeof GD0[k])GD[k]=v[k]}catch(e){}
+const gdSave=()=>{try{localStorage.setItem(SKEY+'-grid',JSON.stringify(GD))}catch(e){}};
+function gdGrid(G){
+  const A=G.L-G.w;if(!(G.w>0&&A>0))return null;const pos=[];
+  if(G.mode==='fix'){
+    if(!(G.fixSp>0)||A/G.fixSp>1000)return null;
+    for(let k=0;k*G.fixSp<=A+1e-9;k++)pos.push(k*G.fixSp);
+    const rest=A-pos[pos.length-1];if(rest>1e-6)pos.push(A);
+    return {n:pos.length-1,pos,w:G.w,L:G.L,rest:rest>1e-6?rest:0};
+  }
+  const n=G.mode==='max'?(G.maxSp>0?Math.ceil(A/G.maxSp-1e-9):0):Math.round(G.n);
+  if(!(n>=1&&n<=1000))return null;
+  for(let i=0;i<=n;i++)pos.push(i*A/n);
+  return {n,pos,w:G.w,L:G.L,rest:0};
+}
+// C: 스터드 면에서 면까지 빈 길이
+function gdBay(C,G){
+  const b=G.bw,pos=[];let k,gap,end;if(!(C>0&&b>0))return null;
+  if(G.bm==='fix'){const s=G.bfix;if(!(s>b))return null;gap=s-b;const e=()=>k?(C-(k-1)*s-b)/2:C;
+    k=C>=b?Math.floor((C-b)/s+1e-9)+1:0;end=e();if(k&&end<=(gap-b)/2+1e-9){k--;end=e()}   // 옆 틈이 너무 좁으면 살 하나를 뺌
+  }else{
+    if(G.bm==='n')k=Math.round(G.bn);else{if(!(G.maxGap>0))return null;k=Math.max(0,Math.ceil((C-G.maxGap)/(b+G.maxGap)-1e-9))}
+    if(k<0||C-k*b<-1e-9)return null;gap=end=(C-k*b)/(k+1);
+  }
+  if(k>1000)return null;
+  for(let i=0;i<k;i++)pos.push(end+i*(gap+b));
+  return {C,b,k,gap,end,pos};
+}
+const gdT=(x,y,t,c,an)=>'<text x="'+x.toFixed(1)+'" y="'+y+'" text-anchor="'+(an||'middle')+'" font-size="15" font-weight="700" fill="'+(c||'var(--ink)')+'">'+t+'</text>';
+const gdL=(a,b,y,c)=>'<path d="M'+a.toFixed(1)+' '+y+'H'+b.toFixed(1)+'M'+a.toFixed(1)+' '+(y-5)+'v10M'+b.toFixed(1)+' '+(y-5)+'v10" stroke="'+(c||'var(--ink)')+'" stroke-width="1.5" fill="none"/>';
+const gdR=(x,y,w,h,c)=>'<rect x="'+x.toFixed(2)+'" y="'+y+'" width="'+w.toFixed(2)+'" height="'+h+'" fill="'+c+'"/>';
+const GP='#5b9bd0',GB='#ffc14d';
+function gdSvg(g,bays){
+  const k=360/g.L,X=v=>10+v*k;let h='';
+  if(bays)bays.forEach((B,i)=>{if(B)B.pos.forEach(q=>h+=gdR(X(g.pos[i]+g.w+q),52,Math.max(.8,B.b*k),54,GB))});
+  g.pos.forEach(q=>h+=gdR(X(q),44,Math.max(1.5,g.w*k),66,GP));
+  h+=gdL(X(0),X(g.L),26)+gdT(190,18,'전체 '+n1(g.L));
+  const c=i=>X(g.pos[i]+g.w/2),each=(c(1)-c(0))>58;
+  for(let i=0;i<g.n;i++)if(each||i===0||(i===g.n-1&&g.rest)){const a=c(i),b=c(i+1),t=n1(g.pos[i+1]-g.pos[i]);h+=gdL(a,b,126)+(b-a>56?gdT((a+b)/2,146,t):i?gdT(b,146,t,'','end'):gdT(a,146,t,'','start'))}
+  return '<svg viewBox="0 0 380 152" style="width:100%" role="img" aria-label="전체 스판 그림">'+h+'</svg>';
+}
+function gdBaySvg(g,B){
+  const k=360/(B.C+2*g.w),X=v=>10+v*k,x0=g.w;let h=gdR(10,40,g.w*k,66,GP)+gdR(X(x0+B.C),40,g.w*k,66,GP);
+  B.pos.forEach(q=>h+=gdR(X(x0+q),48,Math.max(.8,B.b*k),50,GB));
+  h+=gdL(X(x0),X(x0+B.C),26)+gdT(190,18,'면에서 면 '+n1(B.C));
+  if(B.k){const two=(a,b,t,row)=>{const p=X(x0+a),q=X(x0+b);return gdL(p,q,118,GB)+gdT(Math.min(335,Math.max(45,(p+q)/2)),138+row*20,t,GB)};
+    h+=two(0,B.end,'틈 '+n1(B.end),0)+two(B.C-B.end,B.C,'틈 '+n1(B.end),0);
+    if(B.k>1){const m=Math.max(1,Math.floor(B.k/2)),a=B.pos[m-1]+B.b;h+=two(a,a+B.gap,'틈 '+n1(B.gap),1)}}
+  return '<svg viewBox="0 0 380 166" style="width:100%" role="img" aria-label="한 칸 그림">'+h+'</svg>';
+}
+function gdDraw(){
+  const bt=(id,a,k)=>$(id).innerHTML=a.map(([v,t])=>'<button data-gk="'+k+'" data-gv="'+v+'"'+(String(GD[k])===String(v)?' class="on"':'')+'>'+t+'</button>').join('');
+  const f=([k,t])=>'<div><label for="gd_'+k+'">'+t+'</label><input id="gd_'+k+'" data-gd="'+k+'" data-num'+(k==='n'||k==='bn'?' data-u="개"':'')+' type="text" autocomplete="off" inputmode="'+KBM+'" placeholder="0" value="'+(GD[k]||'')+'"></div>';
+  bt('gdM',[['n','칸 수로'],['max','최대 간격'],['fix','고정 간격<br><small>끝에 남는 칸</small>']],'mode');
+  $('gdI').innerHTML=[['L','<b>전체 스판</b>'],['w','<b>스터드·포스트 폭</b>'],GD.mode==='n'?['n','<b>칸 수</b>']:GD.mode==='max'?['maxSp','<b>최대 간격</b> <small>중심~중심</small>']:['fixSp','<b>간격</b> <small>중심~중심</small>']].map(f).join('');
+  bt('gdB',[[0,'안 나눔'],[1,'나누기']],'on');$('gdW').hidden=!GD.on;
+  bt('gdN',[['max','빈틈 최대'],['n','살 개수로'],['fix','고정 간격<br><small>가운데 맞춤</small>']],'bm');
+  $('gdJ').innerHTML=[['bw','<b>살 폭</b>'],GD.bm==='max'?['maxGap','<b>빈틈 최대</b>']:GD.bm==='n'?['bn','<b>살 개수</b> <small>한 칸에</small>']:['bfix','<b>살 간격</b> <small>중심~중심</small>']].map(f).join('');
+  gdShow();
+}
+function gdShow(){
+  const g=gdGrid(GD),S1=$('gdS'),out=$('gdO'),bad=(a,b)=>{S1.className='ng';S1.innerHTML='<b>'+a+'</b>'+b;out.innerHTML=''};
+  if(!g)return bad('값을 확인해 주세요','전체 스판은 스터드 폭보다 커야 하고, 칸 수나 간격을 넣어야 해요.');
+  const clr=[];for(let i=0;i<g.n;i++)clr.push(g.pos[i+1]-g.pos[i]-g.w);
+  if(clr[0]<-1e-6)return bad('스터드끼리 겹쳐요','간격을 늘리거나 칸 수를 줄여 주세요.');
+  const sp=g.pos[1]-g.pos[0],odd=g.rest>0&&g.n>1,lc=clr[g.n-1],bays=GD.on?clr.map(c=>gdBay(c,GD)):null,b0=bays&&bays[0],bl=bays&&odd?bays[g.n-1]:null,tot=bays?bays.reduce((a,b)=>a+(b?b.k:0),0):0,same=b=>Math.abs(b.end-b.gap)<.05;
+  let w='';if(odd&&lc<-1e-6)w='마지막 스터드가 앞 스터드와 겹쳐요. 간격을 조금 바꾸세요.';else if(bays&&!b0)w='사이를 나눌 수 없어요. 살 폭, 개수, 간격을 확인해 주세요.';else if(bays&&odd&&!bl&&lc>.05)w='마지막 칸이 좁아서 살이 안 들어가요.';
+  S1.className=w?'mid':'ok';
+  S1.innerHTML='<b>간격 '+n1(sp)+' · '+(g.n+1)+'개</b>사이(면~면) '+n1(clr[0])+(odd?' · 마지막 칸 '+n1(Math.max(0,lc)):'')+(b0?'<br>살 '+(b0.k?'빈틈 '+n1(b0.k>1?b0.gap:b0.end)+' · ':'')+'한 칸에 '+b0.k+'개 · 전체 '+tot+'개':'')+(w?'<br>⚠ '+w:'');
+  const row=(a,b,c)=>'<tr'+(c?' class="b"':'')+'><td>'+a+'</td><td><b>'+b+'</b></td></tr>';
+  let H='<h3>전체 그림</h3>'+gdSvg(g,bays);
+  if(b0)H+='<h3>한 칸'+(odd?' (마지막 칸 빼고)':' (모든 칸 같음)')+'</h3>'+gdBaySvg(g,b0)+(bl?'<h3>마지막 칸</h3>'+gdBaySvg(g,bl):'');
+  H+='<table>'+row('간격 (중심~중심)',n1(sp))+row('사이 (면~면)',n1(clr[0]))+(odd?row('마지막 칸 (중심~중심)',n1(g.rest))+row('마지막 칸 (면~면)',lc<-1e-6?'겹침':n1(lc)):'')+row('스터드·포스트 개수',(g.n+1)+'개 ('+g.n+'칸)');
+  if(b0){if(b0.k){if(b0.k>1)H+=row('살 사이 빈틈',n1(b0.gap),1);if(b0.k===1||!same(b0))H+=row('스터드 옆 빈틈 (양쪽)',n1(b0.end),1);if(b0.k>1)H+=row('살 간격 (중심~중심)',n1(b0.gap+b0.b),1)}
+    H+=row('한 칸에 살',b0.k+'개',1)+(bl?row('마지막 칸에 살',bl.k+'개',1):'')+row('살 전체',tot+'개',1)}
+  const R=[],tr=(n,p,wd,f,c)=>R.push('<tr class="'+c+'"><td>'+n+'</td><td>'+n1(p)+'</td><td>'+n1(p+wd/2)+'</td><td>'+n1(p+wd)+'</td>'+(bays?'<td>'+f+'</td>':'')+'</tr>');
+  g.pos.forEach((p,i)=>{tr((bays?'기둥 ':'')+(i+1),p,g.w,'',bays?'q':'');if(bays&&bays[i])bays[i].pos.forEach((q,j)=>tr('살 '+(j+1),p+g.w+q,GD.bw,n1(q),'b'))});
+  H+='</table><h3>놓을 위치</h3><p class="note">전체 왼쪽 끝에서 잰 값이에요.'+(bays?' "면에서"는 바로 왼쪽 스터드 면에서 잰 값이에요.':'')+'</p><table class="pos"><tr><th>번호</th><th>왼쪽 끝</th><th>중심</th><th>오른쪽 끝</th>'+(bays?'<th>면에서</th>':'')+'</tr>'+R.slice(0,500).join('')+'</table>'+(R.length>500?'<p class="note">너무 많아서 500개까지만 보여요.</p>':'');
+  out.innerHTML=H;
+}
+function openGrid(){
+  let x=null;if(S.mode==='entry'){x=lenOf(commit());S.mode='fn'}else if(S.st&&S.x===S.st.x)x={v:S.st.L};else if(S.x&&S.x.d===1&&S.mode!=='clear')x=S.x;
+  if(x&&x.v>0)GD.L=Math.round(x.v*10)/10;
+  gdSave();gdDraw();$('shGrid').classList.add('on');$('shGrid').firstElementChild.scrollTop=0;
+}
+$('shGrid').addEventListener('input',e=>{const k=e.target.dataset.gd;if(!k)return;const v=e.target.value===''&&!e.target.dataset.on?0:evx(e.target.value);if(isNaN(v))return;GD[k]=v>0?v:0;gdSave();gdShow()});
+$('shGrid').addEventListener('click',e=>{const b=e.target.closest('[data-gk]');if(!b)return;const k=b.dataset.gk;GD[k]=k==='on'?+b.dataset.gv:b.dataset.gv;gdSave();gdDraw()});
 const zoomPan=()=>document.documentElement.style.setProperty('--z',Math.max(1,Math.min(innerWidth/430,innerHeight/850)).toFixed(3));
 addEventListener('resize',zoomPan);zoomPan();
 
@@ -1018,7 +1121,7 @@ applyCol();
 document.addEventListener('keydown',e=>{if(document.querySelector('.sheet.on'))return;const m={Enter:'=','=':'=','+':'+','-':'-','*':'*',Backspace:'bk',Escape:'ac','.':'.','%':'%'};
   if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='/'){e.preventDefault();press('/')}else if(m[e.key]){e.preventDefault();press(m[e.key])}});
 
-window.__calc={rfCalc,plyCalc,RF,press,S,ST,stRows};
+window.__calc={gdGrid,gdBay,GD,rfCalc,plyCalc,RF,press,S,ST,stRows};
 render();
 }
 </script>
