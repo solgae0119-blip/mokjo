@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 6.0</title>
+<title>목조 계산기 VER 6.1</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -71,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 6.0</small></h1>
+  <h1>목조 계산기<small>VER 6.1</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -219,7 +219,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li><b>마감 페이샤</b>는 서브 페이샤 바깥에 붙고, 밑면이 소핏 밑면보다 10~15 더 내려와요. 페이샤 보드(두께 12, 폭 184·235·305) 중에서 고르면 켜는 폭과 밑면 위치가 나와요. 서까래 길이는 바뀌지 않아요.</li>
 <li><b>7200 mm 2nd Hip/V</b>처럼 누르면 Span이 들어간 채로 열려요. Pitch와 Run을 넣어 두었으면 그 값을 가져와요.</li>
 <li><b>벽체 나무</b>: 서까래가 앉는 벽이 2x4(89), 2x6(140), 2x8(184) 중 무엇인지 골라요.</li>
-<li><b>버드마우스 따는 기준</b>: <b>직접 넣기</b>는 남길 나무 폭이나 벽에 앉는 폭 중 하나를 넣으면 나머지가 따라 나와요. <b>3/4 남기기</b>(미국 기준)는 나무 폭의 1/4까지만 따내고 벽에 앉는 폭을 줄여요. <b>다 얹기</b>는 벽 두께를 전부 얹고 그만큼 깊게 따내요.</li>
+<li><b>버드마우스 따는 기준</b>: <b>직접 넣기</b>는 HAP나 벽에 앉는 폭 중 하나를 넣으면 나머지가 따라 나와요. <b>3/4 남기기</b>(미국 기준)는 나무 폭의 1/4까지만 따내고 벽에 앉는 폭을 줄여요. <b>다 얹기</b>는 벽 두께를 전부 얹고 그만큼 깊게 따내요.</li>
 <li><b>Birdsmouth 합판 자리</b>(기본 25)만큼 벽 바깥으로 더 따내서, 벽에 붙는 합판이 서까래 밑으로 들어가게 해요. 필요 없으면 0을 넣으세요.</li>
 <li><b>HAP</b>은 벽 골조 끝선에서 서까래 윗면부터 앉는 면까지 수직으로 잰 높이예요. 모든 서까래가 같아야 지붕이 평평해요.</li>
 <li><b>지붕 길이</b>(긴 쪽, 벽 골조 바깥~바깥)를 넣으면 서까래 개수가 나와요. Hip은 일반·힙·잭을 따로 세요.</li>
@@ -861,15 +861,16 @@ $('kpad').addEventListener('click',e=>{const b=e.target.closest('button'),i=kpI;
   i.dispatchEvent(new Event('input',{bubbles:true}))});
 document.querySelectorAll('input[data-num]').forEach(i=>i.inputMode=KBM);
 /* ---------- 서까래 재단 (Gable · Hip · Shed) ---------- */
-const RF0={type:'gable',bm:'own',SM:'left',LV:123,P:30,u:'deg',W:7200,O:450,OT:0,F:25,RT:38,d:184,wall:140,WS:'2x6',seat:0,t:38,dh:0,BL:0,PW:1220,PL:2440,PT:11.1,PD:'eave',FA:'2x8',FT:38,FH:184,TC:'plumb',VC:0,FF:'auto',F2:12,F3:0,FC:'rip',SF:10,FM:12};
+const RF0={type:'gable',bm:'own',SM:'seat',HV:0,P:30,u:'deg',W:7200,O:450,OT:0,F:25,RT:38,d:184,wall:140,WS:'2x6',seat:97,t:38,dh:0,BL:0,PW:1220,PL:2440,PT:11.1,PD:'eave',FA:'2x8',FT:38,FH:184,TC:'plumb',VC:0,FF:'auto',F2:12,F3:0,FC:'rip',SF:10,FM:12};
 let RF={...RF0},rfRun=null;
 try{const v=JSON.parse(localStorage.getItem(SKEY+'-rafter')||'{}');for(const k in RF0)if(typeof v[k]===typeof RF0[k])RF[k]=v[k]}catch(e){}
 if(RF.FF==='1x'||RF.FF==='cem'){RF.FF='auto';RF.F2=12}   // 옛 선택(1x 19, 시멘트 12.7) → 페이샤 보드 규격
 if(!(RF.FM>0))RF.FM=12;   // 마감 페이샤는 소핏보다 늘 10~15 밑으로
 const WAL={'2x4':89,'2x6':140,'2x8':184};
 if(WAL[RF.WS]!==RF.wall)RF.WS=Object.keys(WAL).find(k=>WAL[k]===RF.wall)||'own';
-// 옛 '2/3 남기기'와 '앉는 폭' 직접 값 → 직접 넣기
-if(RF.bm==='third'||(RF.bm!=='own'&&RF.seat>0)){if(RF.seat>0)RF.SM='seat';else{RF.SM='left';RF.LV=Math.round(RF.d*2/3)}RF.bm='own'}
+// 옛 '2/3 남기기'와 '남길 나무 폭' → 직접 넣기 (같은 앉는 폭에서 시작)
+if(RF.bm==='third'){RF.seat=0;try{const o=rfCalc(RF,406.4);RF.seat=o.err?97:Math.round(o.seat*10)/10}catch(e){RF.seat=97}RF.bm='own';RF.SM='seat'}
+if(RF.SM!=='hap')RF.SM='seat';
 const rfSave=()=>{try{localStorage.setItem(SKEY+'-rafter',JSON.stringify(RF))}catch(e){}};
 function rfCalc(q,oc){
   const p=q.u==='deg'?q.P*RAD:Math.atan(q.P/(q.u==='12'?12:10)),R2=Math.SQRT2;
@@ -878,7 +879,7 @@ function rfCalc(q,oc){
   const shed=q.type==='shed',run=shed?q.W:q.W/2,rt=shed?0:q.RT,c=Math.cos(p),s=Math.sin(p),tn=Math.tan(p);
   if(run<=rt/2+q.wall)return {err:'Span이 너무 짧아요'};
   // 버드마우스: 벽 바깥 합판이 들어가게 g만큼 바깥까지 따냄. seat=벽에 앉는 폭, cut=따내는 전체 폭, hapC=따는 선에서, hap=벽 바깥선에서 잰 높이
-  const ft=q.FA==='none'?0:q.FT||0,Oe=Math.max(0,q.O-ft),OTe=shed?Math.max(0,q.OT-ft):0,g=Oe>(q.F||0)?q.F||0:0,fr=q.bm==='us'?1/4:1/3,lim=q.d*fr/s,seat=q.bm==='own'?Math.max(0,q.SM==='left'?(q.LV>0?Math.floor((q.d-q.LV)/s-g+1e-6):0):q.seat):q.seat>0?q.seat:q.bm==='full'?q.wall:Math.max(38,Math.min(q.wall,Math.floor(lim+1e-6)-g)),cut=seat+g,plumb=q.d/c,heel=cut*tn,hapC=plumb-heel,hap=hapC+g*tn;
+  const ft=q.FA==='none'?0:q.FT||0,Oe=Math.max(0,q.O-ft),OTe=shed?Math.max(0,q.OT-ft):0,g=Oe>(q.F||0)?q.F||0:0,fr=q.bm==='us'?1/4:1/3,lim=q.d*fr/s,seat=q.bm==='own'?Math.max(0,q.SM==='hap'?(q.HV>0?(q.d/c-q.HV)/tn:0):q.seat):q.seat>0?q.seat:q.bm==='full'?q.wall:Math.max(38,Math.min(q.wall,Math.floor(lim+1e-6)-g)),cut=seat+g,plumb=q.d/c,heel=cut*tn,hapC=plumb-heel,hap=hapC+g*tn;
   if(hapC<=0)return {err:'앉는 폭이 너무 넓어서 서까래가 끊어져요'};
   const o={g,p,run,c,s,tn,seat,cut,plumb,heel,hap,hapC,fr,deep:cut*s,left:q.d-cut*s,lim:q.d*fr,tight:cut*s>q.d*fr+.5,small:seat<Math.min(q.wall,38)-.1};
   const k=shed?OTe+run:run-rt/2;                       // 위 끝에서 (아래) 벽 바깥선까지 수평
@@ -981,7 +982,7 @@ function rfDraw(){
     $('rfI').innerHTML=[['P','<b>Pitch</b> <small>지붕 경사</small>'],['PT','<b>두께</b> <small>합판</small>'],['PW','<b>폭</b> <small>짧은 변</small>'],['PL','<b>길이</b> <small>긴 변</small>']].map(f).join('');rfShow();return}
   const G=(RF.FA==='own'?[['FT','<b>서브 두께</b>'],['FH','<b>서브 폭</b>']]:[]).concat(RF.TC==='level'?[['VC','<b>수직면 높이</b>',fa?'서브 밑에 맞춤':'0']]:[]);
   $('rfG').innerHTML=G.map(f).join('');
-  $('rfJ').innerHTML=RF.bm==='own'?[['LV','<b>남길 나무 폭</b> <small>'+n0(RF.d)+' 중</small>'],['seat','<b>벽에 앉는 폭</b> <small>'+n0(RF.wall)+' 중</small>']].map(f).join(''):'';if(RF.bm==='own')rfPair();
+  $('rfJ').innerHTML=RF.bm==='own'?[['HV','<b>HAP</b> <small>골조 끝선, 수직</small>'],['seat','<b>벽에 앉는 폭</b> <small>벽 '+n0(RF.wall)+' 중</small>']].map(f).join(''):'';if(RF.bm==='own')rfPair();
   $('rfL').innerHTML=RF.FF==='own'?f(['F2','<b>마감 두께</b>'])+f(['F3','<b>마감 폭</b> <small>비우면 맞춤</small>','맞춤']):'';
   $('rfQ').innerHTML=[['SF','<b>소핏 두께</b> <small>mm</small>'],['FM','<b>소핏 밑으로</b> <small>10~15</small>','12']].map(f).join('');$('rfR').hidden=fa&&RF.FF!=='none';
   $('rfI').innerHTML=[['P','<b>Pitch</b> <small>지붕 경사</small>'],['W','<b>Span</b> <small>골조 바깥~바깥</small>'],['O','<b>Overhang</b> <small>'+(sh?'아래 처마':'처마')+(fa?', 서브 바깥':' 수평')+'</small>'],sh?['OT','<b>Overhang</b> <small>위 처마'+(fa?', 서브 바깥':'')+'</small>']:['RT','<b>Ridge</b> <small>용마루 두께</small>'],['F','<b>Birdsmouth</b> <small>합판 자리</small>'],['BL','<b>지붕 길이</b> <small>골조 바깥~바깥</small>']].map(f).join('');
@@ -1062,10 +1063,10 @@ function rfTail(o){
   return '<svg viewBox="0 0 700 '+H.toFixed(0)+'" style="width:100%" role="img" aria-label="처마 끝과 페이샤 치수">'+h+'</svg>';
 }
 const hapT=x=>x<0?'깔도리보다 '+n0(-x)+' 아래':'깔도리보다 '+n0(x)+' 위';
-// 직접 넣기: 남길 폭과 앉는 폭은 한쪽을 넣으면 다른 쪽이 따라 바뀜
+// 직접 넣기: HAP와 앉는 폭은 한쪽을 넣으면 다른 쪽이 따라 바뀜
 function rfPair(){
-  const o=rfCalc(RF,cfg.oc),a=$('rf_LV'),b=$('rf_seat');if(!a||!b||o.err)return;
-  if(RF.SM==='left'){RF.seat=Math.round(o.seat*10)/10;b.value=RF.seat||''}else{RF.LV=Math.max(0,Math.round(o.left*10)/10);a.value=RF.LV||''}
+  const o=rfCalc(RF,cfg.oc),a=$('rf_HV'),b=$('rf_seat');if(!a||!b||o.err)return;
+  if(RF.SM==='hap'){RF.seat=Math.round(o.seat*10)/10;b.value=RF.seat||''}else{RF.HV=Math.max(0,Math.round(o.hap*10)/10);a.value=RF.HV||''}
 }
 function rfShow(){
   if(RF.type==='ply'){plyShow();return}
@@ -1101,7 +1102,7 @@ function openRaf(){
 }
 $('shRaf').addEventListener('input',e=>{const k=e.target.dataset.rf;if(!k)return;const v=e.target.value===''&&!e.target.dataset.on?0:evx(e.target.value);if(isNaN(v))return;RF[k]=v>0?v:0;
   if(k==='wall')$('rfB').children[1].textContent='벽 '+n0(RF.wall)+' 다 얹기';
-  if(k==='LV')RF.SM='left';if(k==='seat'||k==='d')RF.SM='seat';if(RF.bm==='own')rfPair();
+  if(k==='HV')RF.SM='hap';if(k==='seat'||k==='d')RF.SM='seat';if(RF.bm==='own')rfPair();
   if(k==='d')$('rfD').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.rv===RF.d));rfSave();rfShow()});
 $('shRaf').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk,v=b.dataset.rv;
   if(k==='u'&&v!==RF.u&&RF.P>0){const t=RF.u==='deg'?Math.tan(RF.P*RAD):RF.P/+RF.u;RF.P=Math.round((v==='deg'?Math.atan(t)/RAD:t*v)*100)/100}
