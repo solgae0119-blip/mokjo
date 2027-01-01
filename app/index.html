@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 6.8</title>
+<title>목조주택·자재 산출 VER 6.9</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -434,7 +434,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 6.8</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 6.9</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -873,9 +873,9 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
   </section>
 
   <section id="tlGridSec" data-fixtab="grid">
-    <h2>서까래·데크 간격 나누기</h2>
+    <h2>간격 나누기 (서까래·데크·난간)</h2>
     <div class="actions noprint"><button type="button" data-print="1">결과 인쇄</button><button type="button" data-pdf="1">PDF로 저장</button></div>
-    <p class="sub">전체 길이 안에 자재를 같은 간격으로 놓을 때 간격과 놓을 위치가 나와요. 양 끝 자재는 끝선에 맞춰요.</p>
+    <p class="sub">전체 스판에 포스트(기둥·서까래)를 나누고, 원하면 포스트와 포스트 사이도 살로 한 번 더 나눠요. 양 끝 포스트는 끝선에 맞춰요.</p>
     <div id="tlGridIn"></div>
     <div id="tlGridOut"></div>
   </section>
@@ -3297,7 +3297,24 @@ const Engine = (() => {
       for (var i = 0; i <= n; i++) pos.push(i * sp);
       return { n: n, sp: sp, count: n + 1, pos: pos, w: w, L: L };
     }
-    return { stair: stair, attic: attic, grid: grid };
+    // 포스트 사이 나누기: C = 포스트 면에서 면까지 빈 길이, b = 살 폭
+    function bay(C, B) {
+      var b = +B.w || 0, k, gap, end, i, pos = [];
+      if (!(C > 0) || !(b > 0)) return null;
+      if (B.mode === 'fix') {
+        var s = +B.fixSp || 0; if (!(s > b)) return null;
+        k = C >= b ? Math.floor((C - b) / s + 1e-9) + 1 : 0; gap = s - b; end = k ? (C - (k - 1) * s - b) / 2 : C;
+        if (k && end <= (gap - b) / 2 + 1e-9) { k--; end = k ? (C - (k - 1) * s - b) / 2 : C; } // 포스트 옆 틈이 너무 좁으면 살 하나를 빼요 (빼도 빈틈이 안 넘을 때만)
+      } else {
+        if (B.mode === 'n') k = Math.round(+B.n || 0); else { var m = +B.maxGap || 0; if (!(m > 0)) return null; k = Math.max(0, Math.ceil((C - m) / (b + m) - 1e-9)); }
+        if (k < 0 || C - k * b < -1e-9) return null;
+        gap = end = (C - k * b) / (k + 1);
+      }
+      if (k > 2000) return null;
+      for (i = 0; i < k; i++) pos.push(end + i * (gap + b));
+      return { C: C, b: b, k: k, gap: gap, end: end, pos: pos };
+    }
+    return { stair: stair, attic: attic, grid: grid, bay: bay };
   })();
   // ===== 계산 도구: 화면 =====
   function toolsInit() {
@@ -3307,6 +3324,7 @@ const Engine = (() => {
     if (!T.stair) T.stair = { span: 0, Tmax: 280, t280: 1, type: 'U', H: 2899, maxR: 180, T: 280, W: 900, D: 940, Lmax: 3000, Bmax: 0, split: 0, cross: -1, tThk: 19, lThk: 57, slab: 129, headStep: 4, headMin: 2100 };
     if (!T.attic) T.attic = { mode: 'eq', eq: { houseW: 8000, floorW: 8000, roof: 215, wall: 162, ang: 25, knee: 0 }, un: { houseW: 8400, left: 3400, right: 3600, roof: 300, wall: 300, ang: 28, knee: 0 }, hi: { houseW: 8000, left: 3400, right: 3600, roof: 184, wall: 172, ang: 25, angR: 9, knee: 0 } };
     if (!T.grid) T.grid = { L: 3000, w: 200, mode: 'n', n: 2, maxSp: 400, fixSp: 400 }; if (T.grid.fixSp == null) T.grid.fixSp = 400;
+    if (!T.grid.bay) T.grid.bay = { on: 0, w: 38, mode: 'max', n: 5, maxGap: 100, fixSp: 140 };
     return T;
   }
   function tlGet(p) { return p.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, S.tools); }
@@ -3328,10 +3346,60 @@ const Engine = (() => {
       (A.mode === 'eq' ? tlFld('attic.eq.floorW', '다락 벽 중심 간 폭(mm)') : tlFld('attic.' + A.mode + '.left', '왼쪽: 용마루~벽 중심(mm)') + tlFld('attic.' + A.mode + '.right', '오른쪽: 용마루~벽 중심(mm)')) +
       tlFld('attic.' + A.mode + '.roof', '지붕 두께(mm)') + tlFld('attic.' + A.mode + '.wall', '벽 두께(mm)') + tlFld('attic.' + A.mode + '.ang', A.mode === 'hi' ? '왼쪽 지붕각 α(°)' : '지붕각 α(°)') +
       (A.mode === 'hi' ? tlFld('attic.hi.angR', '오른쪽 지붕각 b(°)') : '') + tlFld('attic.' + A.mode + '.knee', '무릎벽 높이(mm, 바닥~벽 시작)') + '</div>';
-    $('#tlGridIn').innerHTML = '<div class="grid three">' + tlFld('grid.L', '전체 길이(mm)') + tlFld('grid.w', '자재 폭(mm)') + '</div>' +
-      '<div class="field" style="margin-top:8px"><span>나누는 방법</span>' + tlChips('grid.mode', [['n', '칸 수로 나누기'], ['max', '최대 간격으로 나누기'], ['fix', '고정 간격으로 나누기 (끝에 남는 칸)']]) + '</div>' +
-      '<div class="grid three">' + (G.mode === 'max' ? tlFld('grid.maxSp', '최대 간격(mm)') : G.mode === 'fix' ? tlFld('grid.fixSp', '고정 간격(mm)') : tlFld('grid.n', '칸 수(나누기)')) + '</div>';
+    var gb = G.bay;
+    $('#tlGridIn').innerHTML = '<div class="floor-title">① 전체 스판에 포스트 나누기</div><div class="grid three">' + tlFld('grid.L', '전체 스판(mm)') + tlFld('grid.w', '포스트 폭(mm)') + '</div>' +
+      '<div class="field" style="margin-top:8px"><span>나누는 방법</span>' + tlChips('grid.mode', [['n', '칸 수로'], ['max', '최대 간격으로'], ['fix', '고정 간격으로 (끝에 남는 칸)']]) + '</div>' +
+      '<div class="grid three" style="margin-top:8px">' + (G.mode === 'max' ? tlFld('grid.maxSp', '포스트 중심 간격 최대(mm)') : G.mode === 'fix' ? tlFld('grid.fixSp', '포스트 중심 간격(mm)') : tlFld('grid.n', '칸 수')) + '</div>' +
+      '<div class="floor-title" style="margin-top:16px">② 포스트와 포스트 사이 나누기 (선택)</div>' + tlChips('grid.bay.on', [[0, '안 나눔'], [1, '나누기']]) +
+      (+gb.on ? '<div class="field" style="margin-top:8px"><span>나누는 방법</span>' + tlChips('grid.bay.mode', [['max', '빈틈 최대로'], ['n', '살 개수로'], ['fix', '고정 간격으로 (가운데 맞춤)']]) + '</div><div class="grid three" style="margin-top:8px">' + tlFld('grid.bay.w', '살 폭(mm)') +
+        (gb.mode === 'n' ? tlFld('grid.bay.n', '한 칸에 살 개수') : gb.mode === 'fix' ? tlFld('grid.bay.fixSp', '살 중심 간격(mm)') : tlFld('grid.bay.maxGap', '빈틈 최대(mm)')) + '</div><p class="hint">빈틈은 살과 살 사이의 비어 있는 폭이에요. 난간살은 보통 100mm 이하로 해요.</p>' : '');
     toolsCalc();
+  }
+  var g1 = function (x) { return (Math.round(x * 10) / 10).toLocaleString('ko-KR'); };
+  // 치수선 (가로)
+  function gDim(x1, x2, y, t, fs, bold) { return '<path d="M' + x1.toFixed(1) + ' ' + y + 'H' + x2.toFixed(1) + 'M' + x1.toFixed(1) + ' ' + (y - 4) + 'v8M' + x2.toFixed(1) + ' ' + (y - 4) + 'v8" stroke="currentColor" stroke-width="1" fill="none"/><text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y - 5) + '" text-anchor="middle" font-size="' + (fs || 12) + '" font-weight="' + (bold ? 700 : 400) + '" fill="currentColor">' + t + '</text>'; }
+  function gridSvg(g, bays) {
+    var W = 360, k = W / g.L, X = function (v) { return 10 + v * k; }, h = '', i;
+    for (i = 0; i < g.n; i++) if (bays && bays[i]) bays[i].pos.forEach(function (q) { h += '<rect x="' + X(g.pos[i] + g.w + q).toFixed(2) + '" y="52" width="' + Math.max(0.8, bays[i].b * k).toFixed(2) + '" height="54" fill="#d9a441"/>'; });
+    g.pos.forEach(function (q) { h += '<rect x="' + X(q).toFixed(2) + '" y="44" width="' + Math.max(1.5, g.w * k).toFixed(2) + '" height="66" fill="#2a5a8a"/>'; });
+    h += gDim(X(0), X(g.L), 22, '전체 ' + g1(g.L), 13, 1);
+    var c = function (q) { return X(q + g.w / 2); }, each = (g.pos[1] - g.pos[0]) * k > 44;
+    for (i = 0; i < g.n; i++) if (each || i === 0 || (i === g.n - 1 && g.rest > 0)) { var a = c(g.pos[i]), b = c(g.pos[i + 1]), t = g1(g.pos[i + 1] - g.pos[i]); h += b - a > 34 ? gDim(a, b, 132, t, 12, 1) : gDim(a, b, 132, '', 12) + '<text x="' + (i ? b : a).toFixed(1) + '" y="150" text-anchor="' + (i ? 'end' : 'start') + '" font-size="12" font-weight="700" fill="currentColor">' + t + '</text>'; }
+    return '<svg viewBox="0 0 380 156" style="width:100%;max-width:640px;display:block" role="img" aria-label="전체 스판 그림">' + h + '</svg>';
+  }
+  function baySvg(g, B) {
+    var T = B.C + 2 * g.w, k = 360 / T, X = function (v) { return 10 + v * k; }, h = '', x0 = g.w, y = 126;
+    h += '<rect x="10" y="40" width="' + (g.w * k).toFixed(2) + '" height="66" fill="#2a5a8a"/><rect x="' + X(g.w + B.C).toFixed(2) + '" y="40" width="' + (g.w * k).toFixed(2) + '" height="66" fill="#2a5a8a"/>';
+    B.pos.forEach(function (q) { h += '<rect x="' + X(x0 + q).toFixed(2) + '" y="48" width="' + Math.max(0.8, B.b * k).toFixed(2) + '" height="50" fill="#d9a441"/>'; });
+    h += gDim(X(x0), X(x0 + B.C), 22, '포스트 사이 ' + g1(B.C), 13, 1);
+    if (B.k) {
+      var two = function (a, b, t, row) { var xa = X(x0 + a), xb = X(x0 + b), m = Math.min(345, Math.max(35, (xa + xb) / 2)); return '<path d="M' + xa.toFixed(1) + ' ' + y + 'H' + xb.toFixed(1) + 'M' + xa.toFixed(1) + ' ' + (y - 16) + 'v20M' + xb.toFixed(1) + ' ' + (y - 16) + 'v20" stroke="currentColor" fill="none"/><text x="' + m.toFixed(1) + '" y="' + (y + 16 + row * 16) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">' + t + '</text>'; };
+      h += two(0, B.end, '빈틈 ' + g1(B.end), 0);
+      if (B.k > 1) { var m = Math.max(1, Math.floor(B.k / 2)), a = B.pos[m - 1] + B.b; h += two(a, a + B.gap, '빈틈 ' + g1(B.gap), 1); }
+      h += two(B.C - B.end, B.C, '빈틈 ' + g1(B.end), 0);
+    }
+    return '<svg viewBox="0 0 380 166" style="width:100%;max-width:640px;display:block" role="img" aria-label="포스트 한 칸 그림">' + h + '</svg>';
+  }
+  function gridShow(G) {
+    var g = TL.grid(G), go = $('#tlGridOut'), on = !!+G.bay.on, i, h;
+    if (!g) { go.innerHTML = '<p class="sub">전체 스판이 포스트 폭보다 커야 하고, 칸 수는 1 이상이어야 해요.</p>'; return; }
+    var clr = []; for (i = 0; i < g.n; i++) clr.push(g.pos[i + 1] - g.pos[i] - g.w);
+    if (clr[0] < 0) { go.innerHTML = '<p class="sub">포스트끼리 겹쳐요. 간격을 늘리거나 칸 수를 줄여 주세요.</p>'; return; }
+    var bays = on ? clr.map(function (c) { return TL.bay(c, G.bay); }) : null, odd = g.fix && g.rest > 0 && g.n > 1, b0 = on ? bays[0] : null, bl = on && odd ? bays[g.n - 1] : null;
+    var tot = on ? bays.reduce(function (a, b) { return a + (b ? b.k : 0); }, 0) : 0;
+    var line = function (t, v) { return '<tr><td class="l" style="white-space:normal">' + t + '</td><td><b>' + v + '</b></td></tr>'; };
+    h = '<div class="scroll"><table style="min-width:0"><tbody><tr><th class="l" colspan="2">포스트</th></tr>' + line('포스트 간격 (중심~중심)', g1(g.sp) + ' mm') + line('포스트와 포스트 사이 (면~면)', g1(clr[0]) + ' mm') + (odd ? line('마지막 칸 (중심~중심 / 면~면)', g1(g.rest) + ' / ' + (clr[g.n - 1] < 0 ? '겹침' : g1(clr[g.n - 1]) + ' mm')) : '') + line('포스트 개수', g.count + '개 (' + g.n + '칸)');
+    if (on && b0) h += '<tr><th class="l" colspan="2">포스트 사이 살</th></tr>' + (b0.k ? (Math.abs(b0.end - b0.gap) < 0.05 ? line('살 사이 빈틈', g1(b0.gap) + ' mm') : line('살 사이 빈틈', g1(b0.gap) + ' mm') + line('포스트 옆 첫 빈틈 (양쪽 같음)', g1(b0.end) + ' mm')) + line('살 간격 (중심~중심)', g1(b0.gap + b0.b) + ' mm') : '') + line('한 칸에 살', b0.k + '개') +
+      (bl ? line('마지막 칸', '살 ' + bl.k + '개, ' + (bl.k > 1 && Math.abs(bl.end - bl.gap) >= 0.05 ? '빈틈 ' + g1(bl.gap) + ' (포스트 옆 ' + g1(bl.end) + ')' : '빈틈 ' + g1(bl.end)) + ' mm') : '') + line('살 전체 개수', tot + '개');
+    h += '</tbody></table></div>';
+    if (on && (!b0 || (odd && !bl))) h += '<div class="note"><span class="err">' + (b0 ? '마지막 칸이 좁아서 살이 들어가지 않아요.' : '포스트 사이를 나눌 수 없어요.') + '</span> 살 폭, 개수, 간격을 확인해 주세요.</div>';
+    if (odd && clr[g.n - 1] < 0) h += '<div class="note"><span class="err">마지막 포스트가 앞 포스트와 겹쳐요.</span> 간격을 조금 바꾸거나 앞 포스트를 빼 주세요.</div>';
+    h += '<div style="margin-top:12px">' + gridSvg(g, bays) + '</div>';
+    if (b0) h += '<div class="floor-title" style="margin-top:12px">포스트 한 칸' + (odd ? ' (마지막 칸 빼고)' : ' (모든 칸 같음)') + '</div>' + baySvg(g, b0) + (bl ? '<div class="floor-title" style="margin-top:12px">마지막 칸</div>' + baySvg(g, bl) : '');
+    var R = [], tr = function (n, p, w, f, post) { R.push('<tr' + (post ? ' style="font-weight:700;background:rgba(42,90,138,.12)"' : '') + '><td class="l">' + n + '</td><td>' + g1(p) + '</td><td>' + g1(p + w / 2) + '</td><td>' + (on ? f : g1(p + w)) + '</td>' + '</tr>'); };
+    g.pos.forEach(function (p, i) { tr(on ? '포스트 ' + (i + 1) : i + 1, p, g.w, '–', on); if (on && bays[i]) bays[i].pos.forEach(function (q, j) { tr('살 ' + (j + 1), p + g.w + q, bays[i].b, g1(q)); }); });
+    h += '<div class="floor-title" style="margin-top:12px">놓을 위치 (전체 왼쪽 끝에서 잰 값, mm)</div><div class="scroll"><table style="min-width:0"><thead><tr><th class="l">' + (on ? '자재' : '번호') + '</th><th>왼쪽 끝</th><th>중심</th><th>' + (on ? '포스트 면에서' : '오른쪽 끝') + '</th></tr></thead><tbody>' + R.slice(0, 600).join('') + '</tbody></table></div>' + (R.length > 600 ? '<p class="sub">너무 많아서 600개까지만 보여요.</p>' : '');
+    go.innerHTML = h;
   }
   function tlPlanSvg(r, P) {
     var pl = r.plan, T = P.T, W = P.W, D = P.D > 0 ? P.D : W, R = r.R, sh = [], k, idx = 0;
@@ -3433,11 +3501,7 @@ const Engine = (() => {
       [['용마루 높이 (바닥 마감에서)', f0(a.ridgeHeightMm + (q.knee || 0)) + ' mm'], ['왼쪽 벽 위치 지붕 밑 높이', f0(a.leftWall + (q.knee || 0)) + ' mm'], ['오른쪽 벽 위치 지붕 밑 높이', f0(a.rightWall + (q.knee || 0)) + ' mm'], ['단면적', a.areaM2 + ' m²'], ['무릎벽 최대 (1.8m까지)', f0(a.maxKneeWallMm) + ' mm'], ['서까래 길이 왼쪽 / 오른쪽 (벽 중심까지)', f0(a.rafterL) + ' / ' + f0(a.rafterR) + ' mm'], ['지붕 두께·벽 두께 보정', f0(a.c) + ' mm']]
         .map(function (x) { return '<tr><td class="l" style="white-space:normal">' + x[0] + '</td><td>' + x[1] + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
     // 간격
-    var g = TL.grid(G), go = $('#tlGridOut');
-    if (!g) go.innerHTML = '<p class="sub">전체 길이가 자재 폭보다 커야 하고, 칸 수는 1 이상이어야 해요.</p>';
-    else go.innerHTML = '<p class="row-out" style="font-size:17px">간격 <b>' + (Math.round(g.sp * 10) / 10).toLocaleString('ko-KR') + '</b> mm, 자재 <b>' + g.count + '</b>개 (칸 ' + g.n + ')</p>' + (g.fix ? '<p class="sub">' + (g.rest > 0 ? '마지막 칸은 ' + (Math.round(g.rest * 10) / 10).toLocaleString('ko-KR') + 'mm로 남아요 (끝 자재를 끝선에 붙였어요).' : '끝까지 딱 맞아요.') + '</p>' : '') +
-      '<div class="scroll"><table style="min-width:0"><thead><tr><th class="l">번호</th><th>왼쪽 끝(mm)</th><th>중심(mm)</th><th>오른쪽 끝(mm)</th></tr></thead><tbody>' +
-      g.pos.slice(0, 200).map(function (p, i) { var rr = function (x) { return (Math.round(x * 10) / 10).toLocaleString('ko-KR'); }; return '<tr><td class="l">' + (i + 1) + '</td><td>' + rr(p) + '</td><td>' + rr(p + g.w / 2) + '</td><td>' + rr(p + g.w) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    gridShow(G);
   }
   document.addEventListener('input', function (e) {
     var t = e.target; if (!(t.dataset && t.dataset.tl)) return;
@@ -3550,7 +3614,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 6.8</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 6.9</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
