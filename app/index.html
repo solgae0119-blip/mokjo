@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>목조주택·자재 산출 VER 8.5</title>
+<title>목조주택·자재 산출 VER 8.6</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2B5E8C">
 <meta name="mobile-web-app-capable" content="yes">
@@ -438,7 +438,7 @@ body:has(#jumpBar) main { padding-bottom: 75vh; }
 <body>
 <div id="printHead" aria-hidden="true"></div>
 <main id="top">
-  <h1>목조주택·자재 산출 <span class="appver">VER 8.5</span></h1>
+  <h1>목조주택·자재 산출 <span class="appver">VER 8.6</span></h1>
   <p class="sub">엑셀 자료입력 시트의 벽 계산과 같은 값을 냅니다. 입력하면 바로 계산돼요.</p>
 
 
@@ -2129,7 +2129,7 @@ const Engine = (() => {
 
   // ---------- 서까래 계산 도구: 지붕 구역 여러 개 (박공·모임·쪽지붕·덧지붕), 계산식 시트와 같은 식 ----------
   var CUT_SHAPES = [['gable', '박공(맞배)'], ['hip', '모임(힙)'], ['shed', '쪽지붕(쉐드)'], ['dormer', '덧지붕(도머)']];
-  function cutZone(name, shape) { return { name: name || '큰 지붕', shape: shape || 'gable', qty: 1, angleDeg: 0, spanMm: 0, overhangMm: 0, fasciaMm: 38, ridgeMm: 38, depthIn: 12, lenMm: 0, spacingIn: 24, hipQty: 4, gableH: 0, walls: shape === 'dormer' ? 1 : 2, plateMm: 140, sheathMm: 25, birdMode: 'us', tailCut: 'level', tailVer: 1, tailVMm: 0, finKey: 'auto', finMm: 12, finW: 0, finCut: 'rip', soffMm: 10, finMore: 12 }; }
+  function cutZone(name, shape) { return { name: name || '큰 지붕', shape: shape || 'gable', qty: 1, angleDeg: 0, spanMm: 0, overhangMm: 0, fasciaMm: 38, ridgeMm: 38, depthIn: 12, lenMm: 0, spacingIn: 24, hipQty: 4, gableH: 0, walls: shape === 'dormer' ? 1 : 2, plateMm: 140, sheathMm: 25, birdMode: 'us', plateOwn: 0, seatMm: 0, hapMm: 0, ownBy: 'seat', tailCut: 'level', tailVer: 1, tailVMm: 0, finKey: 'auto', finMm: 12, finW: 0, finCut: 'rip', soffMm: 10, finMore: 12 }; }
   // 처마판(페이샤) 나무: [두께, 폭]
   var FAS_WOOD = { '1x6': [19, 140], '1x8': [19, 184], '1x10': [19, 235], '2x6': [38, 140], '2x8': [38, 184], '2x10': [38, 235] };
   function fasInit(z) { if (!(+z.finMore > 0)) z.finMore = 12; if (z.finKey === '1x' || z.finKey === 'cem') { z.finKey = 'auto'; z.finMm = 12; } if (z.fasKey != null) return; var m = String((S.roof && S.roof.fasciaSpec) || '').match(/2x(\d+)/), k = '2x' + (m ? m[1] : 8), f = +z.fasciaMm || 0; if (!FAS_WOOD[k]) k = '2x8'; z.fasKey = f === 38 ? k : f > 0 ? 'own' : 'none'; z.fasHMm = FAS_WOOD[k][1]; }
@@ -2258,7 +2258,7 @@ const Engine = (() => {
     out.hipDeg = hipDeg; out.P5 = run * tan / Math.sin(hr); out.P7 = D7 * tan / Math.sin(hr); out.P3 = out.P5 + out.P7;
     out.cheek = Math.acos(Math.min(1, out.L3 / out.P3)) * 180 / Math.PI;
     out.plumb = th; out.level = 90 - th;
-    out.depthMm = n > 0 ? n * 25.4 - (n <= 6 ? 12.7 : 19.05) : 0; out.heel = out.depthMm ? out.depthMm / cos : 0;
+    out.depthMm = n > 0 ? Math.round(n * 25.4 - (n <= 6 ? 12.7 : 19.05)) : 0; /* 140·184·235·286, 계산기와 같은 규격 */ out.heel = out.depthMm ? out.depthMm / cos : 0;
     var evenFt = function (mm) { return Math.max(2, Math.ceil(mm / 304.8 / 2) * 2); };
     if (out.depthMm) out.bm = birdCalc(C, out, r, hr, sh, run);
     out.sp = sp; out.ftCommon = evenFt(out.L3); out.ftHip = evenFt(out.P3);
@@ -2284,11 +2284,11 @@ const Engine = (() => {
   // 미국 기준(us): 합판 자리까지 합친 파인 깊이가 서까래 깊이의 1/4 이하가 되게 걸침을 줄임 (IRC R802.7.1), 최소 걸침 38mm (R802.6)
   function birdCalc(C, o, r, hr, sh, run) {
     var W = +C.plateMm > 0 ? +C.plateMm : 140, p = Math.min(Math.max(0, +C.sheathMm || 0), o.D7), d = o.depthMm, t = Math.tan(r), c = Math.cos(r);
-    var us = C.birdMode !== 'full', mx = d / 4 / Math.sin(r), sit = us ? Math.max(0, Math.min(W, Math.floor(mx - p + 1e-6))) : W, seat = sit + p, b = { W: W, p: p, lim: d / 4, seat: seat, sit: sit, us: us, cutShort: sit < W, low: sit < 38 };
+    var own = C.birdMode === 'own', us = C.birdMode !== 'full' && !own, mx = d / 4 / Math.sin(r), sit = own ? Math.max(0, C.ownBy === 'hap' ? (+C.hapMm > 0 ? (d / c - +C.hapMm) / t : 0) : +C.seatMm || 0) : us ? Math.max(0, Math.min(W, Math.floor(mx - p + 1e-6))) : W, /* 직접 넣기: 앉는 폭이나 HAP. 계산기와 같은 식 */ seat = sit + p, b = { W: W, p: p, lim: d / 4, seat: seat, sit: sit, us: us, own: own, wide: sit > W + 0.5, cutShort: sit < W - 0.05, low: sit < 38 };
     b.heel = seat * t; b.deep = seat * Math.sin(r); b.hap = d / c - sit * t; /* 골조 면에서 */ b.left = d - b.deep;
     b.over = b.deep > b.lim + 0.05; b.bad = d / c - b.heel <= 0;
     b.top = b.hap + run * t;
-    if (sh === 'shed') { b.hiPos = Math.max(0, run - W) / c; b.hiSit = us ? Math.min(W, Math.floor(mx + 1e-6)) : W; b.hiHeel = b.hiSit * t; b.wallDiff = Math.max(0, run - W + b.hiSit - sit) * t; }
+    if (sh === 'shed') { b.hiPos = Math.max(0, run - W) / c; b.hiSit = own ? sit : us ? Math.min(W, Math.floor(mx + 1e-6)) : W; b.hiHeel = b.hiSit * t; b.wallDiff = Math.max(0, run - W + b.hiSit - sit) * t; }
     if (sh === 'hip') { // 힙: 옆 서까래와 지붕면이 맞게, 두께(38mm) 때문에 솟는 만큼 더 내려 앉혀요
       var drop = 19 * Math.tan(hr), hHap = b.hap - drop, hh = d / Math.cos(hr) - hHap;
       var ex = p * Math.SQRT2, full = hh + ex * Math.tan(hr);
@@ -2316,17 +2316,18 @@ const Engine = (() => {
     if (b.bad) return h + '<div class="note">이 각도와 벽 폭에서는 서까래가 끊겨요. 더 깊은 서까래가 필요해요.</div>';
     var ref = function (x) { return ' 참고로 파인 깊이가 서까래 깊이의 1/4(' + f(b.lim, 0) + 'mm, 미국 기준)보다 깊어요.' + (x ? ' ' + x : ''); };
     h += '<div class="cutcards">' + (o.D7 > 0 ? card(f(o.L7, 0), 'mm', '처마 끝에서 골조 면까지 (아랫변 따라)') : '') + card(f(o.L5, 0), 'mm', '골조 면에서 ' + (sh === 'shed' ? '높은 쪽' : '용마루 쪽') + ' 끝까지 (아랫변 따라)') +
-      card(f(b.sit, 0), 'mm', '수평 컷 (골조 면에서 벽 안쪽으로)') + (b.p > 0 ? card('+' + f(b.p, 1), 'mm', '합판 자리 (골조 면에서 처마 쪽으로 더)') : '') + card(f(b.heel, 0), 'mm', '수직 컷' + (b.p > 0 ? ' (합판 자리 끝에서)' : '')) + card(f(b.hap, 0), 'mm', '골조 면 위에 남는 수직 높이') + card(f(b.deep, 0), 'mm', '파인 깊이 (직각으로, 1/4 한도 ' + f(b.lim, 0) + ')') + '</div>';
+      card(f(b.sit, 0), 'mm', '수평 컷 (골조 면에서 벽 안쪽으로)') + (b.p > 0 ? card('+' + f(b.p, 1), 'mm', '합판 자리 (골조 면에서 처마 쪽으로 더)') : '') + card(f(b.heel, 0), 'mm', '수직 컷' + (b.p > 0 ? ' (합판 자리 끝에서)' : '')) + card(f(b.hap, 0), 'mm', 'HAP — 골조 면 위에 남는 수직 높이') + card(f(b.deep, 0), 'mm', '파인 깊이 (직각으로, 1/4 한도 ' + f(b.lim, 0) + ')') + '</div>';
     h += (b.hip ? '<div class="sub" style="margin:10px 0 0"><b>보통(커먼) 서까래 그림</b></div>' : '') + '<div class="cutfig">' + birdSvg(o) + '</div>';
-    h += '<p class="sub">' + (o.D7 > 0 ? '서까래 길이는 외벽 골조 면 기준이에요. ' + (b.cutShort ? '파인 깊이가 1/4을 넘지 않게 벽 ' + f(b.W, 0) + 'mm 중 ' + f(b.sit, 0) + 'mm만 얹히게 따고' : '벽 두께가 다 얹히게 따고') + (b.p > 0 ? ', 합판 자리 ' + f(b.p, 1) + 'mm는 처마 쪽으로 더 파서 거기서 ' : ', 골조 면에서 ') + f(o.plumb, 1) + '° 수직 컷을 해요.' : '처마가 없으면 서까래 끝이 곧 수직 컷이라 수평 컷만 하면 돼요.') + (b.over ? ref('남는 깊이는 ' + f(b.left, 0) + 'mm예요.') : '') + '</p>';
+    h += '<p class="sub">' + (o.D7 > 0 ? '서까래 길이는 외벽 골조 면 기준이에요. ' + (b.own ? '벽 ' + f(b.W, 0) + 'mm 중 직접 넣은 ' + f(b.sit, 0) + 'mm가 얹히게 따고' : b.cutShort ? '파인 깊이가 1/4을 넘지 않게 벽 ' + f(b.W, 0) + 'mm 중 ' + f(b.sit, 0) + 'mm만 얹히게 따고' : '벽 두께가 다 얹히게 따고') + (b.p > 0 ? ', 합판 자리 ' + f(b.p, 1) + 'mm는 처마 쪽으로 더 파서 거기서 ' : ', 골조 면에서 ') + f(o.plumb, 1) + '° 수직 컷을 해요.' : '처마가 없으면 서까래 끝이 곧 수직 컷이라 수평 컷만 하면 돼요.') + (b.over ? ref('남는 깊이는 ' + f(b.left, 0) + 'mm예요.') : '') + '</p>';
+    if (b.wide) h += '<div class="note">앉는 폭 ' + f(b.sit, 0) + 'mm가 벽 ' + f(b.W, 0) + 'mm보다 넓어요.</div>';
     if (b.low) h += '<div class="note">걸침이 ' + f(b.sit, 0) + 'mm라 미국 기준 최소 38mm보다 짧아요. 더 깊은 서까래를 쓰거나 합판 자리를 줄여 주세요.</div>';
-    if (b.us && +Z.overhangMm > 610) h += '<p class="sub">처마가 ' + f(+Z.overhangMm, 0) + 'mm예요. 미국 기준은 벽 자리를 따낸 서까래의 처마를 610mm(24인치)까지로 봐요. 더 길면 구조 확인을 받으세요.</p>';
+    if ((b.us || b.own) && +Z.overhangMm > 610) h += '<p class="sub">처마가 ' + f(+Z.overhangMm, 0) + 'mm예요. 미국 기준은 벽 자리를 따낸 서까래의 처마를 610mm(24인치)까지로 봐요. 더 길면 구조 확인을 받으세요.</p>';
     if (sh === 'shed') h += '<p class="sub">높은 쪽 벽은 안쪽 면에 맞춰 따요. 낮은 쪽 골조 면에서 아랫변을 따라 <b>' + f(b.hiPos, 0) + 'mm</b> 올라간 자리에서 수직 컷 <b>' + f(b.hiHeel, 0) + 'mm</b>, 수평 컷 <b>' + f(b.hiSit, 0) + 'mm</b>예요. 두 벽 폭이 같을 때 높은 벽은 낮은 벽보다 <b>' + f(b.wallDiff, 0) + 'mm</b> 높아야 해요.</p>';
     else h += '<p class="sub">벽 윗깔도리 윗면에서 용마루 윗선까지 <b>' + f(b.top, 0) + 'mm</b>예요.</p>';
     if (b.hip) {
       h += '<div class="floor-title" style="margin-top:10px">힙 서까래 버드마우스 (같은 깊이 목재, 두께 38mm)</div>';
       if (!b.hip.ok) h += '<div class="note">이 각도에서는 힙을 따지 않아도 옆 서까래보다 낮아요.</div>';
-      else h += '<div class="cutcards">' + (o.D7 > 0 ? card(f(o.P7, 0), 'mm', '처마 끝에서 골조 모서리까지') : '') + card(f(b.hip.seat, 0), 'mm', '수평 컷 (골조 모서리에서 안쪽으로, 대각선)') + (b.p > 0 ? card('+' + f(b.hip.ex, 1), 'mm', '합판 자리 (처마 쪽으로 더, 대각선)') : '') + card(f(b.hip.heel, 0), 'mm', '수직 컷' + (b.p > 0 ? ' (합판 자리 끝에서)' : '')) + card(f(b.hip.hap, 0), 'mm', '골조 모서리 위에 남는 수직 높이') + card(f(b.hip.deep, 0), 'mm', '파인 깊이 (직각으로, 1/4 한도 ' + f(b.lim, 0) + ')') + '</div>' +
+      else h += '<div class="cutcards">' + (o.D7 > 0 ? card(f(o.P7, 0), 'mm', '처마 끝에서 골조 모서리까지') : '') + card(f(b.hip.seat, 0), 'mm', '수평 컷 (골조 모서리에서 안쪽으로, 대각선)') + (b.p > 0 ? card('+' + f(b.hip.ex, 1), 'mm', '합판 자리 (처마 쪽으로 더, 대각선)') : '') + card(f(b.hip.heel, 0), 'mm', '수직 컷' + (b.p > 0 ? ' (합판 자리 끝에서)' : '')) + card(f(b.hip.hap, 0), 'mm', '힙 HAP — 골조 모서리 위에 남는 수직 높이') + card(f(b.hip.deep, 0), 'mm', '파인 깊이 (직각으로, 1/4 한도 ' + f(b.lim, 0) + ')') + '</div>' +
         '<div class="sub" style="margin:10px 0 0"><b>힙 서까래 그림 (벽 모서리를 대각선으로 지나는 옆모습, 벽 폭도 대각선 길이)</b></div><div class="cutfig">' + birdSvg(o, true) + '</div>' +
         '<p class="sub">힙 윗면 모서리가 지붕면 위로 솟지 않게 ' + f(b.hip.drop, 0) + 'mm 더 내려 앉힌 값이에요. 윗면을 양쪽으로 깎아 맞출 때는 수직 컷을 그만큼 덜 하세요. 골(밸리)에는 쓰지 마세요.' + (b.hip.over ? ref() : '') + '</p>';
     }
@@ -2430,8 +2431,16 @@ const Engine = (() => {
   }
   function cutFmt(v, d) { return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toLocaleString('ko-KR', { minimumFractionDigits: 0, maximumFractionDigits: d }); }
   function cutChips(i, key, list, cur) { return '<div class="chips">' + list.map(function (o) { return '<button type="button" class="chip' + (String(cur) === String(o[0]) ? ' on' : '') + '" data-cuc="' + i + '|' + key + '|' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
+  // 버드마우스 직접 넣기: 앉는 폭과 HAP을 서로 맞춰요
+  function birdSync(i, dom) {
+    var Z = S.cut.zones[i]; if (!Z || Z.birdMode !== 'own') return;
+    var o = cutCalc(Z, i), k = Z.ownBy === 'hap' ? 'seatMm' : 'hapMm', v = o.ok && o.bm ? Math.max(0, Math.round((k === 'seatMm' ? o.bm.sit : o.bm.hap) * 10) / 10) : 0; Z[k] = v;
+    var e = dom && document.querySelector('[data-cut="' + i + '|' + k + '"]'); if (e && e !== document.activeElement) e.value = v;
+  }
+  // 벽을 바꾸면 앉는 폭도 벽 안으로 (다 얹혀 있었으면 새 벽에도 다 얹기)
+  function plateSet(Z, w) { var old = +Z.plateMm || 140; if (Z.birdMode === 'own' && w > 0 && (+Z.seatMm > w || Math.abs(+Z.seatMm - old) < 0.05)) { Z.ownBy = 'seat'; Z.seatMm = w; } Z.plateMm = w; }
   function renderCut() {
-    S.cut = cutNorm(S.cut);
+    S.cut = cutNorm(S.cut); S.cut.zones.forEach(function (Z, i) { birdSync(i); });
     var h = S.cut.zones.map(function (Z, i) {
       var sh = Z.shape, inh = cutInherit(Z, i), num = function (k, lab, ph) { return '<label class="field"><span>' + lab + '</span><input type="number" inputmode="decimal" data-cut="' + i + '|' + k + '"' + (!Z[k] && (k === 'spanMm' ? inh.span : k === 'lenMm' ? inh.len : 0) ? ' data-inh="1"' : '') + ' value="' + (Z[k] || (k === 'spanMm' ? inh.span : k === 'lenMm' ? inh.len : 0) || 0) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + '></label>'; };
       var spanLab = sh === 'hip' ? '건물 세로 (짧은 쪽, 외벽 끝에서 외벽 끝, mm)' : (sh === 'shed' ? '가로 또는 세로 — 서까래가 걸리는 쪽 (높은 쪽 외벽 끝에서 낮은 쪽 외벽 끝, mm)' : '가로 또는 세로 — 서까래가 걸리는 쪽 (외벽 끝에서 외벽 끝, mm)'), lenLab = sh === 'hip' ? '건물 가로 (긴 쪽, 외벽 끝에서 외벽 끝, mm)' : (sh === 'dormer' ? '덧지붕 용마루 길이 (mm)' : '가로 또는 세로 — 용마루 방향 (외벽 끝에서 외벽 끝, mm)');
@@ -2440,8 +2449,8 @@ const Engine = (() => {
         (inh.span || inh.len ? '<p class="sub" style="margin:6px 0 0">골조 탭 지붕의 건물 크기가 들어 있어요. 바꾸면 이 지붕만 바뀌어요.</p>' : '') + '<div class="grid three" style="margin-top:8px">' + '<label class="field"><span>지붕각(°) — 골조 탭 값이 들어 있어요. 바꾸면 이 지붕만 바뀌어요</span><input type="number" inputmode="decimal" data-cut="' + i + '|angleDeg"' + (+Z.angleDeg > 0 ? '' : ' data-inh="1"') + ' value="' + ((+Z.angleDeg > 0 ? +Z.angleDeg : +(S.roof && S.roof.angleDeg)) || 0) + '"></label>' + num('spanMm', spanLab) + num('overhangMm', Z.fasKey === 'none' ? '처마 길이 (골조 면에서 서까래 끝까지, mm)' : '처마 길이 (골조 면에서 서브 페이샤 바깥까지, mm)') +
         (sh === 'shed' ? '' : num('ridgeMm', '용마루 두께(mm)')) + num('lenMm', lenLab) + num('qty', '이 지붕 개수') +
         (sh === 'hip' ? num('hipQty', '힙·밸리 개수') : num('gableH', '박공벽 스터드: 낮은 쪽 끝 높이(mm)')) + (sh === 'hip' ? '' : num('walls', '박공벽 개수')) + num('sheathMm', '버드마우스 합판 자리 (mm) — 합판 11.1에 여유까지') + '</div>' +
-        '<div class="floor-title" style="margin-top:8px">서까래가 걸치는 벽 폭</div>' + cutChips(i, 'plateMm', [[89, '2×4 (89)'], [140, '2×6 (140)'], [184, '2×8 (184)']], Z.plateMm) +
-        '<div class="floor-title" style="margin-top:8px">버드마우스 파는 기준</div>' + cutChips(i, 'birdMode', [['us', '미국 기준 (깊이의 1/4까지)'], ['full', '벽 두께 다 얹기']], Z.birdMode) +
+        '<div class="floor-title" style="margin-top:8px">서까래가 걸치는 벽 폭</div>' + cutChips(i, 'plateMm', [[89, '2×4 (89)'], [140, '2×6 (140)'], [184, '2×8 (184)'], ['own', '직접']], +Z.plateOwn ? 'own' : Z.plateMm) + (+Z.plateOwn ? '<div class="grid three" style="margin-top:8px">' + num('plateMm', '벽 폭(mm)') + '</div>' : '') +
+        '<div class="floor-title" style="margin-top:8px">버드마우스 파는 기준</div>' + cutChips(i, 'birdMode', [['us', '미국 기준 (깊이의 1/4까지)'], ['full', '벽 두께 다 얹기'], ['own', '직접 넣기']], Z.birdMode) + (Z.birdMode === 'own' ? '<div class="grid three" style="margin-top:8px">' + num('seatMm', '벽에 앉는 폭(mm)') + num('hapMm', 'HAP(mm) — 골조 면에서 수직') + '</div><p class="hint">둘 중 하나만 넣으면 다른 하나는 저절로 나와요.</p>' : '') +
         '<div class="floor-title" style="margin-top:8px">서까래 목재 깊이</div>' + cutChips(i, 'depthIn', [[6, '2×6'], [8, '2×8'], [10, '2×10'], [12, '2×12']], Z.depthIn) +
         '<div class="floor-title" style="margin-top:8px">서브 페이샤 (처마판) 나무</div>' + cutChips(i, 'fasKey', [['none', '없음'], ['1x6', '1×6'], ['1x8', '1×8'], ['1x10', '1×10'], ['2x6', '2×6'], ['2x8', '2×8'], ['2x10', '2×10'], ['own', '직접']], Z.fasKey) + (Z.fasKey === 'own' ? '<div class="grid three" style="margin-top:8px">' + num('fasciaMm', '서브 페이샤 두께(mm)') + num('fasHMm', '서브 페이샤 폭(mm)') + '</div>' : '') +
         (Z.fasKey === 'none' ? '' : '<div class="floor-title" style="margin-top:8px">마감 페이샤 보드</div>' + cutChips(i, 'finKey', [['none', '없음'], ['auto', '자동 (맞는 보드)'], ['b8', '1×8 (12×184)'], ['b10', '1×10 (12×235)'], ['b12', '1×12 (12×305)'], ['own', '직접']], Z.finKey) + (Z.finKey === 'own' ? '<div class="grid three" style="margin-top:8px">' + num('finMm', '마감 페이샤 두께(mm)') + num('finW', '마감 페이샤 폭(mm) — 0이면 맞춤') + '</div>' : '') + (Z.finKey === 'none' ? '' : '<div style="margin-top:8px">' + cutChips(i, 'finCut', [['rip', '소핏에 맞춰 켜기'], ['full', '안 켜고 그대로']], Z.finCut) + '</div>')) +
@@ -2504,7 +2513,7 @@ const Engine = (() => {
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-cuc]');
-    if (b) { var a = b.dataset.cuc.split('|'), Z = S.cut.zones[+a[0]]; if (Z) { Z[a[1]] = isNaN(+a[2]) ? a[2] : +a[2]; if (a[1] === 'finKey' && a[2] === 'own' && !(+Z.finMm > 0)) Z.finMm = 12; if (a[1] === 'fasKey') { if (a[2] === 'none') Z.fasciaMm = 0; else if (FAS_WOOD[a[2]]) { Z.fasciaMm = FAS_WOOD[a[2]][0]; Z.fasHMm = FAS_WOOD[a[2]][1]; } else if (!(+Z.fasciaMm > 0)) Z.fasciaMm = 38; } if (a[1] === 'shape') { Z.walls = a[2] === 'dormer' ? 1 : 2; if (/^(큰 지붕|쪽지붕|덧지붕|지붕 \d+)$/.test(Z.name)) Z.name = { gable: '큰 지붕', hip: '큰 지붕', shed: '쪽지붕', dormer: '덧지붕' }[a[2]]; } } renderCut(); update(); return; }
+    if (b) { var a = b.dataset.cuc.split('|'), Z = S.cut.zones[+a[0]]; if (Z) { if (a[1] === 'plateMm') { Z.plateOwn = a[2] === 'own' ? 1 : 0; if (a[2] !== 'own') plateSet(Z, +a[2]); } else { if (a[1] === 'birdMode' && a[2] === 'own' && Z.birdMode !== 'own') { var o0 = cutCalc(Z, +a[0]); Z.ownBy = 'seat'; Z.seatMm = o0.ok && o0.bm ? Math.round(o0.bm.sit * 10) / 10 : Z.seatMm || 89; } if (a[1] === 'depthIn') Z.ownBy = 'seat'; Z[a[1]] = isNaN(+a[2]) ? a[2] : +a[2]; } if (a[1] === 'finKey' && a[2] === 'own' && !(+Z.finMm > 0)) Z.finMm = 12; if (a[1] === 'fasKey') { if (a[2] === 'none') Z.fasciaMm = 0; else if (FAS_WOOD[a[2]]) { Z.fasciaMm = FAS_WOOD[a[2]][0]; Z.fasHMm = FAS_WOOD[a[2]][1]; } else if (!(+Z.fasciaMm > 0)) Z.fasciaMm = 38; } if (a[1] === 'shape') { Z.walls = a[2] === 'dormer' ? 1 : 2; if (/^(큰 지붕|쪽지붕|덧지붕|지붕 \d+)$/.test(Z.name)) Z.name = { gable: '큰 지붕', hip: '큰 지붕', shed: '쪽지붕', dormer: '덧지붕' }[a[2]]; } } renderCut(); update(); return; }
     var d = e.target.closest && e.target.closest('[data-cutdel]');
     if (d) { S.cut.zones.splice(+d.dataset.cutdel, 1); renderCut(); update(); return; }
     if (e.target.id === 'cutAdd') { var n = S.cut.zones.length; S.cut.zones.push(cutZone(n === 1 ? '쪽지붕' : '지붕 ' + (n + 1), n === 1 ? 'shed' : 'gable')); renderCut(); update(); return; }
@@ -3065,7 +3074,7 @@ const Engine = (() => {
     else if (t.dataset.rbi) { var ra = t.dataset.rbi.split('|'); S.rebar.parts[+ra[0]][ra[1]] = ra[1] === 'name' ? t.value : num(t.value); }
     else if (t.dataset.ctr) S.cutter[t.dataset.ctr] = num(t.value);
     else if (t.dataset.pn) S.panel[t.dataset.pn] = num(t.value);
-    else if (t.dataset.cut) { var ca = t.dataset.cut.split('|'); if (S.cut.zones[+ca[0]]) S.cut.zones[+ca[0]][ca[1]] = ca[1] === 'name' ? t.value : num(t.value); }
+    else if (t.dataset.cut) { var ca = t.dataset.cut.split('|'); var cz = S.cut.zones[+ca[0]]; if (cz) { if (ca[1] === 'seatMm') cz.ownBy = 'seat'; else if (ca[1] === 'hapMm') cz.ownBy = 'hap'; cz[ca[1]] = ca[1] === 'name' ? t.value : num(t.value); birdSync(+ca[0], true); } }
     else if (t.dataset.rbs) S.rebar.strip[t.dataset.rbs] = num(t.value);
     else if (t.dataset.rb) S.rebar[t.dataset.rb] = num(t.value);
     else if (t.dataset.rbt) S.rebar[t.dataset.rbt] = t.value.trim();
@@ -3725,7 +3734,7 @@ const Engine = (() => {
       order.forEach(function (re) { all.forEach(function (sec) { var h = sec.querySelector(':scope > h2'); if (h && re.test(h.textContent.trim())) main.insertBefore(sec, anchor); }); });
     })();
     var bar = document.createElement('div'); bar.id = 'appbar';
-    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 8.5</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
+    bar.innerHTML = '<div class="ab-top"><div class="ab-title">목조주택·자재 산출 <span class="appver">VER 8.6</span><small id="abProj">&nbsp;</small></div><div class="ab-kpi"><b id="abTotal">0원</b><span>견적 합계</span></div><div class="ab-kpi"><b id="abPy">0평</b><span>연면적</span></div><div class="ab-zoom" aria-label="글씨 크기"><button type="button" id="zMinus" aria-label="글씨 작게">가−</button><button type="button" id="zPlus" aria-label="글씨 크게" style="font-size:20px">가＋</button></div><div class="ab-tools"><button type="button" id="installBtn" hidden>📲 앱 설치</button><div class="ab-theme" role="group" aria-label="화면"><button type="button" data-th="light">☀ 밝은 화면</button><button type="button" data-th="dark">☾ 어두운 화면</button><button type="button" id="wakeBtn" aria-pressed="false" hidden>🔆 화면 켜둠</button></div></div></div><div id="tabs" role="tablist"></div>';
     document.body.insertBefore(bar, main);
     var tabsEl = bar.querySelector('#tabs');
     tabsEl.innerHTML = TABS.map(function (t, i) { return '<button type="button" role="tab" data-t="' + t[0] + '"><em>' + (i + 1) + '</em>' + t[1] + '</button>'; }).join('');
