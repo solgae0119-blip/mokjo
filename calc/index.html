@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 4.7</title>
+<title>목조 계산기 VER 4.8</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 header{display:flex;align-items:center;gap:6px;min-height:52px;flex:none}
 header h1{flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(21px,min(6vw,2.8vh),64px);font-weight:700;letter-spacing:.2px}
 header h1 small{font-size:.65em;color:var(--au);margin-left:6px;font-weight:700}
-@media(max-width:600px){header h1{line-height:1.12}header h1 small{display:block;margin-left:0;letter-spacing:0}}
+header h1{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;line-height:1.12}header h1 small{margin-left:0;letter-spacing:0}
 @media(max-width:350px){header h1{font-size:18px}header{gap:4px}.hb{padding:.25em .45em;font-size:16px}}
 .hb{background:none;border:1px solid var(--hb);color:var(--ink);border-radius:10px;height:auto;min-height:max(40px,4.6vh);padding:.25em .6em;font-size:clamp(17px,min(4.4vw,2.1vh),48px)}
 #lcd{flex:none;height:clamp(170px,28dvh,700px);background:var(--lcd);border:2px solid var(--lb);border-radius:14px;box-shadow:inset 0 2px 10px #0006;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
@@ -71,7 +71,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 4.7</small></h1>
+  <h1>목조 계산기<small>VER 4.8</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -528,6 +528,10 @@ function fitKeys(){
   for(const o of a){const w=o.w*f/b;o.k.style.fontSize=f+'px';if(w>o.av)o.e.style.transform=`scaleX(${(o.av/w).toFixed(3)})`}
 }
 new ResizeObserver(fitKeys).observe($('keys'));
+// 버전 표시: 옆에 자리가 모자라면 제목을 15%까지만 줄여 보고, 그래도 안 되면 아래 줄로
+function fitHead(){const h=document.querySelector('header h1'),v=h.querySelector('small');h.style.fontSize='';const b=parseFloat(getComputedStyle(h).fontSize),below=()=>v.offsetLeft<=h.offsetLeft+2;
+  for(let k=.98;below()&&k>=.85;k-=.02)h.style.fontSize=b*k+'px';if(below())h.style.fontSize=''}
+addEventListener('resize',fitHead);
 
 /* ---------- 계단 상세: 계산과 평면 그림은 목조 자재 앱의 계단 계산과 같은 식 ---------- */
 const SE=(function(){
@@ -1004,9 +1008,9 @@ function applyCol(){document.documentElement.dataset.c=cfg.col;const m=document.
 $('sCol').addEventListener('change',e=>{cfg.col=e.target.value;saveCfg();applyCol()});
 $('bCol').onclick=()=>{cfg.col=COLS[(COLS.indexOf(cfg.col)+1)%COLS.length];saveCfg();applyCol();S.lab='색상: '+CN[cfg.col];render()};
 $('sLwh').addEventListener('change',e=>{cfg.lwh=e.target.value;saveCfg();drawKeys();fitKeys()});
-function applyFont(){document.documentElement.dataset.f=cfg.font;setTimeout(()=>{try{fitKeys();fit()}catch(e){}},60)}
+function applyFont(){document.documentElement.dataset.f=cfg.font;setTimeout(()=>{try{fitKeys();fit();fitHead()}catch(e){}},60)}
 $('sFont').addEventListener('change',e=>{cfg.font=e.target.value;saveCfg();applyFont()});
-try{document.fonts&&document.fonts.ready.then(()=>{fitKeys();fit()})}catch(e){}
+try{document.fonts&&document.fonts.ready.then(()=>{fitKeys();fit();fitHead()})}catch(e){}
 applyFont();
 applyCol();
 
