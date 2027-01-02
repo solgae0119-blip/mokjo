@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 8.6</title>
+<title>목조 계산기 VER 8.7</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -83,7 +83,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 8.6</small></h1>
+  <h1>목조 계산기<small>VER 8.7</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -268,6 +268,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li><b>2nd /</b> = x². <b>2nd %</b> = √x, <b>2nd ÷</b> = 1/x, <b>2nd −</b> = ±, <b>2nd +</b> = π</li>
 <li><b>M+</b>, <b>2nd M+</b> = M−, <b>Rcl</b> = 메모리 보기, <b>2nd Rcl</b> = 메모리 지우기</li>
 <li><b>Ans</b>: 마지막 답을 불러와요. 이어서 누르면 그 전 답으로 넘어가요 (20개까지). <b>2 × Ans =</b>처럼 계산에 바로 쓸 수 있어요.</li>
+<li><b>=</b> 이어 누르기: 마지막 계산을 되풀이해요. 1 ÷ 2 = 0.5, <b>=</b> 0.25, <b>=</b> 0.125. 3 × 2 = 6, <b>=</b> 12, <b>=</b> 24</li>
 <li><b>올림</b>: 32 m ÷ 2.44 m = 13.1 → <b>14</b>장. 길이나 면적은 화면 단위의 다음 정수로 올려요.</li></ul>
 <p class="note">계산 결과는 참고용이에요. 실제 시공 전에는 도면과 현장 치수로 다시 확인하세요.</p>
 </div></div>
@@ -372,6 +373,7 @@ function arith(a,op,b){
   return {v:a.v/b.v,d:a.d-b.d};
 }
 const chk=x=>{if(x.d<0||x.d>3||!isFinite(x.v))throw '단위 오류';return x};
+let REP=null;   // 되풀이할 마지막 계산 {op,b,t,r:그때의 답}
 const OPS={'+':'+','-':'−','*':'×','/':'÷'};
 /* 최근 답 (Ans): 답이 나올 때마다 값을 20개까지 남김. 길이 저장 같은 입력은 빼요 */
 let ansL=[],ansNew=null,ansI=-1;try{const v=JSON.parse(localStorage.getItem(SKEY+'-ans')||'[]');if(Array.isArray(v))ansL=v.filter(a=>a&&isFinite(a.v)&&a.d>=0)}catch(e){}
@@ -567,9 +569,13 @@ function press(id){
     if(S.op&&fresh){const r=chk(arith(S.acc,S.op,b));S.acc=r;S.x=r}else if(fresh||S.acc===null){S.acc={...b,ang:undefined}}
     S.op=id;S.mode='op';S.lab='';S.cyc={k:null,i:0};return}
   if(id==='='&&S.op===null&&S.mode==='fn'&&S.cyc.k==='seg'){cycle('seg',S.gl);return}
-  if(id==='='){if(S.op===null){commit();S.mode='result';if(S.pt){S.lab=S.pt+' =';log(S.lab,fs(S.x))}return}
+  // = 을 이어서 누르면 마지막 계산(÷ 2, × 3 …)을 답에 되풀이
+  if(id==='='&&S.op===null&&S.mode==='result'&&REP&&REP.r===S.x){
+    const a=S.x,y=arith(a,REP.op,REP.b);if(y.d<0||y.d>3)throw '단위 때문에 더 되풀이할 수 없어요';const r=chk(y);
+    S.lab=`${fs(a)} ${OPS[REP.op]} ${REP.t} =`;log(S.lab,fs(r));S.x=r;REP.r=r;return}
+  if(id==='='){if(S.op===null){const ft=S.mode==='entry'&&!S.pf&&/^[\d.]+\/(\d+)$/.exec(S.tk.join(''));commit();if(ft)REP={op:'/',b:{v:+ft[1],d:0},t:ft[1],r:S.x};S.mode='result';if(S.pt){S.lab=S.pt+' =';log(S.lab,fs(S.x))}return}
     const b=S.mode==='op'?S.acc:commit();const a=S.acc,bt=S.mode==='entry'&&S.pt||fs(b);const r=chk(arith(a,S.op,b));
-    log(`${fs(a)} ${OPS[S.op]} ${bt} =`,fs(r));S.x=r;S.acc=null;S.op=null;S.mode='result';S.lab='';return}
+    log(`${fs(a)} ${OPS[S.op]} ${bt} =`,fs(r));REP={op:S.op,b:S.op==='+'||S.op==='-'?dimify(b,r.d):b,t:bt,r};S.x=r;S.acc=null;S.op=null;S.mode='result';S.lab='';return}
   if(id==='%'){
     if(sh){const x=commit();if(x.d%2)throw '√는 면적이나 숫자에만';S.x={v:Math.sqrt(x.v),d:x.d/2};if(isNaN(S.x.v))throw '음수의 √는 없어요';S.mode='result';S.lab='√x';return}
     const x=commit();let r;if(S.op==='+'||S.op==='-')r={v:S.acc.v*x.v/100,d:S.acc.d};else r={v:x.v/100,d:x.d};
