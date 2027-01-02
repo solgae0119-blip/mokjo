@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 9.0</title>
+<title>목조 계산기 VER 9.1</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#141d27">
+<meta name="theme-color" content="#1d1f22">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="목조계산기">
@@ -50,8 +50,8 @@ body:not(.sh) .k.n i{text-shadow:none}
 :root[data-c=bright] body:not(.sh) .k.n i{color:#a03c1c}
 :root[data-c=forest] body:not(.sh) .k.n i{color:#a8480f}
 /* 회색: 맨 윗줄은 검정 띠 */
-:is(:root[data-c=gray],:root[data-c=bright]) header{--ink:#fff;--au:#ffb054;--hb:#565c60;color:#fff;box-shadow:0 0 0 100vmax #1d1f22;clip-path:inset(-100vmax -100vmax 0);margin-bottom:8px}
-:is(:root[data-c=gray],:root[data-c=bright]) header{background:#1d1f22}
+:root header{--ink:#fff;--au:#ffb054;--hb:#565c60;color:#fff;box-shadow:0 0 0 100vmax #1d1f22;clip-path:inset(-100vmax -100vmax 0);margin-bottom:8px}
+:root header{background:#1d1f22}
 #top{display:flex;gap:8px;font-size:clamp(16px,min(4.4vw,2.1vh),48px);color:var(--dim);min-height:22px}
 #top b{font-weight:700;padding:0 6px;border-radius:4px;background:var(--ind);color:var(--dim)}
 #top b.on{background:var(--sec);color:var(--st)}
@@ -88,7 +88,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 9.0</small></h1>
+  <h1>목조 계산기<small>VER 9.1</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -1384,7 +1384,7 @@ $('bSet').onclick=()=>{$('scr').textContent='이 기기 화면: '+innerWidth+' �
 const bind=(id,k,num)=>$(id).addEventListener('change',e=>{const v=num?parseFloat(e.target.value):e.target.value;if(num&&!(v>0))return;cfg[k]=v;saveCfg();if(k==='disp'){S.disp=v;S.py=S.jae=false}render()});
 bind('sOc','oc',1);bind('sRis','ris',1);bind('sTr','tr',1);bind('sFr','fr',1);bind('sDisp','disp',0);
 const COLS=['sea','forest','wood','bright','gray'],CN={gray:'회색',bright:'밝은 작업대',forest:'숲',sea:'바다',wood:'나무'};
-function applyCol(){document.documentElement.dataset.c=cfg.col;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=cfg.col==='gray'||cfg.col==='bright'?'#1d1f22':getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}
+function applyCol(){document.documentElement.dataset.c=cfg.col;const m=document.querySelector('meta[name=theme-color]');if(m)m.content='#1d1f22'}
 $('sCol').addEventListener('change',e=>{cfg.col=e.target.value;saveCfg();applyCol()});
 $('bCol').onclick=()=>{cfg.col=COLS[(COLS.indexOf(cfg.col)+1)%COLS.length];saveCfg();applyCol();S.lab='색상: '+CN[cfg.col];render()};
 $('sLwh').addEventListener('change',e=>{cfg.lwh=e.target.value;saveCfg();drawKeys();fitKeys()});
