@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 8.3</title>
+<title>목조 계산기 VER 8.4</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -61,13 +61,14 @@ body:not(.sh) .k.n i{text-shadow:none}
 #main{font-variant-numeric:tabular-nums;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--amb);text-align:right;white-space:nowrap;font-weight:600;line-height:1.05;text-shadow:0 0 12px color-mix(in srgb,var(--amb) 25%,transparent)}
 #main u{text-decoration:none;font-size:.45em;color:var(--au);margin-left:.25em}
 #sub{font-size:clamp(18px,min(4.8vw,2.3vh),54px);color:var(--asub);text-align:right;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#keys{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));gap:clamp(5px,.75vh,14px) clamp(3px,.8vw,9px);padding:clamp(9px,1.3vh,26px) 0 3px}
-.k{position:relative;border:0;border-radius:clamp(14px,min(4.2vw,2.1vh),44px);background:var(--n);color:var(--nt);box-shadow:0 3px 0 #0006,inset 0 1px 0 #ffffff1c;font-size:clamp(17px,min(7vw,3.6vh),96px);font-weight:700;display:flex;align-items:center;justify-content:center;padding:10px 7px 2px;line-height:1;white-space:nowrap;overflow:hidden}
+#keys{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:clamp(5px,.75vh,14px) clamp(3px,.8vw,9px);padding:clamp(9px,1.3vh,26px) 0 3px}
+.k{position:relative;border:0;border-radius:clamp(14px,min(4.2vw,2.1vh),44px);background:var(--n);color:var(--nt);box-shadow:0 3px 0 #0006,inset 0 1px 0 #ffffff1c;font-size:clamp(15px,min(6vw,2.75vh),80px);font-weight:700;display:flex;align-items:center;justify-content:center;padding:clamp(9px,1.75vh,36px) 7px 1px;line-height:1;white-space:nowrap;overflow:hidden}
 .k,.k i{font-family:var(--kf);font-weight:800;letter-spacing:.01em}
 #main{font-family:var(--kf)!important;font-weight:800!important}
 header h1,.hb,#top,#sub,#pend{font-family:var(--kf);font-weight:700}
 .k:active,.k.pr{transform:translateY(2px);box-shadow:0 1px 0 #0008;filter:brightness(1.2)}
-.k i{position:absolute;top:3px;right:.55em;text-shadow:0 1px 1px #0005;font-style:normal;font-size:clamp(13px,min(4.1vw,1.95vh),48px);font-weight:700;color:var(--sl,var(--sec))}
+.k i{position:absolute;top:clamp(1px,.3vh,6px);right:.55em;line-height:1.1;text-shadow:0 1px 1px #0005;font-style:normal;font-size:clamp(11px,min(3.7vw,1.7vh),42px);font-weight:700;color:var(--sl,var(--sec))}
+.k.n,.k.e,.k:not(.has2).f,.k:not(.has2).o,.k:not(.has2).s,.k:not(.has2).u{padding-top:clamp(3px,.5vh,10px)}
 .kx{display:inline-block;flex:none;letter-spacing:-.02em}
 .k.n{background:var(--n);color:var(--nt)}
 .k.o{background:var(--op);color:var(--ot)}
@@ -82,7 +83,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 8.3</small></h1>
+  <h1>목조 계산기<small>VER 8.4</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -220,8 +221,8 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <ul><li><b>2700 mm Stair</b>: 층 높이로 단수 → 챌판 높이 → 디딤판 수 → 디딤판 너비 → 수평 길이 → Stringer 길이 → 각도</li>
 <li><b>Circ</b>: 지름을 넣고 누르면 원둘레 → 면적. <b>2nd Circ (Arc)</b>: 각도를 넣으면 그 지름의 호 길이 → 현 길이</li>
 <li><b>Stud</b>: 벽 길이를 넣으면 스터드 개수 (양 끝 포함). 한 번 더 누르면 간격대로 나누고 남는 나머지 길이</li></ul>
-<h3>간격 나누기 (2nd Stud)</h3>
-<ul><li><b>3600 mm 2nd Stud</b>: 전체 스판 3,600으로 열려요. <b>칸 수</b>, <b>최대 간격</b>, <b>고정 간격</b> 중에 골라 나누면 간격, 개수, 놓을 위치가 나와요.</li>
+<h3>간격 나누기 (간격)</h3>
+<ul><li><b>3600 mm 간격</b>: 전체 스판 3,600으로 열려요. <b>칸 수</b>, <b>최대 간격</b>, <b>고정 간격</b> 중에 골라 나누면 간격, 개수, 놓을 위치가 나와요.</li>
 <li><b>그 사이를 살로 또 나누기</b>를 켜면 난간살처럼 기둥 사이에 들어가는 살의 빈틈과 개수, 위치가 나와요.</li></ul>
 <h3>계단 상세 (2nd Stair)</h3>
 <ul><li><b>Total Rise</b>(총 높이), <b>Stair Width</b>(계단 폭), <b>Total Run</b>(계단실 길이), 계단실 폭을 넣으면 <b>들어가는지</b>를 맨 위에 보여줘요. 안 들어가면 계단참을 나누거나 디딤을 줄여서 다시 맞춰 봐요.</li>
@@ -231,11 +232,11 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li>그림 위 버튼으로 U자는 <b>왼쪽·오른쪽 어디서 시작</b>할지, ㄱ자는 어느 쪽으로 꺾을지 고를 수 있어요.</li>
 <li>참 나누기 목록에서 하나를 누르면 그 배치의 그림과 치수를 볼 수 있어요. 다시 누르면 자동으로 돌아가요.</li>
 <li>안쪽 디딤은 부채꼴로 나눈 참의 안쪽 모서리에서 300 mm 떨어진 곳의 너비예요.</li></ul>
-<h3>지붕 재단 (2nd Hip/V)</h3>
+<h3>지붕 재단 (재단)</h3>
 <ul><li><b>Gable · Hip · Shed</b> 중에 고르고 Pitch, Span(벽 골조 바깥~바깥), Overhang을 넣으면 자를 길이와 각도, 버드마우스 따는 치수가 나와요.</li>
 <li><b>서브 페이샤</b>를 고르면 Overhang은 서브 페이샤 바깥면까지로 보고, 서까래를 그 두께만큼 짧게 계산해요.</li>
 <li><b>마감 페이샤</b>는 서브 페이샤 바깥에 붙고, 밑면이 소핏 밑면보다 10~15 더 내려와요. 페이샤 보드(두께 12, 폭 184·235·305) 중에서 고르면 켜는 폭과 밑면 위치가 나와요. 서까래 길이는 바뀌지 않아요.</li>
-<li><b>7200 mm 2nd Hip/V</b>처럼 누르면 Span이 들어간 채로 열려요. Pitch와 Run을 넣어 두었으면 그 값을 가져와요.</li>
+<li><b>7200 mm 재단</b>처럼 누르면 Span이 들어간 채로 열려요. Pitch와 Run을 넣어 두었으면 그 값을 가져와요.</li>
 <li><b>벽체 나무</b>: 서까래가 앉는 벽이 2x4(89), 2x6(140), 2x8(184) 중 무엇인지 골라요.</li>
 <li><b>버드마우스 따는 기준</b>: <b>직접 넣기</b>는 HAP나 벽에 앉는 폭 중 하나를 넣으면 나머지가 따라 나와요. <b>3/4 남기기</b>(미국 기준)는 나무 폭의 1/4까지만 따내고 벽에 앉는 폭을 줄여요. <b>다 얹기</b>는 벽 두께를 전부 얹고 그만큼 깊게 따내요.</li>
 <li><b>Birdsmouth 합판 자리</b>(기본 25)만큼 벽 바깥으로 더 따내서, 벽에 붙는 합판이 서까래 밑으로 들어가게 해요. 필요 없으면 0을 넣으세요.</li>
@@ -244,9 +245,9 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li><b>합판각</b>: 힙·밸리 선에 맞춰 합판을 자를 때 긋는 길이, 선 각도, 톱날 기울기가 나와요. 힙·밸리 서까래 경사각과 힙 등 따기 각도 그 아래에 있어요.</li></ul>
 <h3>석고 · 기초 · 지붕 · 톱각</h3>
 <ul><li><b>석고</b>: 방 크기나 면적을 넣으면 석고보드와 합판 장수가 나와요. 면적이 나온 뒤 누르면 그 면적이 들어가요.</li>
-<li><b>2nd 9</b> 기초: 줄기초나 매트 기초의 콘크리트 양(㎥)과 레미콘 차 대수</li>
-<li><b>2nd Diag</b> 지붕: 지붕 면적과 덮는 합판 장수</li>
-<li><b>2nd Jack</b> 톱각: 기운 몰딩이나 판을 눕혀 놓고 자를 때 마이터와 베벨 각도</li>
+<li><b>기초</b>: 줄기초나 매트 기초의 콘크리트 양(㎥)과 레미콘 차 대수</li>
+<li><b>지붕</b>: 지붕 면적과 덮는 합판 장수</li>
+<li><b>톱각</b>: 기운 몰딩이나 판을 눕혀 놓고 자를 때 마이터와 베벨 각도</li>
 <li><b>답을 계산기에 넣기</b>를 누르면 답을 계산기로 가져와서 이어 계산할 수 있어요.</li></ul>
 <h3>인치 분수</h3>
 <ul><li>윗숫자를 넣고 <b>/2 · /4 · /8 · /16</b>을 누르세요. 예: <b>3 /4 Inch</b> = 3/4", <b>5 Feet 6 Inch 3 /8 Inch</b> = 5' 6 3/8"</li></ul>
@@ -542,8 +543,9 @@ function press(id){
     let j=S.tk.length-1;while(j>=0&&/^[0-9.\/]$/.test(S.tk[j])){if(S.tk[j]==='/'||S.tk[j]==='.')throw '이미 분수나 소수예요';j--}
     S.tk.push('/',...id.slice(1));return}
   if(id==='bd'){openTool('board');return}
-  if(sh&&id==='9'){openTool('foot');return}
-  if(sh&&(id==='jack'||id==='diag')){openTool(id==='jack'?'miter':'roof');return}
+  if(id==='ftg'||id==='rfa'||id==='mit'){openTool({ftg:'foot',rfa:'roof',mit:'miter'}[id]);return}
+  if(id==='raf'){openRaf();return}
+  if(id==='gap'){openGrid();return}
   if(/^[0-9]$/.test(id)||id==='.'){
     if(S.mode!=='entry'){if(S.mode!=='op'&&S.op===null)S.acc=null;S.tk=[];S.mode='entry';S.lab=S.want?'벽 길이 → = 누르면 스터드 개수':'';S.cyc={k:null,i:0}}
     S.tk.push(id);return}
@@ -581,9 +583,7 @@ function press(id){
   }
   if(sh&&(id==='run'||id==='rise')){seg(id==='run'?'c':'h');return}
   if(['pitch','rise','run','diag'].includes(id)){tri(id,sh);return}
-  if(id==='hipv'&&sh){openRaf();return}
   if(id==='stair'&&sh){openStair();return}
-  if(id==='stud'&&sh){openGrid();return}
   if(id==='circ'&&sh){F.arc();return}
   F[id==='hipv'?'hip':id]();
   }catch(err){S.err=typeof err==='string'?err:'계산 오류';if(S.mode==='entry'&&!S.tk.length&&!S.pf)S.mode='result';S.cyc={k:null,i:0}}
@@ -592,12 +592,13 @@ function press(id){
 
 /* ---------- keypad ---------- */
 const K=[
- ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','지붕','f'],['hipv','Hip/V','재단','f'],
- ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','톱각','f'],['circ','Circ','Arc','f'],['stud','Stud','간격','f'],
+ ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','','f'],['hipv','Hip/V','','f'],
+ ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
  ['L','Length','','f'],['W','Width','','f'],['H','Height','','f'],['%','%','√x','o'],['clr','clear','전체','c'],
  ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','x²','u'],
  ['f2','/2','','f'],['f4','/4','','f'],['f8','/8','','f'],['f16','/16','','f'],['bd','석고','','f'],
- ['py','평','재','u'],['7','7','','n'],['8','8','','n'],['9','9','기초','n'],['/','÷','1/x','o'],
+ ['raf','재단','','f'],['rfa','지붕','','f'],['ftg','기초','','f'],['mit','톱각','','f'],['gap','간격','','f'],
+ ['py','평','재','u'],['7','7','','n'],['8','8','','n'],['9','9','','n'],['/','÷','1/x','o'],
  ['rcl','Rcl','MC','o'],['4','4','','n'],['5','5','','n'],['6','6','','n'],['*','×','','o'],
  ['mp','M+','M−','o'],['1','1','','n'],['2','2','','n'],['3','3','','n'],['-','−','±','o'],
  ['ans','Ans','올림','o'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
@@ -1312,7 +1313,7 @@ function openGrid(){
 }
 $('shGrid').addEventListener('input',e=>{const k=e.target.dataset.gd;if(!k)return;const v=e.target.value===''&&!e.target.dataset.on?0:evx(e.target.value);if(isNaN(v))return;GD[k]=v>0?v:0;gdSave();gdShow()});
 $('shGrid').addEventListener('click',e=>{const b=e.target.closest('[data-gk]');if(!b)return;const k=b.dataset.gk;GD[k]=k==='on'?+b.dataset.gv:b.dataset.gv;gdSave();gdDraw()});
-/* ---------- 석고 · 기초 · 지붕 · 톱각 (석고 · 2nd 9 · Diag · Jack) ---------- */
+/* ---------- 석고 · 기초 · 지붕 · 톱각  ---------- */
 const TO0={board:{m:'room',L:0,W:0,H:0,A:0,D:0,ceil:1,sz:'900x1800',ply:1,ws:5},foot:{m:'strip',L:0,fw:0,ft:0,ww:0,wh:0,mL:0,mW:0,mt:0,ws:5},roof:{P:30,L:0,W:0,O:0,G:0,ws:5},miter:{S:38,C:90}};
 const TO=JSON.parse(JSON.stringify(TO0));let toK='board',toR=null;
 try{const v=JSON.parse(localStorage.getItem(SKEY+'-tool')||'{}');for(const a in TO0)for(const k in TO0[a])if(v[a]&&typeof v[a][k]===typeof TO0[a][k])TO[a][k]=v[a][k]}catch(e){}
