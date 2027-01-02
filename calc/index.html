@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 9.1</title>
+<title>목조 계산기 VER 9.2</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d1f22">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,11 +13,11 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="claude:search" content="목조 공사용 계산기. 색상은 바다, 숲, 나무, 밝은 작업대, 회색 다섯 가지 중에 고를 수 있다. 숫자 버튼과 단위(mm, m, 피트, 인치) 버튼으로 길이를 넣고 더하기·빼기를 하며, 지붕 경사·서까래·힙·잭·계단·스터드·면적·부피를 버튼 하나로 구한다. 어두운 몸체에 호박색 숫자 화면을 단 휴대용 건축 계산기 모양이다. 공사 계산기, 피트 인치 계산기, 지붕 계산기라고도 부른다.">
 <style>
-:root{color-scheme:dark;--bg:#1c1a18;--ink:#f3ede4;--lcd:#0f1513;--lb:#000;--amb:#ffc14d;--au:#d9a441;--asub:#b9ab8d;--dim:#9c8f78;--n:#4a4541;--nt:#f3ede4;--op:#56504a;--ot:#f3ede4;--fn:#6e4b2d;--ft:#ffeedd;--unit:#2d4a4e;--ut:#dff3f2;--sec:#e2a73f;--st:#1c1a18;--red:#b8412e;--eq:#d9a441;--et:#1c1a18;--hb:#4a443e;--ind:#2b2a22}
-:root[data-c=forest]{--bg:#14211b;--ink:#eef4ec;--lcd:#dfe9d8;--lb:#0a120e;--amb:#13261c;--au:#3d6b4f;--asub:#3f5a48;--dim:#5d7a66;--n:#e9ece4;--nt:#1b2a21;--op:#33473b;--ot:#eef4ec;--fn:#2f6b45;--ft:#f2fbf3;--unit:#a9773f;--ut:#fff6e8;--sec:#f0b84a;--st:#14211b;--red:#c2462f;--eq:#e8833a;--et:#fff;--hb:#3a5144;--ind:#c8d4c0}
+:root{color-scheme:light;--bg:#dccbb0;--ink:#2b2119;--lcd:#f0e6d4;--lb:#a58c69;--amb:#2b2119;--au:#8a4f1d;--asub:#5f4f3c;--dim:#7c6a53;--n:#8f7a63;--nt:#fff;--op:#3a302a;--ot:#fff;--fn:#70482a;--ft:#fff3e4;--unit:#2f565b;--ut:#e6f7f6;--sec:#e2a02f;--st:#241a0e;--red:#b93a28;--eq:#d98a1f;--et:#241a0e;--hb:#b49c7a;--ind:#dfd0b6;--sl:#ffd795}
+:root[data-c=forest]{--bg:#c6d3c4;--ink:#1b2a21;--lcd:#e3ebdd;--lb:#8ba38f;--amb:#13261c;--au:#2f6b45;--asub:#3f5a48;--dim:#587060;--n:#eef1e9;--nt:#1b2a21;--op:#2d3d34;--ot:#f3f8f1;--fn:#2f6b45;--ft:#f2fbf3;--unit:#8c5f2e;--ut:#fff6e8;--sec:#f0b03c;--st:#14211b;--red:#c03b2b;--eq:#e07a2e;--et:#1d1206;--hb:#9db3a0;--ind:#cbd8c6;--sl:#ffdd94}
 :root[data-c=bright]{color-scheme:light;--bg:#cfc8bc;--ink:#2a2622;--lcd:#e6e1d6;--lb:#a59b8b;--amb:#26221e;--au:#9b4a32;--asub:#5e574c;--dim:#7d7466;--n:#e4dfd5;--nt:#2a2622;--op:#4a4642;--ot:#f1ece4;--fn:#9b5640;--ft:#fbefe7;--unit:#3e6584;--ut:#eef4fa;--sec:#d29a2e;--st:#2a2622;--red:#b5403a;--eq:#c98d24;--et:#2a2622;--hb:#aea595;--ind:#d6d0c4;--sl:#ffe1a0}
 :root[data-c=gray]{color-scheme:light;--bg:#ccd3d5;--ink:#23282b;--lcd:#9fb2a5;--lb:#22272a;--amb:#101512;--au:#8f2f1c;--asub:#27332b;--dim:#35423a;--n:#7d838d;--nt:#fff;--op:#2f3231;--ot:#fff;--fn:#4b5960;--ft:#fff;--unit:#3a3d3c;--ut:#fff;--sec:#e58e1a;--st:#1d1206;--red:#bd2031;--eq:#2f3231;--et:#fff;--hb:#a9b3b6;--ind:#8da195;--sl:#ffc98a}
-:root[data-c=sea]{--bg:#141d27;--ink:#e8f1f8;--lcd:#091019;--lb:#000;--amb:#7fe3ff;--au:#4fb6d6;--asub:#8fb3c7;--dim:#6f8aa0;--n:#2c3a49;--nt:#e8f1f8;--op:#435466;--ot:#e8f1f8;--fn:#2f5d8a;--ft:#eaf4ff;--unit:#2f6e66;--ut:#e3fbf7;--sec:#ff7a59;--st:#141d27;--red:#d6455a;--eq:#ff9f43;--et:#141d27;--hb:#33475a;--ind:#1c2a38}
+:root[data-c=sea]{--bg:#c3d2de;--ink:#17242f;--lcd:#e2ebf2;--lb:#8aa2b5;--amb:#12212d;--au:#1f6590;--asub:#3c5466;--dim:#567084;--n:#68809a;--nt:#fff;--op:#26333f;--ot:#fff;--fn:#2c5a86;--ft:#f0f7ff;--unit:#25665e;--ut:#e6fbf7;--sec:#ff8457;--st:#1f1009;--red:#c9364d;--eq:#ff9f43;--et:#1f1206;--hb:#9ab0c1;--ind:#ccd9e4;--sl:#ffd3a6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -42,8 +42,10 @@ header h1{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;line-h
 @media(max-width:350px){header h1{font-size:18px}header{gap:4px}.hb{padding:.25em .45em;font-size:16px}}
 .hb{background:none;border:1px solid var(--hb);color:var(--ink);border-radius:10px;height:auto;min-height:max(40px,4.6vh);padding:.25em .6em;font-size:clamp(17px,min(4.4vw,2.1vh),48px)}
 #lcd{flex:none;height:clamp(122px,18dvh,470px);background:var(--lcd);border:2px solid var(--lb);border-radius:14px;box-shadow:inset 0 2px 10px #0006;padding:clamp(5px,1dvh,12px) 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-/* 숲·밝은 작업대도 숫자 화면은 어둡게 */
-:root[data-c=forest] #lcd{--lcd:#0b1510;--lb:#000;--amb:#a9f0b5;--au:#6fc98a;--asub:#9dc3a8;--dim:#7d9c86;--ind:#1b2d22}
+/* 숫자 화면은 어둡게 (회색만 연두 화면) */
+:root[data-c=wood] #lcd{--lcd:#16120d;--lb:#4b3a28;--amb:#ffc14d;--au:#e0a441;--asub:#cdb892;--dim:#a8967a;--ind:#2e261b}
+:root[data-c=sea] #lcd{--lcd:#091019;--lb:#24384a;--amb:#7fe3ff;--au:#4fb6d6;--asub:#9dc0d4;--dim:#7d98ae;--ind:#1c2a38}
+:root[data-c=forest] #lcd{--lcd:#0b1510;--lb:#263c2f;--amb:#a9f0b5;--au:#6fc98a;--asub:#9dc3a8;--dim:#7d9c86;--ind:#1b2d22}
 :root[data-c=bright] #lcd{--lcd:#1d1a17;--lb:#4a4238;--amb:#ffd27a;--au:#e0a95a;--asub:#cdbfa6;--dim:#a3967f;--ind:#332e28}
 /* 밝은 숫자 버튼 위의 작은 글씨는 진하게 */
 body:not(.sh) .k.n i{text-shadow:none}
@@ -88,7 +90,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 9.1</small></h1>
+  <h1>목조 계산기<small>VER 9.2</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
