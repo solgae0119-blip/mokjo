@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 8.4</title>
+<title>목조 계산기 VER 8.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141d27">
 <meta name="mobile-web-app-capable" content="yes">
@@ -41,7 +41,7 @@ header h1 small{font-size:.65em;color:var(--au);margin-left:6px;font-weight:700}
 header h1{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;line-height:1.12}header h1 small{margin-left:0;letter-spacing:0}
 @media(max-width:350px){header h1{font-size:18px}header{gap:4px}.hb{padding:.25em .45em;font-size:16px}}
 .hb{background:none;border:1px solid var(--hb);color:var(--ink);border-radius:10px;height:auto;min-height:max(40px,4.6vh);padding:.25em .6em;font-size:clamp(17px,min(4.4vw,2.1vh),48px)}
-#lcd{flex:none;height:clamp(150px,26dvh,640px);background:var(--lcd);border:2px solid var(--lb);border-radius:14px;box-shadow:inset 0 2px 10px #0006;padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+#lcd{flex:none;height:clamp(134px,20dvh,520px);background:var(--lcd);border:2px solid var(--lb);border-radius:14px;box-shadow:inset 0 2px 10px #0006;padding:clamp(5px,1dvh,12px) 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
 /* 숲·밝은 작업대도 숫자 화면은 어둡게 */
 :root[data-c=forest] #lcd{--lcd:#0b1510;--lb:#000;--amb:#a9f0b5;--au:#6fc98a;--asub:#9dc3a8;--dim:#7d9c86;--ind:#1b2d22}
 :root[data-c=bright] #lcd{--lcd:#1d1a17;--lb:#4a4238;--amb:#ffd27a;--au:#e0a95a;--asub:#cdbfa6;--dim:#a3967f;--ind:#332e28}
@@ -61,7 +61,7 @@ body:not(.sh) .k.n i{text-shadow:none}
 #main{font-variant-numeric:tabular-nums;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;color:var(--amb);text-align:right;white-space:nowrap;font-weight:600;line-height:1.05;text-shadow:0 0 12px color-mix(in srgb,var(--amb) 25%,transparent)}
 #main u{text-decoration:none;font-size:.45em;color:var(--au);margin-left:.25em}
 #sub{font-size:clamp(18px,min(4.8vw,2.3vh),54px);color:var(--asub);text-align:right;min-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#keys{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:clamp(5px,.75vh,14px) clamp(3px,.8vw,9px);padding:clamp(9px,1.3vh,26px) 0 3px}
+#keys{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(11,minmax(0,1fr));gap:clamp(5px,.75vh,14px) clamp(3px,.8vw,9px);padding:clamp(9px,1.3vh,26px) 0 3px}
 .k{position:relative;border:0;border-radius:clamp(14px,min(4.2vw,2.1vh),44px);background:var(--n);color:var(--nt);box-shadow:0 3px 0 #0006,inset 0 1px 0 #ffffff1c;font-size:clamp(15px,min(6vw,2.75vh),80px);font-weight:700;display:flex;align-items:center;justify-content:center;padding:clamp(9px,1.75vh,36px) 7px 1px;line-height:1;white-space:nowrap;overflow:hidden}
 .k,.k i{font-family:var(--kf);font-weight:800;letter-spacing:.01em}
 #main{font-family:var(--kf)!important;font-weight:800!important}
@@ -83,7 +83,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 8.4</small></h1>
+  <h1>목조 계산기<small>VER 8.5</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -213,7 +213,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li><b>2nd</b> 뒤 <b>m</b> = cm</li></ul>
 <h3>지붕 (Pitch · Rise · Run · Diag)</h3>
 <ul><li>값을 넣고 버튼을 누르면 저장, 값 없이 누르면 계산해요.</li>
-<li>Pitch: 숫자만 넣으면 각도(°), <b>4 Inch Pitch</b> = 4/12 경사, <b>300 mm Pitch</b> = 1 m당 300 mm(30%), <b>4 2nd Pitch</b> = 4치 물매</li>
+<li>Pitch: 숫자만 넣으면 각도(°), <b>4 Inch Pitch</b> = 4/12 경사, <b>300 mm Pitch</b> = 1 m당 300 mm(30%), <b>4 물매</b> = 4치 물매</li>
 <li>예: <b>30 Pitch</b>, <b>3600 mm Run</b>, <b>Diag</b> → 서까래 길이</li>
 <li><b>Hip/V</b>: 같은 지붕의 힙·밸리 길이 → 수평 길이 → 각도 (누를 때마다 다음 값)</li>
 <li><b>Jack</b>: 간격 줄임 → 잭 서까래 1, 2, 3… 길이 (설정의 간격 사용)</li></ul>
@@ -221,10 +221,10 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <ul><li><b>2700 mm Stair</b>: 층 높이로 단수 → 챌판 높이 → 디딤판 수 → 디딤판 너비 → 수평 길이 → Stringer 길이 → 각도</li>
 <li><b>Circ</b>: 지름을 넣고 누르면 원둘레 → 면적. <b>2nd Circ (Arc)</b>: 각도를 넣으면 그 지름의 호 길이 → 현 길이</li>
 <li><b>Stud</b>: 벽 길이를 넣으면 스터드 개수 (양 끝 포함). 한 번 더 누르면 간격대로 나누고 남는 나머지 길이</li></ul>
-<h3>간격 나누기 (간격)</h3>
+<h3>간격 나누기 (간격 버튼)</h3>
 <ul><li><b>3600 mm 간격</b>: 전체 스판 3,600으로 열려요. <b>칸 수</b>, <b>최대 간격</b>, <b>고정 간격</b> 중에 골라 나누면 간격, 개수, 놓을 위치가 나와요.</li>
 <li><b>그 사이를 살로 또 나누기</b>를 켜면 난간살처럼 기둥 사이에 들어가는 살의 빈틈과 개수, 위치가 나와요.</li></ul>
-<h3>계단 상세 (2nd Stair)</h3>
+<h3>계단 상세 (계단 버튼)</h3>
 <ul><li><b>Total Rise</b>(총 높이), <b>Stair Width</b>(계단 폭), <b>Total Run</b>(계단실 길이), 계단실 폭을 넣으면 <b>들어가는지</b>를 맨 위에 보여줘요. 안 들어가면 계단참을 나누거나 디딤을 줄여서 다시 맞춰 봐요.</li>
 <li>숫자 칸에는 계산식도 돼요: <b>2400+300+45</b>, <b>8ft6in</b>(mm로 바뀜). 답은 칸 아래에 바로 보여요.</li>
 <li>자리가 남으면 디딤을 280까지 넓히고, 그래도 남으면 단을 늘려 한 단 높이를 낮춰요. <b>더 고치기</b>에서 디딤을 직접 넣으면 그 값 그대로 계산해요.</li>
@@ -232,7 +232,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li>그림 위 버튼으로 U자는 <b>왼쪽·오른쪽 어디서 시작</b>할지, ㄱ자는 어느 쪽으로 꺾을지 고를 수 있어요.</li>
 <li>참 나누기 목록에서 하나를 누르면 그 배치의 그림과 치수를 볼 수 있어요. 다시 누르면 자동으로 돌아가요.</li>
 <li>안쪽 디딤은 부채꼴로 나눈 참의 안쪽 모서리에서 300 mm 떨어진 곳의 너비예요.</li></ul>
-<h3>지붕 재단 (재단)</h3>
+<h3>지붕 재단 (재단 버튼)</h3>
 <ul><li><b>Gable · Hip · Shed</b> 중에 고르고 Pitch, Span(벽 골조 바깥~바깥), Overhang을 넣으면 자를 길이와 각도, 버드마우스 따는 치수가 나와요.</li>
 <li><b>서브 페이샤</b>를 고르면 Overhang은 서브 페이샤 바깥면까지로 보고, 서까래를 그 두께만큼 짧게 계산해요.</li>
 <li><b>마감 페이샤</b>는 서브 페이샤 바깥에 붙고, 밑면이 소핏 밑면보다 10~15 더 내려와요. 페이샤 보드(두께 12, 폭 184·235·305) 중에서 고르면 켜는 폭과 밑면 위치가 나와요. 서까래 길이는 바뀌지 않아요.</li>
@@ -253,7 +253,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <ul><li>윗숫자를 넣고 <b>/2 · /4 · /8 · /16</b>을 누르세요. 예: <b>3 /4 Inch</b> = 3/4", <b>5 Feet 6 Inch 3 /8 Inch</b> = 5' 6 3/8"</li></ul>
 <h3>호의 반지름 (호폭 · 호높이)</h3>
 <ul><li>호 양 끝을 이은 직선 길이가 <b>폭</b>, 그 절반 지점에서 호까지가 <b>높이</b>예요.</li>
-<li><b>2400 mm 2nd Run</b>(호폭), <b>300 mm 2nd Rise</b>(호높이) → 반지름 2,550 mm</li>
+<li><b>2400 mm 호폭</b>, <b>300 mm 호높이</b> → 반지름 2,550 mm</li>
 <li>이어서 <b>=</b>를 누르면 호 길이 → 호 각도가 차례로 나와요.</li></ul>
 <h3>삼각함수 (sin · cos · tan)</h3>
 <ul><li><b>설정 → 길이·너비·높이 버튼</b>에서 sin · cos · tan을 고르면 그 세 버튼이 바뀌어요.</li>
@@ -268,7 +268,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li><b>2nd /</b> = x². <b>2nd %</b> = √x, <b>2nd ÷</b> = 1/x, <b>2nd −</b> = ±, <b>2nd +</b> = π</li>
 <li><b>M+</b>, <b>2nd M+</b> = M−, <b>Rcl</b> = 메모리 보기, <b>2nd Rcl</b> = 메모리 지우기</li>
 <li><b>Ans</b>: 마지막 답을 불러와요. 이어서 누르면 그 전 답으로 넘어가요 (20개까지). <b>2 × Ans =</b>처럼 계산에 바로 쓸 수 있어요.</li>
-<li><b>2nd Ans</b> = 올림: 32 m ÷ 2.44 m = 13.1 → <b>14</b>장. 길이나 면적은 화면 단위의 다음 정수로 올려요.</li></ul>
+<li><b>올림</b>: 32 m ÷ 2.44 m = 13.1 → <b>14</b>장. 길이나 면적은 화면 단위의 다음 정수로 올려요.</li></ul>
 <p class="note">계산 결과는 참고용이에요. 실제 시공 전에는 도면과 현장 치수로 다시 확인하세요.</p>
 </div></div>
 
@@ -472,8 +472,8 @@ function seg(w){
     if(!V.sc||!V.sh){setFn(x,w==='c'?'호 폭 저장 → 호높이':'호 높이 저장 → 호폭');return}
     log('호 폭 '+fs(V.sc)+' · 높이',fs(V.sh));
   }
-  if(!V.sc)throw '호 폭을 넣고 2nd Run';
-  if(!V.sh)throw '호 높이를 넣고 2nd Rise';
+  if(!V.sc)throw '호 폭을 넣고 호폭을 누르세요';
+  if(!V.sh)throw '호 높이를 넣고 호높이를 누르세요';
   const C=V.sc.v,H=V.sh.v,R=C*C/(8*H)+H/2,A=4*Math.atan2(2*H,C);
   S.gl=[{l:'호 반지름',x:{v:R,d:1}},{l:'호 길이',x:{v:R*A,d:1}},{l:'호 각도',x:{v:A/RAD,d:0,ang:true}}];
   cycle('seg',S.gl);
@@ -549,7 +549,8 @@ function press(id){
   if(/^[0-9]$/.test(id)||id==='.'){
     if(S.mode!=='entry'){if(S.mode!=='op'&&S.op===null)S.acc=null;S.tk=[];S.mode='entry';S.lab=S.want?'벽 길이 → = 누르면 스터드 개수':'';S.cyc={k:null,i:0}}
     S.tk.push(id);return}
-  if(id==='ans'){if(sh)ceilKey();else ansKey();return}
+  if(id==='ans'){ansKey();return}
+  if(id==='up'){ceilKey();return}
   if(id==='frac'&&sh){commit();S.x=chk({v:S.x.v*S.x.v,d:S.x.d*2});S.mode='result';S.lab='x²';return}
   if(id==='frac'){if(S.mode==='entry'&&S.tk.length)S.tk.push('/');return}
   if(id==='bk'){
@@ -581,9 +582,10 @@ function press(id){
   if(cfg.lwh==='trig'){
     if(id==='L'||id==='W'||id==='H'){trig({L:'sin',W:'cos',H:'tan'}[id],sh);return}
   }
-  if(sh&&(id==='run'||id==='rise')){seg(id==='run'?'c':'h');return}
-  if(['pitch','rise','run','diag'].includes(id)){tri(id,sh);return}
-  if(id==='stair'&&sh){openStair();return}
+  if(id==='arw'||id==='arh'){seg(id==='arw'?'c':'h');return}
+  if(id==='slp'){tri('pitch',true);return}
+  if(['pitch','rise','run','diag'].includes(id)){tri(id,false);return}
+  if(id==='std'){openStair();return}
   if(id==='circ'&&sh){F.arc();return}
   F[id==='hipv'?'hip':id]();
   }catch(err){S.err=typeof err==='string'?err:'계산 오류';if(S.mode==='entry'&&!S.tk.length&&!S.pf)S.mode='result';S.cyc={k:null,i:0}}
@@ -592,16 +594,17 @@ function press(id){
 
 /* ---------- keypad ---------- */
 const K=[
- ['pitch','Pitch','물매','f'],['rise','Rise','호높이','f'],['run','Run','호폭','f'],['diag','Diag','','f'],['hipv','Hip/V','','f'],
- ['2nd','2nd','','s'],['stair','Stair','상세','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
+ ['pitch','Pitch','','f'],['rise','Rise','','f'],['run','Run','','f'],['diag','Diag','','f'],['hipv','Hip/V','','f'],
+ ['2nd','2nd','','s'],['stair','Stair','','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
  ['L','Length','','f'],['W','Width','','f'],['H','Height','','f'],['%','%','√x','o'],['clr','clear','전체','c'],
  ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','x²','u'],
  ['f2','/2','','f'],['f4','/4','','f'],['f8','/8','','f'],['f16','/16','','f'],['bd','석고','','f'],
  ['raf','재단','','f'],['rfa','지붕','','f'],['ftg','기초','','f'],['mit','톱각','','f'],['gap','간격','','f'],
+ ['slp','물매','','f'],['arw','호폭','','f'],['arh','호높이','','f'],['std','계단','','f'],['up','올림','','f'],
  ['py','평','재','u'],['7','7','','n'],['8','8','','n'],['9','9','','n'],['/','÷','1/x','o'],
  ['rcl','Rcl','MC','o'],['4','4','','n'],['5','5','','n'],['6','6','','n'],['*','×','','o'],
  ['mp','M+','M−','o'],['1','1','','n'],['2','2','','n'],['3','3','','n'],['-','−','±','o'],
- ['ans','Ans','올림','o'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
+ ['ans','Ans','','o'],['0','0','','n'],['.','.','','n'],['=','=','','e'],['+','+','π','o']];
 const TK={L:['sin','sin<sup>-1</sup>'],W:['cos','cos<sup>-1</sup>'],H:['tan','tan<sup>-1</sup>']};
 function drawKeys(){$('keys').innerHTML=K.map(([id,t,s,c])=>{if(cfg.lwh==='trig'&&TK[id])[t,s]=TK[id];return `<button class="k ${c}${s?' has2':''}" data-k="${id}">${s?`<i>${s}</i>`:''}<span class="kx">${t}</span></button>`}).join('')}
 drawKeys();
@@ -610,7 +613,7 @@ $('keys').addEventListener('click',ev=>{const b=ev.target.closest('.k');if(!b)re
   press(b.dataset.k)});
 
 /* ---------- render ---------- */
-function fit(){const m=$('main'),w=m.parentElement.clientWidth-28;let s=Math.min(260,$('lcd').clientHeight*.45,w*.172);m.style.fontSize=s+'px';while(m.scrollWidth>w&&s>18){s-=2;m.style.fontSize=s+'px'}}
+function fit(){const m=$('main'),w=m.parentElement.clientWidth-28;let s=Math.min(260,$('lcd').clientHeight*.4,w*.172);m.style.fontSize=s+'px';while(m.scrollWidth>w&&s>18){s-=2;m.style.fontSize=s+'px'}}
 function render(){
   document.body.classList.toggle('sh',S.sh);
   $('i2').classList.toggle('on',S.sh);$('iM').classList.toggle('on',!!S.mem);
