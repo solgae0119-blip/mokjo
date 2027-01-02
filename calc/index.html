@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>목조 계산기 VER 9.4</title>
+<title>목조 계산기 VER 9.5</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d1f22">
 <meta name="mobile-web-app-capable" content="yes">
@@ -90,7 +90,7 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 </style>
 <div id="app">
 <header>
-  <h1>목조 계산기<small>VER 9.4</small></h1>
+  <h1>목조 계산기<small>VER 9.5</small></h1>
   <button class="hb" id="bCol">색</button>
   <button class="hb" id="bTape">기록</button>
   <button class="hb" id="bSet">설정</button>
@@ -276,7 +276,8 @@ body.sh .k:not(.s):not(.has2){opacity:.45}
 <li><b>M+</b>, <b>2nd M+</b> = M−, <b>Rcl</b> = 메모리 보기, <b>2nd Rcl</b> = 메모리 지우기</li>
 <li><b>Ans</b>: 마지막 답을 불러와요. 이어서 누르면 그 전 답으로 넘어가요 (20개까지). <b>2 × Ans =</b>처럼 계산에 바로 쓸 수 있어요.</li>
 <li><b>=</b> 이어 누르기: 마지막 계산을 되풀이해요. 1 ÷ 2 = 0.5, <b>=</b> 0.25, <b>=</b> 0.125. 3 × 2 = 6, <b>=</b> 12, <b>=</b> 24</li>
-<li><b>올림</b>: 32 m ÷ 2.44 m = 13.1 → <b>14</b>장. 길이나 면적은 화면 단위의 다음 정수로 올려요.</li></ul>
+<li><b>수량 자동 올림</b>: 길이 ÷ 길이, 면적 ÷ 면적, 부피 ÷ 부피로 수량이 나오면 소수점을 저절로 올려요. 32 m ÷ 2.44 m = 13.11 → <b>14</b>. 1보다 작은 답은 비율일 수 있어서 그대로 둬요.</li>
+<li><b>단가</b>: 수량이 나온 뒤 누르고 단가를 넣으면 금액과 부가세가 나와요. 개수, m, ㎡, 평, ㎥, 재 단가를 쓸 수 있어요.</li></ul>
 <p class="note">계산 결과는 참고용이에요. 실제 시공 전에는 도면과 현장 치수로 다시 확인하세요.</p>
 </div></div>
 
@@ -380,6 +381,12 @@ function arith(a,op,b){
   return {v:a.v/b.v,d:a.d-b.d};
 }
 const chk=x=>{if(x.d<0||x.d>3||!isFinite(x.v))throw '단위 오류';return x};
+// 수량(길이÷길이, 면적÷면적, 부피÷부피)은 자동 올림. 1보다 작으면 비율로 보고 그대로
+let UPN='';
+function qty(a,op,b,r){UPN='';
+  if(op!=='/'||!a.d||a.d!==b.d||!(r.v>=1))return r;
+  const v=Math.ceil(r.v-1e-9);if(Math.abs(v-r.v)<1e-9)return {...r,v};
+  UPN='수량 '+nf(r.v,2)+' → 올림';return {...r,v}}
 let REP=null;   // 되풀이할 마지막 계산 {op,b,t,r:그때의 답}
 const OPS={'+':'+','-':'−','*':'×','/':'÷'};
 /* 최근 답 (Ans): 답이 나올 때마다 값을 20개까지 남김. 길이 저장 같은 입력은 빼요 */
@@ -388,14 +395,6 @@ function log(a,b){tape.push({a,b,t:Date.now()});saveTape();if(!/저장$/.test(a)
 function ansKeep(){if(ansNew===null)return;const t=ansNew,x=S.x;ansNew=null;if(S.err||!x||!isFinite(x.v))return;
   const l=ansL[0];if(l&&l.v===x.v&&l.d===x.d&&!l.ang===!x.ang)l.t=t;else ansL.unshift({v:x.v,d:x.d,ang:x.ang||undefined,t});
   ansL.length=Math.min(ansL.length,20);try{localStorage.setItem(SKEY+'-ans',JSON.stringify(ansL))}catch(e){}}
-// 올림: 단위 없는 개수는 다음 정수로, 길이·면적·부피는 화면 단위의 다음 정수로
-function ceilKey(){
-  if(S.op!==null&&S.mode!=='op'){press('=');if(S.err)throw S.err}   // 32 ÷ 2.44 올림: =을 안 눌러도 계산부터
-  else commit();
-  const x=S.x;if(x.ang)throw '각도는 올림하지 않아요';
-  const im=S.disp==='ftin'||S.disp==='in',u=x.d===0?1:x.d===1?(S.disp==='ftin'?304.8:U[S.disp].f):x.d===2?(S.py?U.py.f:im?304.8**2:1e6):S.jae?U.jae.f:im?304.8**3:1e9;
-  const y={v:Math.ceil(x.v/u-1e-9)*u||0,d:x.d},t='올림 '+fs(x)+' →';
-  S.acc=null;S.op=null;S.x=y;S.mode='result';S.cyc={k:null,i:0};S.lab=t;log(t,fs(y))}
 function ansKey(){
   if(!ansL.length)throw '아직 나온 답이 없어요';
   const same=a=>S.x&&a.v===S.x.v&&a.d===S.x.d;
@@ -559,7 +558,7 @@ function press(id){
     if(S.mode!=='entry'){if(S.mode!=='op'&&S.op===null)S.acc=null;S.tk=[];S.mode='entry';S.lab=S.want?'벽 길이 → = 누르면 스터드 개수':'';S.cyc={k:null,i:0}}
     S.tk.push(id);return}
   if(id==='ans'){ansKey();return}
-  if(id==='up'){ceilKey();return}
+  if(id==='cost'){if(S.op!==null&&S.mode!=='op'){press('=');if(S.err)throw S.err}openTool('cost');return}   // 32 m ÷ 2.44 m 단가: =을 안 눌러도 계산부터
   if(id==='frac'&&sh){commit();S.x=chk({v:S.x.v*S.x.v,d:S.x.d*2});S.mode='result';S.lab='x²';return}
   if(id==='frac'){if(S.mode==='entry'&&S.tk.length)S.tk.push('/');return}
   if(id==='bk'){
@@ -572,17 +571,17 @@ function press(id){
     if(sh&&id==='/'){const x=commit();if(x.d!==0)throw '단위 없는 숫자만 1/x';S.x={v:1/x.v,d:0};if(!isFinite(S.x.v))throw '0으로 나눌 수 없어요';S.mode='result';S.lab='1/x';return}
     if(sh&&id==='-'){if(S.mode==='entry'){S.tk.push('neg')}else{S.x={...S.x,v:-S.x.v};S.mode='result'}return}
     if(sh&&id==='+'){S.tk=['3','.','1','4','1','5','9','2','6','5','3','5','8','9','7','9'];S.mode='entry';return}
-    const fresh=S.mode!=='op';const b=commit();
-    if(S.op&&fresh){const r=chk(arith(S.acc,S.op,b));S.acc=r;S.x=r}else if(fresh||S.acc===null){S.acc={...b,ang:undefined}}
-    S.op=id;S.mode='op';S.lab='';S.cyc={k:null,i:0};return}
+    const fresh=S.mode!=='op';const b=commit();let up='';
+    if(S.op&&fresh){const r=qty(S.acc,S.op,b,chk(arith(S.acc,S.op,b)));S.acc=r;S.x=r;up=UPN}else if(fresh||S.acc===null){S.acc={...b,ang:undefined}}
+    S.op=id;S.mode='op';S.lab=up;S.cyc={k:null,i:0};return}
   if(id==='='&&S.op===null&&S.mode==='fn'&&S.cyc.k==='seg'){cycle('seg',S.gl);return}
   // = 을 이어서 누르면 마지막 계산(÷ 2, × 3 …)을 답에 되풀이
   if(id==='='&&S.op===null&&S.mode==='result'&&REP&&REP.r===S.x){
     const a=S.x,y=arith(a,REP.op,REP.b);if(y.d<0||y.d>3)throw '단위 때문에 더 되풀이할 수 없어요';const r=chk(y);
     S.lab=`${fs(a)} ${OPS[REP.op]} ${REP.t} =`;log(S.lab,fs(r));S.x=r;REP.r=r;return}
   if(id==='='){if(S.op===null){const ft=S.mode==='entry'&&!S.pf&&/^[\d.]+\/(\d+)$/.exec(S.tk.join(''));commit();if(ft)REP={op:'/',b:{v:+ft[1],d:0},t:ft[1],r:S.x};S.mode='result';if(S.pt){S.lab=S.pt+' =';log(S.lab,fs(S.x))}return}
-    const b=S.mode==='op'?S.acc:commit();const a=S.acc,bt=S.mode==='entry'&&S.pt||fs(b);const r=chk(arith(a,S.op,b));
-    log(`${fs(a)} ${OPS[S.op]} ${bt} =`,fs(r));REP={op:S.op,b:S.op==='+'||S.op==='-'?dimify(b,r.d):b,t:bt,r};S.x=r;S.acc=null;S.op=null;S.mode='result';S.lab='';return}
+    const b=S.mode==='op'?S.acc:commit();const a=S.acc,bt=S.mode==='entry'&&S.pt||fs(b);const r=qty(a,S.op,b,chk(arith(a,S.op,b)));
+    log(`${fs(a)} ${OPS[S.op]} ${bt} =${UPN?' '+UPN:''}`,fs(r));REP={op:S.op,b:S.op==='+'||S.op==='-'?dimify(b,r.d):b,t:bt,r};S.x=r;S.acc=null;S.op=null;S.mode='result';S.lab=UPN;return}
   if(id==='%'){
     if(sh){const x=commit();if(x.d%2)throw '√는 면적이나 숫자에만';S.x={v:Math.sqrt(x.v),d:x.d/2};if(isNaN(S.x.v))throw '음수의 √는 없어요';S.mode='result';S.lab='√x';return}
     const x=commit();let r;if(S.op==='+'||S.op==='-')r={v:S.acc.v*x.v/100,d:S.acc.d};else r={v:x.v/100,d:x.d};
@@ -609,8 +608,8 @@ function press(id){
 const K=[
  ['pitch','Pitch','','f'],['rise','Rise','','f'],['run','Run','','f'],['diag','Diag','','f'],['hipv','Hip/V','','f'],
  ['2nd','2nd','','s'],['stair','Stair','','f'],['jack','Jack','','f'],['circ','Circ','Arc','f'],['stud','Stud','','f'],
- ['L','Length','','f'],['W','Width','','f'],['H','Height','','f'],['%','%','√x','o'],['up','올림','','f'],
- ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['frac','/','x²','u'],
+ ['L','Length','','f'],['W','Width','','f'],['H','Height','','f'],['%','%','√x','o'],['frac','/','x²','o'],
+ ['m','m','cm','u'],['mm','mm','','u'],['ft','Feet','','u'],['in','Inch','','u'],['cost','단가','','f'],
  ['f2','/2','','f'],['f4','/4','','f'],['f8','/8','','f'],['f16','/16','','f'],['bd','석고','','f'],
  ['raf','재단','','f'],['rfa','지붕','','f'],['ftg','기초','','f'],['mit','톱각','','f'],['gap','간격','','f'],
  ['slp','물매','','f'],['arw','호폭','','f'],['arh','호높이','','f'],['std','계단','','f'],['clr','clear','전체','c'],
@@ -1330,12 +1329,17 @@ function openGrid(){
 $('shGrid').addEventListener('input',e=>{const k=e.target.dataset.gd;if(!k)return;const v=e.target.value===''&&!e.target.dataset.on?0:evx(e.target.value);if(isNaN(v))return;GD[k]=v>0?v:0;gdSave();gdShow()});
 $('shGrid').addEventListener('click',e=>{const b=e.target.closest('[data-gk]');if(!b)return;const k=b.dataset.gk;GD[k]=k==='on'?+b.dataset.gv:b.dataset.gv;gdSave();gdDraw()});
 /* ---------- 석고 · 기초 · 지붕 · 톱각  ---------- */
-const TO0={board:{m:'room',L:0,W:0,H:0,A:0,D:0,ceil:1,sz:'900x1800',ply:1,ws:5},foot:{m:'strip',L:0,fw:0,ft:0,ww:0,wh:0,mL:0,mW:0,mt:0,ws:5},roof:{P:30,L:0,W:0,O:0,G:0,ws:5},miter:{S:38,C:90}};
+const TO0={board:{m:'room',L:0,W:0,H:0,A:0,D:0,ceil:1,sz:'900x1800',ply:1,ws:5},foot:{m:'strip',L:0,fw:0,ft:0,ww:0,wh:0,mL:0,mW:0,mt:0,ws:5},roof:{P:30,L:0,W:0,O:0,G:0,ws:5},miter:{S:38,C:90},cost:{q:0,x:0,un:'ea',p:0,vat:0}};
+const CUN={ea:['개·장',0,1],m:['m',1,1000],m2:['㎡',2,1e6],py:['평',2,U.py.f],m3:['㎥',3,1e9],jae:['재',3,U.jae.f]};
 const TO=JSON.parse(JSON.stringify(TO0));let toK='board',toR=null;
 try{const v=JSON.parse(localStorage.getItem(SKEY+'-tool')||'{}');for(const a in TO0)for(const k in TO0[a])if(v[a]&&typeof v[a][k]===typeof TO0[a][k])TO[a][k]=v[a][k]}catch(e){}
 const toSave=()=>{try{localStorage.setItem(SKEY+'-tool',JSON.stringify(TO))}catch(e){}};
 const m2=v=>nf(v,2)+' ㎡',up=v=>Math.ceil(v-1e-9);
 const TOOL={
+ cost:{h:'단가 · 금액',
+  ui:q=>[['f',[['q','<b>수량</b> <small>'+CUN[q.un][0]+'</small>',CUN[q.un][0]],['p','<b>단가</b> <small>원</small>','원']]],['c','un',Object.keys(CUN).map(k=>[k,CUN[k][0]])],['c','vat',[[0,'부가세 별도 단가'],[1,'부가세 포함 단가']]]],
+  calc(q){if(!(q.q>0))return {e:'수량을 넣으세요'};if(!(q.p>0))return {e:'단가를 넣으세요'};const w=v=>nf(v,0)+'원',A=Math.round(q.q*q.p),sup=q.vat?Math.round(A/1.1):A,tax=q.vat?A-sup:Math.round(A*.1),u=CUN[q.un][0];
+   return {t:w(A),s:q.vat?'부가세 '+w(tax)+' 들어 있음':'부가세 포함 '+w(sup+tax),x:{v:A,d:0},rows:[['수량 × 단가',nf(q.q,2)+(q.un==='ea'?'':' '+u)+' × '+w(q.p)],['공급가',w(sup)],['부가세 10%',w(tax)],['합계',w(sup+tax)]],n:'단가는 다음에 열 때도 남아 있어요. 계산기에 넣는 값은 맨 위 금액이에요.'}}},
  board:{h:'석고·합판 장수',
   ui:q=>[['c','m',[['room','방 전체'],['area','면적으로']]],['f',q.m==='room'?[['L','<b>방 가로</b>'],['W','<b>방 세로</b>'],['H','<b>벽 높이</b>'],['D','<b>문·창 빼기</b> <small>㎡</small>','㎡']]:[['A','<b>면적</b> <small>㎡</small>','㎡']]],...(q.m==='room'?[['c','ceil',[[1,'벽 + 천장'],[0,'벽만']]]]:[]),['c','sz',[['900x1800','3×6<br><small>900×1800</small>'],['900x2400','3×8<br><small>900×2400</small>'],['1220x2440','4×8<br><small>1220×2440</small>']]],['c','ply',[[1,'한 겹'],[2,'두 겹']]],['f',[['ws','<b>여유</b> <small>%</small>','%']]]],
   calc(q){let w=0,c=0;if(q.m==='room'){if(!(q.L>0&&q.W>0&&q.H>0))return {e:'방 가로, 세로, 높이를 넣으세요'};w=2*(q.L+q.W)*q.H/1e6-q.D;if(w<0)return {e:'문·창 면적이 벽보다 커요'};c=q.ceil?q.L*q.W/1e6:0}else{if(!(q.A>0))return {e:'면적을 넣으세요'};w=q.A}
@@ -1355,7 +1359,7 @@ const TOOL={
    return {t:'마이터 '+d(M)+' · 베벨 '+d(B),s:'판을 톱대에 눕혀 놓고 자를 때',x:{v:M,d:0,ang:true},rows:[['마이터 (톱대 돌리기)',d(M)],['베벨 (톱날 눕히기)',d(B)]],n:'왼쪽과 오른쪽 조각은 눕히는 방향이 서로 반대예요. 자투리 두 조각을 먼저 잘라 맞춰 보고 자르세요. 몰딩을 벽에 붙는 모양대로 세워서 자르면 톱대만 모서리의 절반(90°면 45°)으로 돌리면 돼요.'}}}
 };
 function toDraw(){const q=TO[toK],T=TOOL[toK];$('toH').textContent=T.h;
-  $('toI').innerHTML=T.ui(q).map(u=>u[0]==='c'?'<div class="stc '+(u[2].length===3?'tri':'two')+'">'+u[2].map(([v,t])=>'<button data-tk="'+u[1]+'" data-tv="'+v+'"'+(String(q[u[1]])===String(v)?' class="on"':'')+'>'+t+'</button>').join('')+'</div>':
+  $('toI').innerHTML=T.ui(q).map(u=>u[0]==='c'?'<div class="stc '+(u[2].length%3===0?'tri':'two')+'">'+u[2].map(([v,t])=>'<button data-tk="'+u[1]+'" data-tv="'+v+'"'+(String(q[u[1]])===String(v)?' class="on"':'')+'>'+t+'</button>').join('')+'</div>':
    '<div class="stg">'+u[1].map(([k,t,un])=>'<div><label for="to_'+k+'">'+t+'</label><input id="to_'+k+'" data-to="'+k+'" data-num'+(un?' data-u="'+un+'"':'')+' type="text" autocomplete="off" inputmode="'+KBM+'" placeholder="0" value="'+(q[k]||'')+'"></div>').join('')+'</div>').join('');toShow()}
 function toShow(){const r=TOOL[toK].calc(TO[toK]),S1=$('toS');toR=r.e?null:r;$('toU').hidden=!toR;
   S1.className=r.e?'mid':'ok';S1.innerHTML=r.e?'<b>'+r.e+'</b>':'<b>'+r.t+'</b>'+r.s;
@@ -1367,9 +1371,11 @@ function openTool(k){
   if(k==='foot'&&x&&x.d===1&&x.v>0)q[q.m==='strip'?'L':'mL']=r1(x.v);
   if(k==='roof'){if(g('pitch'))q.P=Math.round(g('pitch')*100)/100;if(g('L')&&g('W')){q.L=r1(g('L'));q.W=r1(g('W'))}}
   if(k==='miter'&&x&&x.d===0&&x.v>0&&x.v<180&&x.v!==Math.PI&&x.v>20)q.C=r1(x.v);
+  if(k==='cost'&&x&&!x.ang&&x.v>0&&x.d<=3){q.un=['ea','m',S.py?'py':'m2',S.jae?'jae':'m3'][x.d];q.x=x.v/CUN[q.un][2];q.q=Math.round(q.x*100)/100}
   toSave();toDraw();$('shTool').classList.add('on');$('shTool').firstElementChild.scrollTop=0}
 $('shTool').addEventListener('input',e=>{const k=e.target.dataset.to;if(!k)return;const v=e.target.value===''&&!e.target.dataset.on?0:evx(e.target.value);if(isNaN(v))return;TO[toK][k]=v>0?v:0;toSave();toShow()});
-$('shTool').addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(b){const k=b.dataset.tk,v=b.dataset.tv;TO[toK][k]=typeof TO0[toK][k]==='number'?+v:v;toSave();toDraw();return}
+$('shTool').addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(b){const k=b.dataset.tk,v=b.dataset.tv;if(k==='un'){const a=CUN[TO.cost.un],c=CUN[v];if(a[1]===c[1]){const o=TO.cost,e=Math.round(o.x*100)/100===o.q?o.x:o.q;o.x=e*a[2]/c[2];o.q=Math.round(o.x*100)/100}}
+    TO[toK][k]=typeof TO0[toK][k]==='number'?+v:v;toSave();toDraw();return}
   if(e.target.id==='toU'&&toR){const t=TOOL[toK].h;S.err='';S.pf=null;S.tk=[];if(S.op===null)S.acc=null;S.x={...toR.x};S.mode='result';S.lab=t;S.cyc={k:null,i:0};log(t,fs(S.x));ansKeep();$('shTool').classList.remove('on');render()}});
 const zoomPan=()=>document.documentElement.style.setProperty('--z',Math.max(1,Math.min(innerWidth/430,innerHeight/850)).toFixed(3));
 addEventListener('resize',zoomPan);zoomPan();
